@@ -1,0 +1,118 @@
+name: beacon build
+
+# Follows official SmartTube (yuliskov/SmartTube master) and publishes signed APKs as releases here.
+# Signed with the same key as beacon and Live TV: kit.keystore from antgash/BeaconHome.
+# Needs one secret: BEACON_KEY_PASSWORD (that keystore's password).
+# A new release is made only when upstream bumps its version, or when run by hand / on a push here.
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  push:
+    branches: [ "master" ]
+    paths-ignore: [ "**.md" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beacon-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Merge latest official SmartTube
+        run: |
+          git config user.name "beacon-build"
+          git config user.email "beacon-build@users.noreply.github.com"
+          git remote add upstream https://github.com/yuliskov/SmartTube.git
+          git fetch --no-tags upstream master
+          git merge --no-edit upstream/master
+          git submodule update --init --recursive
+
+      - name: Decide whether to build
+        id: v
+        run: |
+          VERSION=$(grep -m1 'versionName' smarttubetv/build.gradle | awk -F'"' '{print $2}')
+          TAG="v${VERSION}-beacon.${{ github.run_number }}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "schedule" ] && \
+             gh release list --repo "${{ github.repository }}" --limit 100 --json tagName --jq '.[].tagName' | grep -q "^v${VERSION}-beacon\."; then
+            echo "SmartTube $VERSION already released here; nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Building SmartTube $VERSION as $TAG"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK 17
+        if: steps.v.outputs.skip != 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: gradle
+
+      - name: Signing key (shared beacon key)
+        if: steps.v.outputs.skip != 'true'
+        env:
+          KEY_PASSWORD: ${{ secrets.BEACON_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEY_PASSWORD" ]; then
+            echo "Add the BEACON_KEY_PASSWORD secret first (Settings > Secrets and variables > Actions)." >&2
+            exit 1
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/kit.jks" \
+            https://raw.githubusercontent.com/antgash/BeaconHome/main/launcher/kit.keystore
+          {
+            echo "storeFile=$RUNNER_TEMP/kit.jks"
+            echo "storePassword=$KEY_PASSWORD"
+            echo "keyAlias=horizon"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Build
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleStstableRelease
+          ls -l smarttubetv/build/outputs/apk/ststable/release/
+
+      - name: Check signature
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for apk in smarttubetv/build/outputs/apk/ststable/release/*.apk; do
+            "$APKSIGNER" verify --print-certs "$apk" | head -3
+          done
+
+      - name: Publish release
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          cd smarttubetv/build/outputs/apk/ststable/release
+          gh release create "${{ steps.v.outputs.tag }}" *.apk \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --latest \
+            --title "SmartTube ${{ steps.v.outputs.version }} (beacon build ${{ github.run_number }})" \
+            --notes "Official SmartTube ${{ steps.v.outputs.version }}, signed with the beacon key. Most TVs (Shield included): use the armeabi-v7a APK, or universal if unsure. It can't install over the official SmartTube app; uninstall that first (use SmartTube's settings backup to keep settings)."
+
+      - name: Keep only the 10 newest releases
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          gh release list --repo "${{ github.repository }}" --limit 100 --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[10:] | .[].tagName' | while read -r t; do
+            gh release delete "$t" --repo "${{ github.repository }}" --cleanup-tag --yes
+          done
