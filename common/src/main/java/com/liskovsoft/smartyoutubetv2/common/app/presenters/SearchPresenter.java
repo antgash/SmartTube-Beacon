@@ -95,6 +95,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
 
     @Override
     public void onVideoItemSelected(Video item) {
+        com.liskovsoft.smartyoutubetv2.common.beacon.StreamPrefetcher.onSelected(getContext(), item); // beacon
         mCurrentVideo = item;
     }
 

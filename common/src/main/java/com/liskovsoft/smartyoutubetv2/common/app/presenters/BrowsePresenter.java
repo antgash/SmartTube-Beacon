@@ -414,6 +414,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     @Override
     public void onVideoItemSelected(Video item) {
+        com.liskovsoft.smartyoutubetv2.common.beacon.StreamPrefetcher.onSelected(getContext(), item); // beacon
         if (getView() == null) {
             return;
         }
