@@ -85,6 +85,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
     @Override
     public void onVideoItemSelected(Video item) {
+        com.liskovsoft.smartyoutubetv2.common.beacon.StreamPrefetcher.onSelected(getContext(), item); // beacon
         // NOP
     }
 

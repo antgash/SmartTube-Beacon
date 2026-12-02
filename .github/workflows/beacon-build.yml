@@ -4,6 +4,7 @@ name: beacon build
 # Signed with the same key as beacon and Live TV: kit.keystore from antgash/BeaconHome.
 # Needs one secret: BEACON_KEY_PASSWORD (that keystore's password).
 # A new release is made only when upstream bumps its version, or when run by hand / on a push here.
+# Pull requests are built and checked only, never released.
 
 on:
   schedule:
@@ -11,6 +12,7 @@ on:
   push:
     branches: [ "master" ]
     paths-ignore: [ "**.md" ]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -99,7 +101,7 @@ jobs:
           done
 
       - name: Publish release
-        if: steps.v.outputs.skip != 'true'
+        if: steps.v.outputs.skip != 'true' && github.event_name != 'pull_request'
         run: |
           cd smarttubetv/build/outputs/apk/ststable/release
           gh release create "${{ steps.v.outputs.tag }}" *.apk \
@@ -110,7 +112,7 @@ jobs:
             --notes "Official SmartTube ${{ steps.v.outputs.version }}, signed with the beacon key. Most TVs (Shield included): use the armeabi-v7a APK, or universal if unsure. It can't install over the official SmartTube app; uninstall that first (use SmartTube's settings backup to keep settings)."
 
       - name: Keep only the 10 newest releases
-        if: steps.v.outputs.skip != 'true'
+        if: steps.v.outputs.skip != 'true' && github.event_name != 'pull_request'
         run: |
           gh release list --repo "${{ github.repository }}" --limit 100 --json tagName,createdAt \
             --jq 'sort_by(.createdAt) | reverse | .[10:] | .[].tagName' | while read -r t; do
