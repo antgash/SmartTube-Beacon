@@ -25,6 +25,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.view.ViewGroup.MarginLayoutParams;
 import android.view.ViewTreeObserver;
 
@@ -1463,8 +1464,10 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             lp.setMarginStart(0);
             lp.width = onScreen ? mRailExpandedWidth : mRailWidth;
             mHeadersSupportFragment.setRailExpanded(onScreen, mBrandColorSet ? mBrandColor : Color.TRANSPARENT);
-            if (mScaleFrameLayout != null) {
-                mScaleFrameLayout.setForeground(onScreen ? new ColorDrawable(0x99000000) : null);
+            // Dim the rows behind the open menu. Not on mScaleFrameLayout: ScaleFrameLayout throws on setForeground().
+            View rowsDock = mScaleFrameLayout != null ? (View) mScaleFrameLayout.getParent() : null;
+            if (rowsDock instanceof FrameLayout) {
+                ((FrameLayout) rowsDock).setForeground(onScreen ? new ColorDrawable(0x99000000) : null);
             }
         } else {
             lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);

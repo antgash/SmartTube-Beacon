@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- beacon: rail icon/label colour; dark on the white focused pill -->
+<!-- beacon: rail icon/label colour; stays light; the focused pill is translucent so marquee text stays readable -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true" android:color="#0F0F0F" />
     <item android:color="#E8EAED" />
 </selector>
