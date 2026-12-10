@@ -421,6 +421,13 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 "App.Theme.Leanback.Blue.OLED.Browse",
                 "App.Theme.Leanback.Blue.Preferences",
                 mContext));
+        // beacon: TizenTube-style charcoal. Keep it last so upstream indexes don't move.
+        mColorSchemes.add(new ColorScheme(
+                R.string.beacon_color_scheme_charcoal,
+                "App.Theme.Charcoal.Player",
+                "App.Theme.Charcoal.Browse",
+                "App.Theme.DarkGrey.Preferences",
+                mContext));
     }
 
     private void restoreState() {
@@ -478,6 +485,14 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
         if (mColorSchemes.size() <= mColorSchemeIndex) {
             mColorSchemeIndex = mColorSchemes.size() - 1;
+        }
+
+        // beacon: switch every install to the charcoal scheme once; users can change it back afterwards.
+        android.content.SharedPreferences beaconPrefs = mContext.getSharedPreferences("beacon_ui", Context.MODE_PRIVATE);
+        if (!beaconPrefs.getBoolean("charcoal_scheme_v1", false)) {
+            beaconPrefs.edit().putBoolean("charcoal_scheme_v1", true).apply();
+            mColorSchemeIndex = mColorSchemes.size() - 1;
+            persistState();
         }
         
         updateDefaultValues();

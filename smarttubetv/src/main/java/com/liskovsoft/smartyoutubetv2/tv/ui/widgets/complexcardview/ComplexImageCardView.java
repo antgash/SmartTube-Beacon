@@ -39,6 +39,7 @@ public class ComplexImageCardView extends ImageCardView {
     private void init() {
         mComplexImageView = findViewById(R.id.main_image_wrapper);
         mHandler = new Handler(Looper.getMainLooper());
+        BeaconCardStyle.applyThumbStyle(mComplexImageView);
     }
 
     private void enableTitleAnimation(boolean enable) {
@@ -93,6 +94,8 @@ public class ComplexImageCardView extends ImageCardView {
     @Override
     public void setSelected(boolean selected) {
         super.setSelected(selected);
+
+        BeaconCardStyle.setThumbFocused(mComplexImageView, selected);
 
         if (mIsCardTextAutoScrollEnabled) {
             enableTitleAnimation(selected);

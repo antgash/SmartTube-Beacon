@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- beacon additions, kept in their own file so upstream merges stay clean -->
+<resources>
+    <string name="beacon_color_scheme_charcoal" translatable="false">Charcoal (beacon)</string>
+</resources>
