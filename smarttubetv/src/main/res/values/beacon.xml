@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- beacon: TizenTube-style look. Kept in its own file so upstream merges stay clean. -->
+<resources>
+    <!-- No zoom on side menu items (the focused one gets a pill instead) -->
+    <item format="float" name="lb_browse_header_select_scale" type="dimen">1.0</item>
+
+    <!-- Softer charcoal colour scheme -->
+    <color name="beacon_charcoal_bg">#1F2125</color>
+    <color name="beacon_charcoal_panel">#2A2C31</color>
+    <color name="beacon_card_text">#D6D8DC</color>
+    <color name="beacon_card_text_focused">#FFFFFF</color>
+    <color name="beacon_search_bar">#33363B</color>
+    <color name="beacon_search_bar_focused">#F1F1F1</color>
+    <color name="beacon_search_hint">#C4C7CC</color>
+
+    <item name="beacon_thumb_ring" type="id" />
+    <item name="beacon_search_bar" type="id" />
+    <item name="beacon_mic_orb" type="id" />
+
+    <dimen name="beacon_thumb_radius">12dp</dimen>
+    <dimen name="beacon_thumb_focus_ring">3dp</dimen>
+    <dimen name="beacon_search_bar_width">320dp</dimen>
+    <dimen name="beacon_search_bar_height">40dp</dimen>
+
+    <!-- Charcoal colour scheme (default in beacon builds) -->
+    <style name="App.Theme.Charcoal.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="shelfBackground">@color/beacon_charcoal_bg</item>
+        <item name="cardDefaultBackground">@color/beacon_charcoal_bg</item>
+    </style>
+    <style name="App.Theme.Charcoal.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="android:windowBackground">@color/beacon_charcoal_bg</item>
+        <item name="brandColor">@color/beacon_charcoal_panel</item>
+        <item name="shelfBackground">@color/beacon_charcoal_bg</item>
+        <item name="cardDefaultBackground">@color/beacon_charcoal_bg</item>
+        <item name="cardSelectedBackground">@color/beacon_charcoal_bg</item>
+        <!-- No app logo in the top right corner -->
+        <item name="appLogo">@null</item>
+    </style>
+</resources>

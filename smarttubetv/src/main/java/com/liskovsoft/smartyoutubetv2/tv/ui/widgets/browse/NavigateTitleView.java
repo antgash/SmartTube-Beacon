@@ -22,6 +22,7 @@ import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.LanguageSettingsPresenter;
@@ -61,6 +62,10 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private DateTimeView mGlobalClock;
     private DateTimeView mGlobalDate;
     private SearchOrbView mSearchOrbView;
+    // beacon: TizenTube-style mic button + search bar (replace the round search button)
+    private SearchOrbView mMicView;
+    private TextView mSearchBarView;
+    private boolean mIsBeaconSearchEnabled;
     private boolean mInitDone;
     private int mFlags = FULL_VIEW_VISIBLE;
     private int mIconWidth;
@@ -124,6 +129,10 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
         // Gives focus to the SearchOrb first....if not...default to normal descendant focus search
+        // beacon: the search bar takes the place of the search orb
+        if (mSearchBarView != null && mSearchBarView.getVisibility() == View.VISIBLE && mSearchBarView.requestFocus()) {
+            return true;
+        }
         return getSearchAffordanceView().requestFocus() || super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
     }
 
@@ -150,6 +159,13 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         if (mIsSearchOrbEnabled) {
             mSearchOrbView.setVisibility(View.GONE);
+        }
+
+        // beacon: the round search button is replaced by the mic button + search bar
+        mSearchOrbView.setVisibility(View.GONE);
+        if (mIsBeaconSearchEnabled) {
+            mMicView.setVisibility(mSearchVisibility);
+            mSearchBarView.setVisibility(mSearchVisibility);
         }
 
         if (mIsAccountViewEnabled) {
@@ -194,6 +210,12 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         mSearchOrbView = findViewById(R.id.title_orb);
 
+        mMicView = findViewById(R.id.beacon_mic_orb);
+        mMicView.setOnOrbClickedListener(v -> SearchPresenter.instance(getContext()).startVoice());
+        TooltipCompatHandler.setTooltipText(mMicView, getContext().getString(R.string.title_search));
+        mSearchBarView = findViewById(R.id.beacon_search_bar);
+        mSearchBarView.setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
+
         mAccountView = findViewById(R.id.account_orb);
         mAccountView.setOnOrbClickedListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
         mAccountView.setOnOrbLongClickedListener(v -> {
@@ -231,7 +253,10 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mIsLanguageViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE);
         mIsGlobalClockEnabled = GeneralData.instance(getContext()).isGlobalClockEnabled();
 
-        mSearchOrbView.setVisibility(mIsSearchOrbEnabled ? View.VISIBLE : View.GONE);
+        mSearchOrbView.setVisibility(View.GONE); // beacon: was mIsSearchOrbEnabled ? VISIBLE : GONE
+        mIsBeaconSearchEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH);
+        mMicView.setVisibility(mIsBeaconSearchEnabled ? View.VISIBLE : View.GONE);
+        mSearchBarView.setVisibility(mIsBeaconSearchEnabled ? View.VISIBLE : View.GONE);
         mAccountView.setVisibility(mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);

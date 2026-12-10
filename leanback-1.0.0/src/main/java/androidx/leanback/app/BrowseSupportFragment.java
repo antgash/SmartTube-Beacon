@@ -19,6 +19,7 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -724,6 +725,10 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     boolean mShowingHeaders = true;
     boolean mCanShowHeaders = true;
     private int mContainerListMarginStart;
+    // beacon: icon rail. When collapsed, the headers stay on screen as a narrow strip of icons
+    // and expand over the rows (with a dim) instead of pushing them aside. 0 = stock behaviour.
+    private int mRailWidth;
+    private int mRailExpandedWidth;
     private int mContainerListAlignTop;
     private boolean mMainFragmentScaleEnabled = true;
     OnItemViewSelectedListener mExternalOnItemViewSelectedListener;
@@ -1189,6 +1194,8 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                 R.styleable.LeanbackTheme_browseRowsMarginTop, context.getResources()
                 .getDimensionPixelSize(R.dimen.lb_browse_rows_margin_top));
         ta.recycle();
+        mRailWidth = context.getResources().getDimensionPixelSize(R.dimen.beacon_rail_width);
+        mRailExpandedWidth = context.getResources().getDimensionPixelSize(R.dimen.lb_browse_headers_width);
 
         readArguments(getArguments());
 
@@ -1307,6 +1314,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         if (mBrandColorSet) {
             mHeadersSupportFragment.setBackgroundColor(mBrandColor);
         }
+        mHeadersSupportFragment.setRailMode(mRailWidth > 0);
 
         mSceneWithHeaders = TransitionHelper.createScene(mBrowseFrame, new Runnable() {
             @Override
@@ -1451,7 +1459,16 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         View containerList;
         containerList = mHeadersSupportFragment.getView();
         lp = (MarginLayoutParams) containerList.getLayoutParams();
-        lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
+        if (mRailWidth > 0) {
+            lp.setMarginStart(0);
+            lp.width = onScreen ? mRailExpandedWidth : mRailWidth;
+            mHeadersSupportFragment.setRailExpanded(onScreen, mBrandColorSet ? mBrandColor : Color.TRANSPARENT);
+            if (mScaleFrameLayout != null) {
+                mScaleFrameLayout.setForeground(onScreen ? new ColorDrawable(0x99000000) : null);
+            }
+        } else {
+            lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
+        }
         containerList.setLayoutParams(lp);
     }
 
@@ -1464,12 +1481,12 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
     private void expandMainFragment(boolean expand) {
         MarginLayoutParams params = (MarginLayoutParams) mScaleFrameLayout.getLayoutParams();
-        params.setMarginStart(!expand ? mContainerListMarginStart : 0);
+        params.setMarginStart(mRailWidth > 0 ? mRailWidth : !expand ? mContainerListMarginStart : 0);
         mScaleFrameLayout.setLayoutParams(params);
         mMainFragmentAdapter.setExpand(expand);
 
         setMainFragmentAlignment();
-        final float scaleFactor = !expand
+        final float scaleFactor = !expand && mRailWidth <= 0
                 && mMainFragmentScaleEnabled
                 && mMainFragmentAdapter.isScalingEnabled() ? mScaleFactor : 1;
         mScaleFrameLayout.setLayoutScaleY(scaleFactor);

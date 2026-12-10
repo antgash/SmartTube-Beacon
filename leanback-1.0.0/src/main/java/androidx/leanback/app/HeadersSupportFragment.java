@@ -83,6 +83,10 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
     OnHeaderClickedListener mOnHeaderClickedListener;
     private boolean mHeadersEnabled = true;
     private boolean mHeadersGone = false;
+    // beacon: icon rail (see BrowseSupportFragment)
+    private boolean mRailMode;
+    private View mActivatedHeader;
+    private boolean mRailExpanded;
     private int mBackgroundColor;
     private boolean mBackgroundColorSet;
 
@@ -113,6 +117,17 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
     @Override
     void onRowSelected(RecyclerView parent, RecyclerView.ViewHolder viewHolder,
             int position, int subposition) {
+        // beacon: mark the current section so the rail can show it while collapsed
+        View selected = viewHolder != null ? viewHolder.itemView : null;
+        if (selected != mActivatedHeader) {
+            if (mActivatedHeader != null) {
+                mActivatedHeader.setActivated(false);
+            }
+            if (selected != null) {
+                selected.setActivated(true);
+            }
+            mActivatedHeader = selected;
+        }
         if (mOnHeaderViewSelectedListener != null) {
             if (viewHolder != null && position >= 0) {
                 ItemBridgeAdapter.ViewHolder vh = (ItemBridgeAdapter.ViewHolder) viewHolder;
@@ -178,6 +193,10 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
                 updateFadingEdgeToBrandColor(((ColorDrawable) d).getColor());
             }
         }
+        if (mRailMode) {
+            setRailMode(true);
+            listView.setBackgroundColor(mRailExpanded && mBackgroundColorSet ? mBackgroundColor : Color.TRANSPARENT);
+        }
         updateListViewVisibility();
     }
 
@@ -186,7 +205,7 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         if (listView != null) {
             getView().setVisibility(mHeadersGone ? View.GONE : View.VISIBLE);
             if (!mHeadersGone) {
-                if (mHeadersEnabled) {
+                if (mHeadersEnabled || mRailMode) {
                     listView.setChildrenVisibility(View.VISIBLE);
                 } else {
                     listView.setChildrenVisibility(View.INVISIBLE);
@@ -198,6 +217,28 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
     void setHeadersEnabled(boolean enabled) {
         mHeadersEnabled = enabled;
         updateListViewVisibility();
+    }
+
+    void setRailMode(boolean railMode) {
+        mRailMode = railMode;
+        if (getView() != null) {
+            View fadingView = getView().findViewById(R.id.fade_out_edge);
+            if (fadingView != null) {
+                fadingView.setVisibility(railMode ? View.GONE : View.VISIBLE);
+            }
+        }
+        updateListViewVisibility();
+    }
+
+    /**
+     * beacon: collapsed rail sits on the page background, expanded panel gets the brand colour.
+     */
+    void setRailExpanded(boolean expanded, int panelColor) {
+        if (!mRailMode || getVerticalGridView() == null) {
+            return;
+        }
+        mRailExpanded = expanded;
+        getVerticalGridView().setBackgroundColor(expanded ? panelColor : Color.TRANSPARENT);
     }
 
     void setHeadersGone(boolean gone) {
@@ -246,7 +287,7 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         mBackgroundColorSet = true;
 
         if (getVerticalGridView() != null) {
-            getVerticalGridView().setBackgroundColor(mBackgroundColor);
+            getVerticalGridView().setBackgroundColor(mRailMode && !mRailExpanded ? Color.TRANSPARENT : mBackgroundColor);
             updateFadingEdgeToBrandColor(mBackgroundColor);
         }
     }

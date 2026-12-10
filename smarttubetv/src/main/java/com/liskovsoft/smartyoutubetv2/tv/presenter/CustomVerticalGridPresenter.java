@@ -19,6 +19,7 @@ public class CustomVerticalGridPresenter extends VerticalGridPresenter {
 
         mLayoutResId = layoutResId;
         mRootResId = rootResId;
+        setShadowEnabled(false); // beacon: text sits on the background, a card shadow would outline an empty box
     }
 
     /**

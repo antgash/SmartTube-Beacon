@@ -27,28 +27,65 @@
                   android:layout_height="wrap_content"
                   android:orientation="horizontal"
                   android:layout_gravity="center_vertical|start">
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
+            android:id="@+id/account_orb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            android:nextFocusRight="@id/beacon_mic_orb"
+            app:searchOrbIcon="@drawable/browse_title_account"
+            app:searchOrbColor="@color/orb_color"
+            app:searchOrbBrightColor="@color/orb_bright_color"
+            app:searchOrbIconColor="@color/orb_icon_color"
+            android:visibility="gone" />
+
+        <!-- beacon: TizenTube-style top bar. Avatar, then a mic button and a search bar. -->
+        <androidx.leanback.widget.SearchOrbView
+            android:id="@id/beacon_mic_orb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            android:layout_marginStart="@dimen/search_bar_right_items_margin"
+            android:nextFocusLeft="@id/account_orb"
+            android:nextFocusRight="@id/beacon_search_bar"
+            app:searchOrbIcon="@drawable/lb_ic_search_mic_out"
+            app:searchOrbColor="@color/beacon_search_bar"
+            app:searchOrbBrightColor="@color/beacon_search_bar"
+            app:searchOrbIconColor="@color/orb_icon_color"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@id/beacon_search_bar"
+            android:layout_width="@dimen/beacon_search_bar_width"
+            android:layout_height="@dimen/beacon_search_bar_height"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="10dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:gravity="center_vertical"
+            android:drawableStart="@drawable/lb_ic_in_app_search"
+            android:drawablePadding="10dp"
+            android:drawableTint="@color/beacon_search_bar_text"
+            android:background="@drawable/beacon_search_bar_bg"
+            android:textColor="@color/beacon_search_bar_text"
+            android:textSize="18sp"
+            android:singleLine="true"
+            android:text="@string/title_search"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:clickable="true"
+            android:nextFocusLeft="@id/beacon_mic_orb"
+            android:nextFocusRight="@id/language_orb"
+            android:visibility="gone" />
+
         <androidx.leanback.widget.SearchOrbView
             android:id="@+id/title_orb"
             android:layout_height="wrap_content"
             android:layout_width="wrap_content"
             android:transitionGroup="true"
             android:layout_gravity="center_vertical|start"
-            android:nextFocusRight="@id/account_orb"
-            android:visibility="invisible" />
-
-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
-            android:id="@+id/account_orb"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:transitionGroup="true"
-            android:layout_marginStart="@dimen/search_bar_right_items_margin"
-            android:nextFocusLeft="@id/title_orb"
             android:nextFocusRight="@id/language_orb"
-            app:searchOrbIcon="@drawable/browse_title_account"
-            app:searchOrbColor="@color/orb_color"
-            app:searchOrbBrightColor="@color/orb_bright_color"
-            app:searchOrbIconColor="@color/orb_icon_color"
-            android:visibility="gone" />
+            android:visibility="invisible" />
 
         <androidx.leanback.widget.SearchOrbView
             android:id="@+id/language_orb"
@@ -56,7 +93,7 @@
             android:layout_height="wrap_content"
             android:transitionGroup="true"
             android:layout_marginStart="@dimen/search_bar_right_items_margin"
-            android:nextFocusLeft="@id/account_orb"
+            android:nextFocusLeft="@id/beacon_search_bar"
             android:nextFocusRight="@id/exit_pip"
             app:searchOrbIcon="@drawable/search_bar_language_orb"
             app:searchOrbColor="@color/orb_color"
