@@ -91,6 +91,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final TextView mTotalTime;
         final TextView mCurrentTime;
         final TextView mEndingTime;
+        final TextView mChapterTitle; // beacon
         final TextView mQualityInfo;
         final TextView mDateTime;
         final ViewGroup mAdditionalInfo;
@@ -438,6 +439,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mQualityInfo = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_info);
             mDateTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.date_time);
             mEndingTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.ending_time);
+            mChapterTitle = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.beacon_chapter_title);
             mEndingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_ending_time);
             mRemainingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_remaining_time);
             mAdditionalInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.additional_info);
@@ -807,6 +809,26 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             } else {
                 mThumbsBarTitle.setVisibility(View.GONE);
             }
+        }
+
+        /**
+         * beacon: chapter title between the times. Marquee scrolls by itself when the text is too long;
+         * the same text isn't set again so the scroll doesn't restart.
+         */
+        void setChapterTitle(String title) {
+            if (mChapterTitle == null) {
+                return;
+            }
+            if (title == null || title.isEmpty()) {
+                mChapterTitle.setText(null);
+                mChapterTitle.setVisibility(View.INVISIBLE);
+                return;
+            }
+            if (!title.contentEquals(mChapterTitle.getText())) {
+                mChapterTitle.setText(title);
+            }
+            mChapterTitle.setVisibility(View.VISIBLE);
+            mChapterTitle.setSelected(true); // marquee runs only on selected views
         }
 
         void setSeekBarSegments(List<SeekBarSegment> segments) {

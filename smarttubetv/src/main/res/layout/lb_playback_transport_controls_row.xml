@@ -131,7 +131,7 @@
             android:focusable="true"
             android:focusableInTouchMode="true" />
 
-        <!-- Times under the seek bar: position / length on the left, remaining or end time on the right -->
+        <!-- Times under the seek bar: position / length on the left, chapter in the middle, remaining or end time on the right -->
         <RelativeLayout android:id="@+id/time_info"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -167,6 +167,26 @@
                     android:textColor="@color/beacon_player_muted"
                     style="?attr/playbackControlsTimeStyle" />
             </LinearLayout>
+
+            <!-- beacon: chapter title between the times; scrolls when it doesn't fit -->
+            <TextView
+                android:id="@+id/beacon_chapter_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/current_time_wrapper"
+                android:layout_toStartOf="@+id/ending_time"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="32dp"
+                android:layout_marginEnd="32dp"
+                android:gravity="center"
+                android:singleLine="true"
+                android:ellipsize="marquee"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:requiresFadingEdge="horizontal"
+                android:fadingEdgeLength="24dp"
+                android:focusable="false"
+                android:visibility="invisible"
+                style="?attr/playbackControlsTimeStyle" />
 
             <TextView
                 android:id="@+id/ending_time"

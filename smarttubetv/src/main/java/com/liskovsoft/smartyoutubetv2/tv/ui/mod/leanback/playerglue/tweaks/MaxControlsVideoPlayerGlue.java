@@ -25,6 +25,7 @@ import java.util.List;
 public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         extends PlaybackTransportControlGlue<T> implements TopEdgeFocusListener, PlayerView {
     private String mQualityInfo;
+    private String mChapterTitle; // beacon: shown between the times under the seek bar
     private Video mVideo;
     private LiveStateProvider mLiveStateProvider;
     private WeakReference<PlaybackTransportRowPresenter.ViewHolder> mTransportViewHolder;
@@ -96,6 +97,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
 
                 viewHolder.setTopEdgeFocusListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setQualityInfo(mQualityInfo);
+                viewHolder.setChapterTitle(mChapterTitle);
                 viewHolder.setDateVisibility(isControlsVisible());
                 // Don't uncomment
                 // Reset to defaults
@@ -176,9 +178,14 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         if (getTransportViewHolder() != null) { // the chapter title when show seeking ui
             getTransportViewHolder().setSeekPreviewTitle(title);
         }
-        if (getDescriptionViewHolder() != null) { // the chapter title when show full ui
-            getDescriptionViewHolder().getBody().setText(title);
-            getDescriptionViewHolder().getBody().setVisibility(title != null ? View.VISIBLE: View.GONE);
+        // beacon: the chapter title sits between the times under the seek bar (scrolls if long),
+        // so the title area above stays short
+        mChapterTitle = title;
+        if (getTransportViewHolder() != null) {
+            getTransportViewHolder().setChapterTitle(title);
+        }
+        if (getDescriptionViewHolder() != null) {
+            getDescriptionViewHolder().getBody().setVisibility(View.GONE);
         }
     }
 
