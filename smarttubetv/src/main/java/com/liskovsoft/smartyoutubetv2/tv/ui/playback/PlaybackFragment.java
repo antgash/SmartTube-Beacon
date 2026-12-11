@@ -172,6 +172,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // ProgressBar.setRootView already called at this moment.
         ProgressBarManager.setup(getProgressBarManager(), (ViewGroup) root);
 
+        // beacon: the first time the player opens, the controls can be up before any show/hide or row
+        // selection call reaches updateBeaconTop(), so also re-check on layout (cheap, no-op when unchanged).
+        if (root != null) {
+            root.getViewTreeObserver().addOnGlobalLayoutListener(this::updateBeaconTop);
+        }
+
         return root;
     }
 
@@ -195,7 +201,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (top == null) {
             return;
         }
-        boolean show = isControlsShown();
+        // Row index is -1 until the rows are laid out on the first launch; that's still the controls row.
+        boolean show = isControlsOverlayVisible() && getPlayerRowIndex() <= 0;
         float target = show ? 1f : 0f;
         Object state = top.getTag(R.id.beacon_player_top);
         if (state instanceof Float && (Float) state == target) {

@@ -171,25 +171,31 @@
                     style="?attr/playbackControlsTimeStyle" />
             </LinearLayout>
 
-            <!-- beacon: chapter title between the times; scrolls when it doesn't fit -->
-            <TextView
-                android:id="@+id/beacon_chapter_title"
+            <!-- beacon: chapter title centred between the times; scrolls when it doesn't fit.
+                 Wrapped so the centring works (a marquee TextView ignores its own center gravity). -->
+            <FrameLayout
+                android:id="@+id/beacon_chapter_wrap"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_toEndOf="@id/current_time_wrapper"
                 android:layout_toStartOf="@+id/ending_time"
                 android:layout_centerVertical="true"
                 android:layout_marginStart="32dp"
-                android:layout_marginEnd="32dp"
-                android:gravity="center"
-                android:singleLine="true"
-                android:ellipsize="marquee"
-                android:marqueeRepeatLimit="marquee_forever"
-                android:requiresFadingEdge="horizontal"
-                android:fadingEdgeLength="24dp"
-                android:focusable="false"
-                android:visibility="invisible"
-                style="?attr/playbackControlsTimeStyle" />
+                android:layout_marginEnd="32dp" >
+                <TextView
+                    android:id="@+id/beacon_chapter_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:singleLine="true"
+                    android:ellipsize="marquee"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:requiresFadingEdge="horizontal"
+                    android:fadingEdgeLength="24dp"
+                    android:focusable="false"
+                    android:visibility="invisible"
+                    style="?attr/playbackControlsTimeStyle" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/ending_time"
