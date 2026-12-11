@@ -1,9 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.LinearLayout.LayoutParams;
+import android.widget.TextView;
 import androidx.leanback.media.PlayerAdapter;
 import androidx.leanback.widget.AbstractDetailsDescriptionPresenter;
 import androidx.leanback.widget.PlaybackControlsRow;
@@ -56,6 +58,13 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                         PlaybackBaseControlGlue<?> glue = (PlaybackBaseControlGlue<?>) obj;
                         viewHolder.getTitle().setText(glue.getTitle());
                         viewHolder.getSubtitle().setText(glue.getSubtitle());
+                        // beacon: info line never wraps; scrolls if it's still too long
+                        TextView subtitle = viewHolder.getSubtitle();
+                        subtitle.setSingleLine(true);
+                        subtitle.setEllipsize(TextUtils.TruncateAt.MARQUEE);
+                        subtitle.setMarqueeRepeatLimit(-1);
+                        subtitle.setHorizontalFadingEdgeEnabled(true);
+                        subtitle.setSelected(true);
                         // MOD: add extra title line
                         //viewHolder.getBody().setText(glue.getBody());
                     }
