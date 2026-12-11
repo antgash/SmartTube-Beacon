@@ -201,6 +201,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (top == null) {
             return;
         }
+        attachBeaconHeader((ViewGroup) top);
         // Row index is -1 until the rows are laid out on the first launch; that's still the controls row.
         boolean show = isControlsOverlayVisible() && getPlayerRowIndex() <= 0;
         float target = show ? 1f : 0f;
@@ -216,6 +217,30 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         } else {
             top.animate().alpha(0f).setDuration(mIsUIAnimationsEnabled ? 200 : 120)
                     .withEndAction(() -> top.setVisibility(View.INVISIBLE)).start();
+        }
+    }
+
+    /**
+     * beacon: put the header of the controls row that is actually on screen (row 0 of the rows grid)
+     * into the top area. The grid is the one source of truth, so a stale or recycled row from an earlier
+     * video can't keep the top area. No-op when it's already there.
+     */
+    private void attachBeaconHeader(ViewGroup top) {
+        if (mRowsSupportFragment == null || mRowsSupportFragment.getVerticalGridView() == null) {
+            return;
+        }
+        androidx.recyclerview.widget.RecyclerView.ViewHolder holder =
+                mRowsSupportFragment.getVerticalGridView().findViewHolderForAdapterPosition(0);
+        if (!(holder instanceof androidx.leanback.widget.ItemBridgeAdapter.ViewHolder)) {
+            return;
+        }
+        androidx.leanback.widget.ItemBridgeAdapter.ViewHolder bridge = (androidx.leanback.widget.ItemBridgeAdapter.ViewHolder) holder;
+        if (!(bridge.getPresenter() instanceof RowPresenter)) {
+            return;
+        }
+        RowPresenter.ViewHolder rowVh = ((RowPresenter) bridge.getPresenter()).getRowViewHolder(bridge.getViewHolder());
+        if (rowVh instanceof PlaybackTransportRowPresenter.ViewHolder) {
+            ((PlaybackTransportRowPresenter.ViewHolder) rowVh).moveHeaderToTop(top);
         }
     }
 
@@ -530,9 +555,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         OnActionClickedListener playerActionListener = new PlayerActionListener();
         mPlayerGlue = new VideoPlayerGlue(getContext(), playerAdapter, playerActionListener); // NOTE: possible context memory leak
         mPlayerGlue.setHost(new SurfacePlaybackFragmentGlueHost(this));
-        if (getView() != null) {
-            mPlayerGlue.setBeaconTop(getView().findViewById(R.id.beacon_player_top));
-        }
         mPlayerGlue.setSeekEnabled(true);
         // Static sabr timeline doesn't know the live stream state. Ask the controller when needed (like dash does)
         mPlayerGlue.setLiveStateProvider(mExoPlayerController);
