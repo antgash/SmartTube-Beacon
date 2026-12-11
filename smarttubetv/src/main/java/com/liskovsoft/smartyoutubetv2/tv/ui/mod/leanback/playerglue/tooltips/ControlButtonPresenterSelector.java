@@ -106,6 +106,10 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
             ActionViewHolder vh = (ActionViewHolder) viewHolder;
 
             vh.mIcon.setImageDrawable(action.getIcon());
+            // beacon: one grouped row of round buttons
+            if (vh.mFocusableView instanceof ImageView) {
+                BeaconControls.style(vh.view, (ImageView) vh.mFocusableView, vh.mIcon, action);
+            }
             if (action instanceof PaddingAction) {
                 int padding = ((PaddingAction) action).getPadding();
                 if (padding > 0) {

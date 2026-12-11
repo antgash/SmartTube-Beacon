@@ -50,4 +50,27 @@
         <item name="cardSelectedBackground">@color/beacon_charcoal_bg</item>
         <item name="brandAccentColor">@color/beacon_charcoal_accent</item>
     </style>
+
+    <!-- beacon player overlay: floating panel with one grouped row of round buttons -->
+    <item name="beacon_ctl_group" type="id"/>
+    <item name="beacon_ctl_keep" type="id"/>
+    <item name="beacon_ctl_play" type="id"/>
+    <item name="beacon_player_header" type="id"/>
+    <color name="beacon_player_panel">#A612141A</color>
+    <color name="beacon_player_capsule">#1AFFFFFF</color>
+    <color name="beacon_player_soft">#29FFFFFF</color>
+    <color name="beacon_player_muted">#C9CCD2</color>
+    <dimen name="beacon_player_panel_margin">32dp</dimen>
+    <dimen name="beacon_player_panel_radius">22dp</dimen>
+    <dimen name="beacon_player_panel_pad_h">24dp</dimen>
+    <dimen name="beacon_player_panel_pad_top">18dp</dimen>
+    <dimen name="beacon_player_panel_pad_bottom">16dp</dimen>
+    <dimen name="beacon_ctl_size">36dp</dimen>
+    <dimen name="beacon_ctl_play_size">46dp</dimen>
+    <dimen name="beacon_ctl_icon">20dp</dimen>
+    <dimen name="beacon_ctl_play_icon">24dp</dimen>
+    <dimen name="beacon_ctl_channel_icon">32dp</dimen>
+    <dimen name="beacon_ctl_gap">4dp</dimen>
+    <dimen name="beacon_ctl_group_gap">18dp</dimen>
+    <dimen name="beacon_ctl_capsule_pad">4dp</dimen>
 </resources>

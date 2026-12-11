@@ -32,9 +32,10 @@
         android:paddingEnd="@dimen/tooltip_horizontal_padding_mod"
         android:paddingTop="@dimen/tooltip_vertical_padding_mod"
         android:paddingBottom="@dimen/tooltip_vertical_padding_mod"
-        android:background="@drawable/tooltip_frame_dark_mod"
+        android:background="@drawable/beacon_tooltip_bg"
         android:textAppearance="@style/TextAppearance.AppCompat.Tooltip"
-        android:textColor="@color/foreground_material_dark_mod"
+        android:textColor="#FF111111"
+        android:textStyle="bold"
         android:maxLines="1"
         android:ellipsize="end"
     />
