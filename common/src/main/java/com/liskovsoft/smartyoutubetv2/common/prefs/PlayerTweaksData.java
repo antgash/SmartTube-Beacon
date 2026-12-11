@@ -114,7 +114,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsLiveEdgeEnabled;
     private final Runnable mPersistDataInt = this::persistDataInt;
 
+    private final Context mBeaconContext;
+
     private PlayerTweaksData(Context context) {
+        mBeaconContext = context;
         mPrefs = AppPrefs.instance(context);
         mPrefs.addListener(this);
         restoreData();
@@ -748,7 +751,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsSpeedButtonOldBehaviorEnabled = Helpers.parseBoolean(split, 23, false);
         mIsButtonLongClickEnabled = Helpers.parseBoolean(split, 24, true);
         mIsLongSpeedListEnabled = Helpers.parseBoolean(split, 25, true);
-        mPlayerDataSource = Helpers.parseInt(split, 26, Utils.getFasterDataSource());
+        // beacon: OkHttp is the default network engine (Anthony)
+        mPlayerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_OKHTTP);
         //mPlayerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_DEFAULT);
         mUnlockAllFormats = Helpers.parseBoolean(split, 27, false);
         mIsDashUrlStreamsForced = Helpers.parseBoolean(split, 28, false);
@@ -777,7 +781,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
         // mPlayerDataSource = Helpers.parseInt(split, 48, PLAYER_DATA_SOURCE_DEFAULT);
         mIsExtraLongSpeedListEnabled = Helpers.parseBoolean(split, 49, false);
         mIsQuickSkipVideosEnabled = Helpers.parseBoolean(split, 50, false);
-        mIsNetworkErrorFixingDisabled = Helpers.parseBoolean(split, 51, false);
+        // beacon: automatic network error fixing is off by default (Anthony)
+        mIsNetworkErrorFixingDisabled = Helpers.parseBoolean(split, 51, true);
         mIsCommentsPlacedLeft = Helpers.parseBoolean(split, 52, false);
         //mIsPersistentAntiBotFixEnabled = Helpers.parseBoolean(split, 53, false);
         mIsAudioFocusEnabled = Helpers.parseBoolean(split, 54, true);
@@ -790,6 +795,18 @@ public class PlayerTweaksData implements ProfileChangeListener {
         //mIsSabrLiveEnabled = Helpers.parseBoolean(split, 61, false);
         mIsLiveEdgeEnabled = Helpers.parseBoolean(split, 62, false);
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
+
+        // beacon: apply the network defaults once to installs that already saved other values;
+        // users can change them back afterwards.
+        if (mBeaconContext != null) {
+            android.content.SharedPreferences beaconPrefs = mBeaconContext.getSharedPreferences("beacon_ui", Context.MODE_PRIVATE);
+            if (!beaconPrefs.getBoolean("network_defaults_v1", false)) {
+                beaconPrefs.edit().putBoolean("network_defaults_v1", true).apply();
+                mPlayerDataSource = PLAYER_DATA_SOURCE_OKHTTP;
+                mIsNetworkErrorFixingDisabled = true;
+                persistNow();
+            }
+        }
 
         updateDefaultValues();
     }
