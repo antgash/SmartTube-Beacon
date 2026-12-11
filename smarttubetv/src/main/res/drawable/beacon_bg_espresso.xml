@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- beacon: "Espresso" background -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <!-- flat at the top (under the pinned top bar), then a slight fade down -->
+    <gradient
+        android:angle="270"
+        android:startColor="@color/beacon_bg_espresso_top"
+        android:centerColor="@color/beacon_bg_espresso_top"
+        android:centerY="0.2"
+        android:endColor="@color/beacon_bg_espresso_bottom"
+        android:type="linear" />
+</shape>

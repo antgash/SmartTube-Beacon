@@ -112,6 +112,25 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         return getPageColor();
     }
 
+    /**
+     * beacon: the open side menu uses the same background as the page (gradient included),
+     * a touch lighter so it reads as a panel.
+     */
+    @Override
+    protected android.graphics.drawable.Drawable getRailPanelDrawable() {
+        if (getContext() == null) {
+            return null;
+        }
+        android.content.res.TypedArray a = getContext().obtainStyledAttributes(new int[] {android.R.attr.windowBackground});
+        android.graphics.drawable.Drawable bg = a.getDrawable(0);
+        a.recycle();
+        if (bg == null) {
+            return null;
+        }
+        return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {
+                bg.mutate(), new android.graphics.drawable.ColorDrawable(0x0DFFFFFF)});
+    }
+
     private int getPageColor() {
         try {
             return ContextCompat.getColor(getContext(), Helpers.getThemeAttr(getContext(), R.attr.shelfBackground));

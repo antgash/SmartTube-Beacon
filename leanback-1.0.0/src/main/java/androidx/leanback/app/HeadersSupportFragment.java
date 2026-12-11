@@ -89,6 +89,7 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
     private boolean mRailExpanded;
     private int mRailSelected = -1;
     private int mBackgroundColor;
+    private Drawable mRailPanelDrawable; // beacon: open menu background (follows the page background)
     private boolean mBackgroundColorSet;
 
     private static final PresenterSelector sHeaderPresenter = new ClassPresenterSelector()
@@ -209,7 +210,7 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         });
         if (mRailMode) {
             setRailMode(true);
-            listView.setBackgroundColor(mRailExpanded && mBackgroundColorSet ? mBackgroundColor : Color.TRANSPARENT);
+            applyRailBackground(listView);
         }
         updateListViewVisibility();
     }
@@ -247,15 +248,16 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
     /**
      * beacon: collapsed rail sits on the page background, expanded panel gets the brand colour.
      */
-    void setRailExpanded(boolean expanded, int panelColor, int expandedWidth) {
+    void setRailExpanded(boolean expanded, int panelColor, int expandedWidth, Drawable panelDrawable) {
         if (!mRailMode || getVerticalGridView() == null) {
             return;
         }
         mRailExpanded = expanded;
         mBackgroundColor = panelColor;
         mBackgroundColorSet = true;
+        mRailPanelDrawable = panelDrawable;
         VerticalGridView grid = getVerticalGridView();
-        grid.setBackgroundColor(expanded ? panelColor : Color.TRANSPARENT);
+        applyRailBackground(grid);
         // The list keeps its open width while collapsed (the rail just clips it), so labels don't re-wrap.
         ViewGroup.LayoutParams lp = grid.getLayoutParams();
         if (lp != null && lp.width != expandedWidth) {
@@ -334,8 +336,24 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         mBackgroundColorSet = true;
 
         if (getVerticalGridView() != null) {
-            getVerticalGridView().setBackgroundColor(mRailMode && !mRailExpanded ? Color.TRANSPARENT : mBackgroundColor);
+            if (mRailMode) {
+                applyRailBackground(getVerticalGridView());
+            } else {
+                getVerticalGridView().setBackgroundColor(mBackgroundColor);
+            }
             updateFadingEdgeToBrandColor(mBackgroundColor);
+        }
+    }
+
+    /**
+     * beacon: collapsed rail is transparent; the open menu uses the page background drawable when the
+     * fragment provides one (gradient backgrounds), else the panel colour.
+     */
+    private void applyRailBackground(View grid) {
+        if (mRailExpanded && mRailPanelDrawable != null) {
+            grid.setBackground(mRailPanelDrawable);
+        } else {
+            grid.setBackgroundColor(mRailExpanded && mBackgroundColorSet ? mBackgroundColor : Color.TRANSPARENT);
         }
     }
 

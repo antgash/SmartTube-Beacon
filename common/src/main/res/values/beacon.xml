@@ -2,4 +2,11 @@
 <!-- beacon additions, kept in their own file so upstream merges stay clean -->
 <resources>
     <string name="beacon_color_scheme_charcoal" translatable="false">Charcoal (beacon)</string>
+    <string name="beacon_bg_charcoal" translatable="false">Charcoal</string>
+    <string name="beacon_bg_midnight" translatable="false">Midnight blue</string>
+    <string name="beacon_bg_plum" translatable="false">Plum</string>
+    <string name="beacon_bg_deep_teal" translatable="false">Deep teal</string>
+    <string name="beacon_bg_wine" translatable="false">Wine</string>
+    <string name="beacon_bg_espresso" translatable="false">Espresso</string>
+    <string name="beacon_bg_oled" translatable="false">OLED black</string>
 </resources>

@@ -1470,7 +1470,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             int expandedWidth = getRailExpandedWidth();
             lp.width = onScreen ? expandedWidth : mRailWidth;
             // The open menu uses the page colour; schemes only tint the highlights.
-            mHeadersSupportFragment.setRailExpanded(onScreen, getRailPanelColor(), expandedWidth);
+            mHeadersSupportFragment.setRailExpanded(onScreen, getRailPanelColor(), expandedWidth, getRailPanelDrawable());
             // Dim the rows behind the open menu. Not on mScaleFrameLayout: ScaleFrameLayout throws on setForeground().
             View rowsDock = mScaleFrameLayout != null ? (View) mScaleFrameLayout.getParent() : null;
             if (rowsDock instanceof FrameLayout) {
@@ -1494,6 +1494,13 @@ public class BrowseSupportFragment extends BaseSupportFragment {
      */
     protected int getRailPanelColor() {
         return getResources().getColor(R.color.beacon_rail_panel);
+    }
+
+    /**
+     * beacon: optional background drawable for the open side menu (null = use {@link #getRailPanelColor()}).
+     */
+    protected android.graphics.drawable.Drawable getRailPanelDrawable() {
+        return null;
     }
 
     void showHeaders(boolean show) {
