@@ -127,8 +127,60 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         if (bg == null) {
             return null;
         }
-        return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {
-                bg.mutate(), new android.graphics.drawable.ColorDrawable(0x0DFFFFFF)});
+        return new WindowAlignedDrawable(bg.mutate());
+    }
+
+    /**
+     * beacon: draws the page background as if it filled the whole window, so the open menu shows
+     * exactly the colour of the page beside it (the gradient lines up instead of restarting at the
+     * top of the menu). The view it's set on is its callback.
+     */
+    private static final class WindowAlignedDrawable extends android.graphics.drawable.Drawable {
+        private final android.graphics.drawable.Drawable mInner;
+        private final int[] mLoc = new int[2];
+
+        WindowAlignedDrawable(android.graphics.drawable.Drawable inner) {
+            mInner = inner;
+        }
+
+        @Override
+        public void draw(@NonNull android.graphics.Canvas canvas) {
+            android.graphics.Rect b = getBounds();
+            int offsetY = 0;
+            int height = b.height();
+            int width = b.width();
+            if (getCallback() instanceof View) {
+                View v = (View) getCallback();
+                v.getLocationInWindow(mLoc);
+                offsetY = mLoc[1];
+                View root = v.getRootView();
+                if (root != null && root.getHeight() > 0) {
+                    height = root.getHeight();
+                    width = Math.max(width, root.getWidth());
+                }
+            }
+            int save = canvas.save();
+            canvas.clipRect(b);
+            canvas.translate(b.left, b.top - offsetY);
+            mInner.setBounds(0, 0, width, height);
+            mInner.draw(canvas);
+            canvas.restoreToCount(save);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            mInner.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(android.graphics.ColorFilter colorFilter) {
+            mInner.setColorFilter(colorFilter);
+        }
+
+        @Override
+        public int getOpacity() {
+            return android.graphics.PixelFormat.OPAQUE;
+        }
     }
 
     private int getPageColor() {
