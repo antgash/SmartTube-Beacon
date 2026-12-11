@@ -92,6 +92,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final TextView mCurrentTime;
         final TextView mEndingTime;
         final TextView mChapterTitle; // beacon
+        final View mBeaconHeader; // beacon: title/info/clock, shown at the top of the screen
         final TextView mQualityInfo;
         final TextView mDateTime;
         final ViewGroup mAdditionalInfo;
@@ -440,6 +441,18 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mDateTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.date_time);
             mEndingTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.ending_time);
             mChapterTitle = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.beacon_chapter_title);
+            mBeaconHeader = rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.beacon_player_header);
+            rootView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(View v) {
+                    moveHeaderToTop(v);
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(View v) {
+                    // keep the header where it is; the fragment hides the top area with the controls
+                }
+            });
             mEndingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_ending_time);
             mRemainingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_remaining_time);
             mAdditionalInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.additional_info);
@@ -809,6 +822,33 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             } else {
                 mThumbsBarTitle.setVisibility(View.GONE);
             }
+        }
+
+        /**
+         * beacon: move the title / info / clock header out of the panel into the playback fragment's
+         * top area (@id/beacon_player_top), so it sits at the top of the screen. Views stay owned by this
+         * ViewHolder, so the usual title/quality/clock updates keep working.
+         */
+        void moveHeaderToTop(View rowRoot) {
+            if (mBeaconHeader == null) {
+                return;
+            }
+            ViewGroup top = null;
+            for (android.view.ViewParent p = rowRoot.getParent(); p instanceof View; p = p.getParent()) {
+                View found = ((View) p).findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.beacon_player_top);
+                if (found instanceof ViewGroup) {
+                    top = (ViewGroup) found;
+                    break;
+                }
+            }
+            if (top == null || mBeaconHeader.getParent() == top) {
+                return;
+            }
+            if (mBeaconHeader.getParent() instanceof ViewGroup) {
+                ((ViewGroup) mBeaconHeader.getParent()).removeView(mBeaconHeader);
+            }
+            top.removeAllViews();
+            top.addView(mBeaconHeader, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
 
         /**

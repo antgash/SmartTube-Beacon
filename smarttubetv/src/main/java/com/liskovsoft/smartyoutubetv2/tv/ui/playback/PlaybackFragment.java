@@ -184,6 +184,35 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     /**
+     * beacon: the title / info / clock header lives at the top of the screen (@id/beacon_player_top).
+     * Show it together with the controls panel, hide it with the controls or when suggestions are shown.
+     */
+    private void updateBeaconTop() {
+        if (getView() == null) {
+            return;
+        }
+        View top = getView().findViewById(R.id.beacon_player_top);
+        if (top == null) {
+            return;
+        }
+        boolean show = isControlsShown();
+        float target = show ? 1f : 0f;
+        Object state = top.getTag(R.id.beacon_player_top);
+        if (state instanceof Float && (Float) state == target) {
+            return;
+        }
+        top.setTag(R.id.beacon_player_top, target);
+        top.animate().cancel();
+        if (show) {
+            top.setVisibility(View.VISIBLE);
+            top.animate().alpha(1f).setDuration(mIsUIAnimationsEnabled ? 200 : 120).withEndAction(null).start();
+        } else {
+            top.animate().alpha(0f).setDuration(mIsUIAnimationsEnabled ? 200 : 120)
+                    .withEndAction(() -> top.setVisibility(View.INVISIBLE)).start();
+        }
+    }
+
+    /**
      * Update background depending what's shown: controls or suggestions
      */
     private void updatePlayerBackground() {
@@ -718,6 +747,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
                 super.onRowViewSelected(holder, selected);
 
                 updatePlayerBackground();
+                updateBeaconTop();
 
                 // Don't select the pending item here because multiple items will be focused.
                 //if (selected) {
@@ -1228,6 +1258,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void showControlsOverlay(boolean runAnimation) {
         super.showControlsOverlay(mIsUIAnimationsEnabled);
 
+        updateBeaconTop();
+
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
         if (mIsControlsShownPreviously != null && mIsControlsShownPreviously) {
             return;
@@ -1249,6 +1281,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void hideControlsOverlay(boolean runAnimation) {
         super.hideControlsOverlay(mIsUIAnimationsEnabled);
+
+        updateBeaconTop();
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
         if (mIsControlsShownPreviously != null && !mIsControlsShownPreviously) {

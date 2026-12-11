@@ -58,14 +58,18 @@
     <item name="beacon_ctl_keep" type="id"/>
     <item name="beacon_ctl_play" type="id"/>
     <item name="beacon_player_header" type="id"/>
-    <color name="beacon_player_panel">#A612141A</color>
+    <color name="beacon_player_panel">#6B12141A</color>
     <color name="beacon_player_capsule">#1AFFFFFF</color>
     <color name="beacon_player_soft">#29FFFFFF</color>
     <color name="beacon_player_muted">#C9CCD2</color>
     <dimen name="beacon_player_panel_margin">32dp</dimen>
     <dimen name="beacon_player_panel_radius">22dp</dimen>
     <dimen name="beacon_player_panel_pad_h">24dp</dimen>
-    <dimen name="beacon_player_panel_pad_top">18dp</dimen>
+    <dimen name="beacon_player_panel_pad_top">16dp</dimen>
+    <!-- beacon: title / info / clock sit at the top of the screen, lined up with the panel content -->
+    <dimen name="beacon_player_top_pad_h">56dp</dimen>
+    <dimen name="beacon_player_top_pad_top">28dp</dimen>
+    <dimen name="beacon_player_top_pad_bottom">56dp</dimen>
     <dimen name="beacon_player_panel_pad_bottom">16dp</dimen>
     <dimen name="beacon_ctl_size">36dp</dimen>
     <dimen name="beacon_ctl_play_size">46dp</dimen>
