@@ -524,6 +524,41 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         Drawable bridgeIcon = Utils.getDrawable(getContext(), splashPresenter.getBridgePackageName(), "app_icon");
 
         // Top right corner logo
-        setBadgeDrawable(bridgeIcon != null ? bridgeIcon : appLogoRes > 0 ? ContextCompat.getDrawable(getContext(), appLogoRes) : null);
+        // beacon: no logo in the top bar in any colour scheme (TizenTube-style look)
+        //setBadgeDrawable(bridgeIcon != null ? bridgeIcon : appLogoRes > 0 ? ContextCompat.getDrawable(getContext(), appLogoRes) : null);
+        setBadgeDrawable(null);
+    }
+
+    /**
+     * beacon: the open side menu is as wide as its longest section name, with the same gap
+     * on the right as on the left.
+     */
+    @Override
+    protected int getRailExpandedWidth() {
+        if (getContext() == null || mSectionRowAdapter == null || mSectionRowAdapter.size() == 0) {
+            return super.getRailExpandedWidth();
+        }
+
+        android.widget.TextView probe = new android.widget.TextView(getContext());
+        probe.setTextAppearance(getContext(), R.style.TextAppearance_Leanback_Header);
+        android.text.TextPaint paint = probe.getPaint();
+        float maxLabel = getResources().getDisplayMetrics().scaledDensity * 150; // label's maxWidth (150sp)
+        float widest = 0;
+
+        for (int i = 0; i < mSectionRowAdapter.size(); i++) {
+            Object item = mSectionRowAdapter.get(i);
+            if (item instanceof PageRow && ((PageRow) item).getHeaderItem() != null) {
+                String name = ((PageRow) item).getHeaderItem().getName();
+                if (name != null) {
+                    widest = Math.max(widest, paint.measureText(name));
+                }
+            }
+        }
+
+        float sidePadding = getResources().getDimension(R.dimen.beacon_rail_side_padding);
+        float iconBox = getResources().getDimension(R.dimen.beacon_rail_icon_box);
+        float labelGap = getResources().getDimension(R.dimen.beacon_rail_label_gap);
+
+        return (int) Math.ceil(sidePadding + iconBox + labelGap + Math.min(widest, maxLabel) + labelGap + sidePadding);
     }
 }

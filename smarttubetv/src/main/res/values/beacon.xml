@@ -3,10 +3,18 @@
 <resources>
     <!-- No zoom on side menu items (the focused one gets a pill instead) -->
     <item format="float" name="lb_browse_header_select_scale" type="dimen">1.0</item>
+    <!-- Side menu sizes: 10dp gap, 40dp icon circle, 10dp gap (= rail width 60dp in leanback) -->
+    <dimen name="beacon_rail_side_padding">10dp</dimen>
+    <dimen name="beacon_rail_icon_box">40dp</dimen>
+    <dimen name="beacon_rail_label_gap">12dp</dimen>
+    <dimen name="lb_browse_header_padding_end">0dp</dimen>
+    <!-- Smaller round buttons (profile picture, mic) in the top bar. Leanback default 52dp. -->
+    <dimen name="lb_search_orb_size">40dp</dimen>
 
     <!-- Softer charcoal colour scheme -->
     <color name="beacon_charcoal_bg">#1F2125</color>
     <color name="beacon_charcoal_panel">#2A2C31</color>
+    <color name="beacon_charcoal_accent">#4A4E57</color>
     <color name="beacon_card_text">#D6D8DC</color>
     <color name="beacon_card_text_focused">#FFFFFF</color>
     <color name="beacon_search_bar">#33363B</color>
@@ -33,7 +41,6 @@
         <item name="shelfBackground">@color/beacon_charcoal_bg</item>
         <item name="cardDefaultBackground">@color/beacon_charcoal_bg</item>
         <item name="cardSelectedBackground">@color/beacon_charcoal_bg</item>
-        <!-- No app logo in the top right corner -->
-        <item name="appLogo">@null</item>
+        <item name="brandAccentColor">@color/beacon_charcoal_accent</item>
     </style>
 </resources>

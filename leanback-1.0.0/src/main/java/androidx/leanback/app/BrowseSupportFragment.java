@@ -1462,8 +1462,11 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         lp = (MarginLayoutParams) containerList.getLayoutParams();
         if (mRailWidth > 0) {
             lp.setMarginStart(0);
-            lp.width = onScreen ? mRailExpandedWidth : mRailWidth;
-            mHeadersSupportFragment.setRailExpanded(onScreen, mBrandColorSet ? mBrandColor : Color.TRANSPARENT);
+            int expandedWidth = getRailExpandedWidth();
+            lp.width = onScreen ? expandedWidth : mRailWidth;
+            // The sidebar keeps one colour in every colour scheme; schemes only tint the highlights.
+            mHeadersSupportFragment.setRailExpanded(onScreen,
+                    getResources().getColor(R.color.beacon_rail_panel), expandedWidth);
             // Dim the rows behind the open menu. Not on mScaleFrameLayout: ScaleFrameLayout throws on setForeground().
             View rowsDock = mScaleFrameLayout != null ? (View) mScaleFrameLayout.getParent() : null;
             if (rowsDock instanceof FrameLayout) {
@@ -1473,6 +1476,13 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
         }
         containerList.setLayoutParams(lp);
+    }
+
+    /**
+     * beacon: width of the open side menu. Subclasses size it to the longest section name.
+     */
+    protected int getRailExpandedWidth() {
+        return mRailExpandedWidth;
     }
 
     void showHeaders(boolean show) {
