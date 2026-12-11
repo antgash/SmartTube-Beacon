@@ -30,6 +30,11 @@
     <dimen name="beacon_search_bar_width">320dp</dimen>
     <dimen name="beacon_search_bar_height">40dp</dimen>
 
+    <!-- Top bar lines up with the 10dp rail padding -->
+    <style name="BeaconTitleView" parent="Widget.Leanback.TitleView">
+        <item name="android:paddingStart">@dimen/beacon_rail_side_padding</item>
+    </style>
+
     <!-- Charcoal colour scheme (default in beacon builds) -->
     <style name="App.Theme.Charcoal.Player" parent="App.Theme.DarkGrey.Player">
         <item name="shelfBackground">@color/beacon_charcoal_bg</item>
