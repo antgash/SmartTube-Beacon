@@ -68,7 +68,7 @@
     <dimen name="beacon_player_panel_pad_top">16dp</dimen>
     <!-- beacon: title / info / clock sit at the top of the screen, lined up with the panel content -->
     <dimen name="beacon_player_top_pad_h">56dp</dimen>
-    <dimen name="beacon_player_top_pad_top">28dp</dimen>
+    <dimen name="beacon_player_top_pad_top">16dp</dimen>
     <dimen name="beacon_player_top_pad_bottom">56dp</dimen>
     <dimen name="beacon_player_panel_pad_bottom">16dp</dimen>
     <dimen name="beacon_ctl_size">36dp</dimen>

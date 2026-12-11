@@ -65,8 +65,36 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                         subtitle.setMarqueeRepeatLimit(-1);
                         subtitle.setHorizontalFadingEdgeEnabled(true);
                         subtitle.setSelected(true);
+                        applyBeaconTextStyle(viewHolder);
                         // MOD: add extra title line
                         //viewHolder.getBody().setText(glue.getBody());
+                    }
+
+                    /**
+                     * beacon: TizenTube-like top text: bold one-line title (smaller than leanback's 34sp light),
+                     * medium info line, soft shadow, tighter gap between the two lines.
+                     */
+                    private void applyBeaconTextStyle(ViewHolder viewHolder) {
+                        TextView title = viewHolder.getTitle();
+                        TextView subtitle = viewHolder.getSubtitle();
+                        float density = title.getResources().getDisplayMetrics().density;
+
+                        title.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+                        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 26);
+                        title.setTextColor(0xFFFFFFFF);
+                        title.setShadowLayer(6 * density, 0, 1 * density, 0x99000000);
+                        title.setSingleLine(true);
+                        title.setEllipsize(TextUtils.TruncateAt.MARQUEE);
+                        title.setMarqueeRepeatLimit(-1);
+                        title.setHorizontalFadingEdgeEnabled(true);
+                        title.setSelected(true);
+
+                        subtitle.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+                        subtitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
+                        subtitle.setTextColor(0xE6FFFFFF);
+                        subtitle.setShadowLayer(4 * density, 0, 1 * density, 0x99000000);
+
+                        Helpers.setField(viewHolder, "mUnderTitleBaselineMargin", Math.round(26 * density));
                     }
 
                     private void fixOverlappedTitle(ViewHolder viewHolder) {
