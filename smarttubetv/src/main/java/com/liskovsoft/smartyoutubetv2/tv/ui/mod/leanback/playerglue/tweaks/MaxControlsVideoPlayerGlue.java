@@ -28,6 +28,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         extends PlaybackTransportControlGlue<T> implements TopEdgeFocusListener, PlayerView {
     private String mQualityInfo;
     private String mChapterTitle; // beacon: shown between the times under the seek bar
+    private WeakReference<android.view.ViewGroup> mBeaconTop; // beacon: top-of-screen area for title/info/clock
     private Video mVideo;
     private LiveStateProvider mLiveStateProvider;
     private WeakReference<PlaybackTransportRowPresenter.ViewHolder> mTransportViewHolder;
@@ -107,6 +108,8 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 viewHolder.setTopEdgeFocusListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setQualityInfo(mQualityInfo);
                 viewHolder.setChapterTitle(mChapterTitle);
+                // beacon: the row the glue is bound to owns the top area (a recycled/stale row never takes it)
+                viewHolder.moveHeaderToTop(getBeaconTop());
                 viewHolder.setDateVisibility(isControlsVisible());
                 // Don't uncomment
                 // Reset to defaults
@@ -114,6 +117,14 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 // Don't uncomment
                 //viewHolder.setSeekBarSegments(null);
             }
+            @Override
+            protected void onRowViewAttachedToWindow(RowPresenter.ViewHolder vh) {
+                super.onRowViewAttachedToWindow(vh);
+                if (vh == getTransportViewHolder()) {
+                    ((ViewHolder) vh).moveHeaderToTop(getBeaconTop());
+                }
+            }
+
             @Override
             protected void onUnbindRowViewHolder(RowPresenter.ViewHolder vh) {
                 super.onUnbindRowViewHolder(vh);
@@ -249,6 +260,20 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
             controlsRow.setDuration(
                     playerAdapter.isPrepared() ? liveDurationMs : -1);
         }
+    }
+
+    /**
+     * beacon: where the title / info / clock header goes (@id/beacon_player_top in the playback fragment).
+     */
+    public void setBeaconTop(android.view.ViewGroup top) {
+        mBeaconTop = top != null ? new WeakReference<>(top) : null;
+        if (getTransportViewHolder() != null) {
+            getTransportViewHolder().moveHeaderToTop(top);
+        }
+    }
+
+    private android.view.ViewGroup getBeaconTop() {
+        return mBeaconTop != null ? mBeaconTop.get() : null;
     }
 
     private ViewHolder getTransportViewHolder() {

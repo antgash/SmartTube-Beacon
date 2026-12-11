@@ -442,17 +442,6 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mEndingTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.ending_time);
             mChapterTitle = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.beacon_chapter_title);
             mBeaconHeader = rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.beacon_player_header);
-            rootView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-                @Override
-                public void onViewAttachedToWindow(View v) {
-                    moveHeaderToTop(v);
-                }
-
-                @Override
-                public void onViewDetachedFromWindow(View v) {
-                    // keep the header where it is; the fragment hides the top area with the controls
-                }
-            });
             mEndingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_ending_time);
             mRemainingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_remaining_time);
             mAdditionalInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.additional_info);
@@ -829,19 +818,20 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
          * top area (@id/beacon_player_top), so it sits at the top of the screen. Views stay owned by this
          * ViewHolder, so the usual title/quality/clock updates keep working.
          */
-        void moveHeaderToTop(View rowRoot) {
+        public void moveHeaderToTop(ViewGroup top) {
             if (mBeaconHeader == null) {
                 return;
             }
-            ViewGroup top = null;
-            for (android.view.ViewParent p = rowRoot.getParent(); p instanceof View; p = p.getParent()) {
-                View found = ((View) p).findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.beacon_player_top);
-                if (found instanceof ViewGroup) {
-                    top = (ViewGroup) found;
-                    break;
+            if (top == null) { // fallback: look for it above the row
+                for (android.view.ViewParent p = view.getParent(); p instanceof View; p = p.getParent()) {
+                    View found = ((View) p).findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.beacon_player_top);
+                    if (found instanceof ViewGroup) {
+                        top = (ViewGroup) found;
+                        break;
+                    }
                 }
             }
-            if (top == null || mBeaconHeader.getParent() == top) {
+            if (top == null || (mBeaconHeader.getParent() == top && top.getChildCount() == 1)) {
                 return;
             }
             if (mBeaconHeader.getParent() instanceof ViewGroup) {
