@@ -373,59 +373,47 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     private void initColorSchemes() {
+        // beacon: our backgrounds are the only themes (Anthony, Dec 11). Upstream schemes and OLED variants removed.
         mColorSchemes.add(new ColorScheme(
-                R.string.color_scheme_teal,
-                null,
-                null,
-                null,
-                mContext));
-        mColorSchemes.add(new ColorScheme(
-                R.string.color_scheme_dark_grey,
-                "App.Theme.DarkGrey.Player",
-                "App.Theme.DarkGrey.Browse",
+                R.string.beacon_bg_charcoal,
+                "App.Theme.Beacon.Charcoal.Player",
+                "App.Theme.Beacon.Charcoal.Browse",
                 "App.Theme.DarkGrey.Preferences",
                 mContext));
         mColorSchemes.add(new ColorScheme(
-                R.string.color_scheme_red,
-                "App.Theme.Red.Player",
-                "App.Theme.Red.Browse",
-                "App.Theme.Red.Preferences",
-                mContext));
-        mColorSchemes.add(new ColorScheme(
-                R.string.color_scheme_dark_grey_oled,
-                "App.Theme.DarkGrey.OLED.Player",
-                "App.Theme.DarkGrey.OLED.Browse",
+                R.string.beacon_bg_midnight,
+                "App.Theme.Beacon.Midnight.Player",
+                "App.Theme.Beacon.Midnight.Browse",
                 "App.Theme.DarkGrey.Preferences",
                 mContext));
         mColorSchemes.add(new ColorScheme(
-                R.string.color_scheme_teal_oled,
-                "App.Theme.Leanback.OLED.Player",
-                "App.Theme.Leanback.OLED.Browse",
-                null,
-                mContext));
-        mColorSchemes.add(new ColorScheme(
-                R.string.color_scheme_dark_grey_monochrome,
-                "App.Theme.DarkGrey2.OLED.Player",
-                "App.Theme.DarkGrey2.OLED.Browse",
+                R.string.beacon_bg_plum,
+                "App.Theme.Beacon.Plum.Player",
+                "App.Theme.Beacon.Plum.Browse",
                 "App.Theme.DarkGrey.Preferences",
                 mContext));
         mColorSchemes.add(new ColorScheme(
-                R.string.color_scheme_dark_blue,
-                "App.Theme.Leanback.Blue.Player",
-                "App.Theme.Leanback.Blue.Browse",
-                "App.Theme.Leanback.Blue.Preferences",
+                R.string.beacon_bg_deep_teal,
+                "App.Theme.Beacon.DeepTeal.Player",
+                "App.Theme.Beacon.DeepTeal.Browse",
+                "App.Theme.DarkGrey.Preferences",
                 mContext));
         mColorSchemes.add(new ColorScheme(
-                R.string.color_scheme_dark_blue_oled,
-                "App.Theme.Leanback.Blue.OLED.Player",
-                "App.Theme.Leanback.Blue.OLED.Browse",
-                "App.Theme.Leanback.Blue.Preferences",
+                R.string.beacon_bg_wine,
+                "App.Theme.Beacon.Wine.Player",
+                "App.Theme.Beacon.Wine.Browse",
+                "App.Theme.DarkGrey.Preferences",
                 mContext));
-        // beacon: TizenTube-style charcoal. Keep it last so upstream indexes don't move.
         mColorSchemes.add(new ColorScheme(
-                R.string.beacon_color_scheme_charcoal,
-                "App.Theme.Charcoal.Player",
-                "App.Theme.Charcoal.Browse",
+                R.string.beacon_bg_espresso,
+                "App.Theme.Beacon.Espresso.Player",
+                "App.Theme.Beacon.Espresso.Browse",
+                "App.Theme.DarkGrey.Preferences",
+                mContext));
+        mColorSchemes.add(new ColorScheme(
+                R.string.beacon_bg_oled,
+                "App.Theme.Beacon.Oled.Player",
+                "App.Theme.Beacon.Oled.Browse",
                 "App.Theme.DarkGrey.Preferences",
                 mContext));
     }
@@ -438,7 +426,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
         mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
-        mColorSchemeIndex = Helpers.parseInt(split, 3, 1);
+        mColorSchemeIndex = Helpers.parseInt(split, 3, 0); // beacon: Charcoal
         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
         mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
         mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);
@@ -487,11 +475,12 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             mColorSchemeIndex = mColorSchemes.size() - 1;
         }
 
-        // beacon: switch every install to the charcoal scheme once; users can change it back afterwards.
+        // beacon: the theme list was replaced by our backgrounds, so old saved indexes mean nothing now.
+        // Start every install on Charcoal once; users can pick another background afterwards.
         android.content.SharedPreferences beaconPrefs = mContext.getSharedPreferences("beacon_ui", Context.MODE_PRIVATE);
-        if (!beaconPrefs.getBoolean("charcoal_scheme_v1", false)) {
-            beaconPrefs.edit().putBoolean("charcoal_scheme_v1", true).apply();
-            mColorSchemeIndex = mColorSchemes.size() - 1;
+        if (!beaconPrefs.getBoolean("bg_schemes_v1", false)) {
+            beaconPrefs.edit().putBoolean("bg_schemes_v1", true).apply();
+            mColorSchemeIndex = 0;
             persistState();
         }
         

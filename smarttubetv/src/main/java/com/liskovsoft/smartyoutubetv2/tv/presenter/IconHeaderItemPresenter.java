@@ -96,17 +96,16 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     }
 
     /**
-     * beacon: the colour scheme only tints the highlights: the pill on the focused item in the open menu
-     * and the circle on the current section. The menu itself keeps one colour.
+     * beacon: highlights look the same in every background: white pill (dark icon and text) on the focused
+     * item in the open menu, faint circle on the current section.
      */
     private static void applyRailHighlights(View view) {
         Context context = view.getContext();
-        int accentRes = Helpers.getThemeAttr(context, R.attr.brandAccentColor);
-        int accent = accentRes > 0 ? ContextCompat.getColor(context, accentRes) : 0x40FFFFFF;
+        int accent = 0x1FFFFFFF;
         float box = context.getResources().getDimension(R.dimen.beacon_rail_icon_box);
 
         GradientDrawable pill = new GradientDrawable();
-        pill.setColor(accent);
+        pill.setColor(0xFFF1F1F1);
         pill.setCornerRadius(box / 2);
         StateListDrawable rowBg = new StateListDrawable();
         rowBg.addState(new int[] {android.R.attr.state_focused}, pill);

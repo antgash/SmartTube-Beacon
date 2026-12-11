@@ -79,4 +79,112 @@
     <dimen name="beacon_ctl_gap">4dp</dimen>
     <dimen name="beacon_ctl_group_gap">18dp</dimen>
     <dimen name="beacon_ctl_capsule_pad">4dp</dimen>
+    <!-- beacon backgrounds (the only entries in Settings > Theme). Highlights are the same in every one:
+         white pill on the focused menu item, faint circle on the current section, white card ring. -->
+    <color name="beacon_bg_accent">#2EFFFFFF</color>
+    <color name="beacon_bg_charcoal_top">#22242A</color>
+    <color name="beacon_bg_charcoal_bottom">#131417</color>
+    <color name="beacon_bg_charcoal_panel">#2C2F36</color>
+    <color name="beacon_bg_midnight_top">#18213A</color>
+    <color name="beacon_bg_midnight_bottom">#0A0E1A</color>
+    <color name="beacon_bg_midnight_panel">#24304F</color>
+    <color name="beacon_bg_plum_top">#231833</color>
+    <color name="beacon_bg_plum_bottom">#0E0A17</color>
+    <color name="beacon_bg_plum_panel">#322446</color>
+    <color name="beacon_bg_deep_teal_top">#0F262C</color>
+    <color name="beacon_bg_deep_teal_bottom">#081215</color>
+    <color name="beacon_bg_deep_teal_panel">#1A3840</color>
+    <color name="beacon_bg_wine_top">#2B131C</color>
+    <color name="beacon_bg_wine_bottom">#12090C</color>
+    <color name="beacon_bg_wine_panel">#3D1E2A</color>
+    <color name="beacon_bg_espresso_top">#26201B</color>
+    <color name="beacon_bg_espresso_bottom">#110E0C</color>
+    <color name="beacon_bg_espresso_panel">#352D26</color>
+    <color name="beacon_bg_oled_top">#000000</color>
+    <color name="beacon_bg_oled_bottom">#000000</color>
+    <color name="beacon_bg_oled_panel">#141414</color>
+    <style name="App.Theme.Beacon.Charcoal.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="shelfBackground">@color/beacon_bg_charcoal_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_charcoal_panel</item>
+    </style>
+    <style name="App.Theme.Beacon.Charcoal.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="android:windowBackground">@drawable/beacon_bg_charcoal</item>
+        <item name="brandColor">@color/beacon_bg_charcoal_panel</item>
+        <item name="shelfBackground">@color/beacon_bg_charcoal_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_charcoal_panel</item>
+        <item name="cardSelectedBackground">@color/beacon_bg_charcoal_panel</item>
+        <item name="brandAccentColor">@color/beacon_bg_accent</item>
+    </style>
+    <style name="App.Theme.Beacon.Midnight.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="shelfBackground">@color/beacon_bg_midnight_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_midnight_panel</item>
+    </style>
+    <style name="App.Theme.Beacon.Midnight.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="android:windowBackground">@drawable/beacon_bg_midnight</item>
+        <item name="brandColor">@color/beacon_bg_midnight_panel</item>
+        <item name="shelfBackground">@color/beacon_bg_midnight_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_midnight_panel</item>
+        <item name="cardSelectedBackground">@color/beacon_bg_midnight_panel</item>
+        <item name="brandAccentColor">@color/beacon_bg_accent</item>
+    </style>
+    <style name="App.Theme.Beacon.Plum.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="shelfBackground">@color/beacon_bg_plum_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_plum_panel</item>
+    </style>
+    <style name="App.Theme.Beacon.Plum.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="android:windowBackground">@drawable/beacon_bg_plum</item>
+        <item name="brandColor">@color/beacon_bg_plum_panel</item>
+        <item name="shelfBackground">@color/beacon_bg_plum_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_plum_panel</item>
+        <item name="cardSelectedBackground">@color/beacon_bg_plum_panel</item>
+        <item name="brandAccentColor">@color/beacon_bg_accent</item>
+    </style>
+    <style name="App.Theme.Beacon.DeepTeal.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="shelfBackground">@color/beacon_bg_deep_teal_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_deep_teal_panel</item>
+    </style>
+    <style name="App.Theme.Beacon.DeepTeal.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="android:windowBackground">@drawable/beacon_bg_deep_teal</item>
+        <item name="brandColor">@color/beacon_bg_deep_teal_panel</item>
+        <item name="shelfBackground">@color/beacon_bg_deep_teal_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_deep_teal_panel</item>
+        <item name="cardSelectedBackground">@color/beacon_bg_deep_teal_panel</item>
+        <item name="brandAccentColor">@color/beacon_bg_accent</item>
+    </style>
+    <style name="App.Theme.Beacon.Wine.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="shelfBackground">@color/beacon_bg_wine_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_wine_panel</item>
+    </style>
+    <style name="App.Theme.Beacon.Wine.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="android:windowBackground">@drawable/beacon_bg_wine</item>
+        <item name="brandColor">@color/beacon_bg_wine_panel</item>
+        <item name="shelfBackground">@color/beacon_bg_wine_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_wine_panel</item>
+        <item name="cardSelectedBackground">@color/beacon_bg_wine_panel</item>
+        <item name="brandAccentColor">@color/beacon_bg_accent</item>
+    </style>
+    <style name="App.Theme.Beacon.Espresso.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="shelfBackground">@color/beacon_bg_espresso_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_espresso_panel</item>
+    </style>
+    <style name="App.Theme.Beacon.Espresso.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="android:windowBackground">@drawable/beacon_bg_espresso</item>
+        <item name="brandColor">@color/beacon_bg_espresso_panel</item>
+        <item name="shelfBackground">@color/beacon_bg_espresso_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_espresso_panel</item>
+        <item name="cardSelectedBackground">@color/beacon_bg_espresso_panel</item>
+        <item name="brandAccentColor">@color/beacon_bg_accent</item>
+    </style>
+    <style name="App.Theme.Beacon.Oled.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="shelfBackground">@color/beacon_bg_oled_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_oled_panel</item>
+    </style>
+    <style name="App.Theme.Beacon.Oled.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="android:windowBackground">@drawable/beacon_bg_oled</item>
+        <item name="brandColor">@color/beacon_bg_oled_panel</item>
+        <item name="shelfBackground">@color/beacon_bg_oled_top</item>
+        <item name="cardDefaultBackground">@color/beacon_bg_oled_panel</item>
+        <item name="cardSelectedBackground">@color/beacon_bg_oled_panel</item>
+        <item name="brandAccentColor">@color/beacon_bg_accent</item>
+    </style>
 </resources>
