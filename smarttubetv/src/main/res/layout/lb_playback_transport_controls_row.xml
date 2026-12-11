@@ -174,14 +174,21 @@
                 style="?attr/playbackControlsTimeStyle" />
         </RelativeLayout>
 
-        <!-- One row of grouped buttons -->
-        <FrameLayout
-            android:id="@+id/controls_dock"
-            android:layout_width="wrap_content"
+        <!-- One row of grouped buttons; slides sideways when there are more than fit -->
+        <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.BeaconControlsScroller
+            android:id="@+id/beacon_controls_scroller"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:layoutDirection="ltr"
-            tools:ignore="RtlHardcoded" />
+            android:requiresFadingEdge="horizontal"
+            android:fadingEdgeLength="28dp"
+            tools:ignore="RtlHardcoded" >
+            <FrameLayout
+                android:id="@+id/controls_dock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.BeaconControlsScroller>
 
         <FrameLayout
             android:id="@+id/secondary_controls_dock"
