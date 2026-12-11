@@ -59,6 +59,14 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Stamp the beacon build number into the version
+        if: steps.v.outputs.skip != 'true'
+        # 32.93 becomes 32.93.<run>, so beacon's updater sees each beacon build of the same
+        # SmartTube version as newer (it compares the installed versionName with the release tag).
+        run: |
+          sed -i -E '0,/versionName "([0-9.]+)"/s//versionName "\1.${{ github.run_number }}"/' smarttubetv/build.gradle
+          grep -m1 'versionName' smarttubetv/build.gradle
+
       - name: Set up JDK 17
         if: steps.v.outputs.skip != 'true'
         uses: actions/setup-java@v4
