@@ -33,6 +33,8 @@
     <!-- Top bar lines up with the 10dp rail padding -->
     <style name="BeaconTitleView" parent="Widget.Leanback.TitleView">
         <item name="android:paddingStart">@dimen/beacon_rail_side_padding</item>
+        <!-- Solid pinned bar: keep its bottom edge above the first rail icon and the first row title. -->
+        <item name="android:paddingBottom">12dp</item>
     </style>
 
     <!-- Charcoal colour scheme (default in beacon builds) -->

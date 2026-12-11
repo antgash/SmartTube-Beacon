@@ -87,6 +87,7 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
     private boolean mRailMode;
     private View mActivatedHeader;
     private boolean mRailExpanded;
+    private int mRailSelected = -1;
     private int mBackgroundColor;
     private boolean mBackgroundColorSet;
 
@@ -128,6 +129,8 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
             }
             mActivatedHeader = selected;
         }
+        mRailSelected = position;
+        updateRailHidden();
         if (mOnHeaderViewSelectedListener != null) {
             if (viewHolder != null && position >= 0) {
                 ItemBridgeAdapter.ViewHolder vh = (ItemBridgeAdapter.ViewHolder) viewHolder;
@@ -193,6 +196,17 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
                 updateFadingEdgeToBrandColor(((ColorDrawable) d).getColor());
             }
         }
+        listView.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
+            @Override
+            public void onChildViewAttachedToWindow(@NonNull View child) {
+                applyRailHidden(listView, child);
+            }
+
+            @Override
+            public void onChildViewDetachedFromWindow(@NonNull View child) {
+                child.setAlpha(1f);
+            }
+        });
         if (mRailMode) {
             setRailMode(true);
             listView.setBackgroundColor(mRailExpanded && mBackgroundColorSet ? mBackgroundColor : Color.TRANSPARENT);
@@ -248,6 +262,27 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
             lp.width = expandedWidth;
             grid.setLayoutParams(lp);
         }
+        updateRailHidden();
+    }
+
+    /**
+     * beacon: while the rail is collapsed, icons above the current section are hidden so they
+     * never show behind the profile picture. The open menu shows every section.
+     */
+    private void updateRailHidden() {
+        VerticalGridView grid = getVerticalGridView();
+        if (grid == null) {
+            return;
+        }
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            applyRailHidden(grid, grid.getChildAt(i));
+        }
+    }
+
+    void applyRailHidden(VerticalGridView grid, View child) {
+        int pos = grid.getChildAdapterPosition(child);
+        boolean hide = mRailMode && !mRailExpanded && mRailSelected >= 0 && pos >= 0 && pos < mRailSelected;
+        child.setAlpha(hide ? 0f : 1f);
     }
 
     void setHeadersGone(boolean gone) {

@@ -1381,6 +1381,11 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     }
 
     void updateTitleViewVisibility() {
+        if (mRailWidth > 0) {
+            // beacon: profile, mic and search stay pinned; rows scroll away behind them.
+            showTitle(TitleViewAdapter.FULL_VIEW_VISIBLE);
+            return;
+        }
         if (!mShowingHeaders) {
             boolean showTitleView;
             if (mIsPageRow && mMainFragmentAdapter != null) {
@@ -1464,9 +1469,8 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             lp.setMarginStart(0);
             int expandedWidth = getRailExpandedWidth();
             lp.width = onScreen ? expandedWidth : mRailWidth;
-            // The sidebar keeps one colour in every colour scheme; schemes only tint the highlights.
-            mHeadersSupportFragment.setRailExpanded(onScreen,
-                    getResources().getColor(R.color.beacon_rail_panel), expandedWidth);
+            // The open menu uses the page colour; schemes only tint the highlights.
+            mHeadersSupportFragment.setRailExpanded(onScreen, getRailPanelColor(), expandedWidth);
             // Dim the rows behind the open menu. Not on mScaleFrameLayout: ScaleFrameLayout throws on setForeground().
             View rowsDock = mScaleFrameLayout != null ? (View) mScaleFrameLayout.getParent() : null;
             if (rowsDock instanceof FrameLayout) {
@@ -1483,6 +1487,13 @@ public class BrowseSupportFragment extends BaseSupportFragment {
      */
     protected int getRailExpandedWidth() {
         return mRailExpandedWidth;
+    }
+
+    /**
+     * beacon: colour of the open side menu. Subclasses match it to the page background.
+     */
+    protected int getRailPanelColor() {
+        return getResources().getColor(R.color.beacon_rail_panel);
     }
 
     void showHeaders(boolean show) {

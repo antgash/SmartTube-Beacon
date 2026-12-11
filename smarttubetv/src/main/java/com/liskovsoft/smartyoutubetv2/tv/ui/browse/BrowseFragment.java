@@ -96,7 +96,28 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mProgressBarManager.setRootView((ViewGroup) root);
 
+        // beacon: the pinned top bar is solid, so rows and rail icons scroll away behind it.
+        if (getTitleView() != null) {
+            getTitleView().setBackgroundColor(getPageColor());
+        }
+
         return root;
+    }
+
+    /**
+     * beacon: the open side menu matches the page background of the current colour scheme.
+     */
+    @Override
+    protected int getRailPanelColor() {
+        return getPageColor();
+    }
+
+    private int getPageColor() {
+        try {
+            return ContextCompat.getColor(getContext(), Helpers.getThemeAttr(getContext(), R.attr.shelfBackground));
+        } catch (Exception e) {
+            return ContextCompat.getColor(getContext(), R.color.beacon_charcoal_bg);
+        }
     }
 
     @Override
