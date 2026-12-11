@@ -118,4 +118,20 @@
             android:transitionGroup="true"
             android:layout_height="match_parent"
             android:layout_width="match_parent"/>
+
+    <!-- beacon: title, info line, clock and quality move here (top of the screen) from the
+         controls panel; filled and shown by PlaybackTransportRowPresenter / PlaybackFragment -->
+    <FrameLayout
+        android:id="@+id/beacon_player_top"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="@drawable/beacon_player_top_scrim"
+        android:paddingStart="@dimen/beacon_player_top_pad_h"
+        android:paddingEnd="@dimen/beacon_player_top_pad_h"
+        android:paddingTop="@dimen/beacon_player_top_pad_top"
+        android:paddingBottom="@dimen/beacon_player_top_pad_bottom"
+        android:focusable="false"
+        android:alpha="0"
+        android:visibility="invisible" />
 </FrameLayout>
