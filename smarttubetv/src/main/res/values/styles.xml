@@ -62,8 +62,10 @@
         <item name="itemsVerticalGridStyle">@style/GridViewStyle</item>
         <item name="rowHorizontalGridStyle">@style/RowViewStyle</item>
         <item name="headersVerticalGridStyle">@style/BrowseHeaderStyle</item>
-        <!-- beacon: narrow side padding to sit next to the icon rail -->
-        <item name="browsePaddingStart">10dp</item>
+        <!-- beacon: room left of the rows so the focused card's outline isn't cut off next to the rail -->
+        <item name="browsePaddingStart">24dp</item>
+        <!-- beacon: top bar keeps lining up with the rail (profile picture over the menu icons) -->
+        <item name="browseTitleViewStyle">@style/BeaconTitleView</item>
         <!-- Disable activity transition animations -->
         <item name="android:windowAnimationStyle">@null</item>
         <!-- Make activity fullscreen -->

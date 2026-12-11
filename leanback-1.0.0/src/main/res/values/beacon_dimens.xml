@@ -3,6 +3,8 @@
     <!-- beacon: width of the collapsed icon rail in browse screens (0 = stock leanback headers).
          = header list padding (10dp) + 40dp icon circle + 10dp. -->
     <dimen name="beacon_rail_width">60dp</dimen>
+    <!-- beacon: how far the rail's current item sits above the rows' alignment line -->
+    <dimen name="beacon_rail_raise">34dp</dimen>
     <!-- beacon: open side menu colour, the same in every colour scheme -->
     <color name="beacon_rail_panel">#2A2C31</color>
 </resources>

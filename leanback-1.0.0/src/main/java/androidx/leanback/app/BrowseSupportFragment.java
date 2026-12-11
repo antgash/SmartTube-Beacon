@@ -1693,7 +1693,10 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     @Override
     public void onStart() {
         super.onStart();
-        mHeadersSupportFragment.setAlignment(mContainerListAlignTop);
+        // beacon: the icon rail starts higher, level with the first row's title, just under the profile picture
+        mHeadersSupportFragment.setAlignment(mRailWidth > 0
+                ? mContainerListAlignTop - getResources().getDimensionPixelSize(R.dimen.beacon_rail_raise)
+                : mContainerListAlignTop);
         setMainFragmentAlignment();
 
         if (mCanShowHeaders && mShowingHeaders && mHeadersSupportFragment != null
