@@ -16,6 +16,31 @@
     android:clipToPadding="false"
     android:paddingBottom="@dimen/lb_playback_transport_control_row_padding_bottom" >
 
+    <!-- beacon: seek previews sit above the panel, so they never set the panel's height -->
+    <LinearLayout
+        android:id="@+id/thumbs_row_wrapper"
+        android:visibility="invisible"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginStart="@dimen/beacon_player_panel_margin"
+        android:layout_marginEnd="@dimen/beacon_player_panel_margin"
+        android:layout_marginBottom="8dp" >
+        <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.seekpreview.ThumbsBar
+            android:id="@+id/thumbs_row"
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+        <TextView
+            android:id="@+id/thumbs_row_title"
+            android:visibility="gone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="Hello World!"
+            style="?attr/playbackControlsTimeStyle" />
+    </LinearLayout>
+
     <LinearLayout
         android:id="@+id/beacon_player_panel"
         android:layout_width="match_parent"
@@ -81,28 +106,6 @@
                     android:textColor="@color/beacon_player_muted"
                     style="?attr/playbackControlsTimeStyle" />
             </LinearLayout>
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/thumbs_row_wrapper"
-            android:visibility="invisible"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:orientation="vertical"
-            android:layout_marginBottom="@dimen/lb_playback_transport_thumbs_bottom_margin" >
-            <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.seekpreview.ThumbsBar
-                android:id="@+id/thumbs_row"
-                android:orientation="horizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-            <TextView
-                android:id="@+id/thumbs_row_title"
-                android:visibility="gone"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:text="Hello World!"
-                style="?attr/playbackControlsTimeStyle" />
         </LinearLayout>
     </FrameLayout>
 
