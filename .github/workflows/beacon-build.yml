@@ -60,12 +60,21 @@ jobs:
           fi
 
       - name: Stamp the beacon build number into the version
+        id: stamp
         if: steps.v.outputs.skip != 'true'
-        # 32.93 becomes 32.93.<run>, so beacon's updater sees each beacon build of the same
-        # SmartTube version as newer (it compares the installed versionName with the release tag).
+        # versionName 32.93 becomes 32.93.<run> (beacon's updater compares it with the release tag) and
+        # versionCode 2483 becomes 2483 * 10000 + <run> (SmartTube's own update check compares versionCode),
+        # so every beacon build of the same SmartTube version counts as an update in both places.
         run: |
-          sed -i -E '0,/versionName "([0-9.]+)"/s//versionName "\1.${{ github.run_number }}"/' smarttubetv/build.gradle
+          RUN=${{ github.run_number }}
+          sed -i -E '0,/versionName "([0-9.]+)"/s//versionName "\1.'"$RUN"'"/' smarttubetv/build.gradle
+          CODE=$(grep -m1 -E '^\s*versionCode [0-9]+' smarttubetv/build.gradle | grep -oE '[0-9]+')
+          NEWCODE=$((CODE * 10000 + RUN))
+          sed -i -E "0,/versionCode [0-9]+/s//versionCode $NEWCODE/" smarttubetv/build.gradle
           grep -m1 'versionName' smarttubetv/build.gradle
+          grep -m1 -E '^\s*versionCode' smarttubetv/build.gradle
+          echo "name=$(grep -m1 'versionName' smarttubetv/build.gradle | awk -F'"' '{print $2}')" >> "$GITHUB_OUTPUT"
+          echo "code=$NEWCODE" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
         if: steps.v.outputs.skip != 'true'
@@ -108,11 +117,30 @@ jobs:
             "$APKSIGNER" verify --print-certs "$apk" | head -3
           done
 
+      - name: Update file for SmartTube's own update check
+        if: steps.v.outputs.skip != 'true'
+        # SmartTube reads releases/latest/download/smarttube_beacon.json (see common/src/ststable/res/values/update_urls.xml)
+        run: |
+          NAME="${{ steps.stamp.outputs.name }}"
+          BASE="https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}"
+          NOTE="$(git log -1 --format=%s ${{ github.sha }} 2>/dev/null || echo "SmartTube with the beacon look")"
+          jq -n --arg name "$NAME" --argjson code "${{ steps.stamp.outputs.code }}" --arg base "$BASE" \
+                --arg note "$NOTE" --arg run "${{ github.run_number }}" '{
+              package: {
+                "downloadUrlList_arm64-v8a":   [($base + "/SmartTube_stable_" + $name + "_arm64-v8a.apk")],
+                "downloadUrlList_armeabi-v7a": [($base + "/SmartTube_stable_" + $name + "_armeabi-v7a.apk")],
+                "downloadUrlList_x86":         [($base + "/SmartTube_stable_" + $name + "_x86.apk")],
+                "downloadUrlList":             [($base + "/SmartTube_stable_" + $name + "_universal.apk")]
+              },
+              ($name): { versionCode: $code, changelog: [("beacon build " + $run), $note] }
+            }' > smarttubetv/build/outputs/apk/ststable/release/smarttube_beacon.json
+          cat smarttubetv/build/outputs/apk/ststable/release/smarttube_beacon.json
+
       - name: Publish release
         if: steps.v.outputs.skip != 'true' && github.event_name != 'pull_request'
         run: |
           cd smarttubetv/build/outputs/apk/ststable/release
-          gh release create "${{ steps.v.outputs.tag }}" *.apk \
+          gh release create "${{ steps.v.outputs.tag }}" *.apk smarttube_beacon.json \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --latest \
