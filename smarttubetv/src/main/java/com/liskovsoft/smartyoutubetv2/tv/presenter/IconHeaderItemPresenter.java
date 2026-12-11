@@ -3,6 +3,8 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,6 +23,7 @@ import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
@@ -47,6 +50,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
 
         View view = inflater.inflate(R.layout.icon_header_item, null);
         view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
+        applyRailHighlights(view);
 
         return new ViewHolder(view);
     }
@@ -88,6 +92,34 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         if (label != null) {
             label.setText(headerItem.getName());
             label.setTextColor(ContextCompat.getColorStateList(rootView.getContext(), R.color.beacon_rail_fg));
+        }
+    }
+
+    /**
+     * beacon: the colour scheme only tints the highlights: the pill on the focused item in the open menu
+     * and the circle on the current section. The menu itself keeps one colour.
+     */
+    private static void applyRailHighlights(View view) {
+        Context context = view.getContext();
+        int accentRes = Helpers.getThemeAttr(context, R.attr.brandAccentColor);
+        int accent = accentRes > 0 ? ContextCompat.getColor(context, accentRes) : 0x40FFFFFF;
+        float box = context.getResources().getDimension(R.dimen.beacon_rail_icon_box);
+
+        GradientDrawable pill = new GradientDrawable();
+        pill.setColor(accent);
+        pill.setCornerRadius(box / 2);
+        StateListDrawable rowBg = new StateListDrawable();
+        rowBg.addState(new int[] {android.R.attr.state_focused}, pill);
+        view.setBackground(rowBg);
+
+        View icon = view.findViewById(R.id.header_icon);
+        if (icon != null) {
+            GradientDrawable circle = new GradientDrawable();
+            circle.setShape(GradientDrawable.OVAL);
+            circle.setColor(accent);
+            StateListDrawable iconBg = new StateListDrawable();
+            iconBg.addState(new int[] {android.R.attr.state_activated}, circle);
+            icon.setBackground(iconBg);
         }
     }
 

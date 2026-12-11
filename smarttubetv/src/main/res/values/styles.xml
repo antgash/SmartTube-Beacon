@@ -22,6 +22,9 @@
     <!-- Decrease header spacing in BrowseView -->
     <style name="BrowseHeaderStyle" parent="Widget.Leanback.Headers.VerticalGridView">
         <item name="android:verticalSpacing">@dimen/browse_headers_vertical_spacing</item>
+        <!-- beacon: same gap on both sides of the side menu -->
+        <item name="android:paddingStart">@dimen/beacon_rail_side_padding</item>
+        <item name="android:paddingEnd">@dimen/beacon_rail_side_padding</item>
     </style>
 
     <!-- Color scheme: Teal (Default) -->
@@ -60,7 +63,7 @@
         <item name="rowHorizontalGridStyle">@style/RowViewStyle</item>
         <item name="headersVerticalGridStyle">@style/BrowseHeaderStyle</item>
         <!-- beacon: narrow side padding to sit next to the icon rail -->
-        <item name="browsePaddingStart">16dp</item>
+        <item name="browsePaddingStart">10dp</item>
         <!-- Disable activity transition animations -->
         <item name="android:windowAnimationStyle">@null</item>
         <!-- Make activity fullscreen -->

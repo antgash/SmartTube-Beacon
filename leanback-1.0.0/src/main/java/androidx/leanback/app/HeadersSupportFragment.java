@@ -233,12 +233,21 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
     /**
      * beacon: collapsed rail sits on the page background, expanded panel gets the brand colour.
      */
-    void setRailExpanded(boolean expanded, int panelColor) {
+    void setRailExpanded(boolean expanded, int panelColor, int expandedWidth) {
         if (!mRailMode || getVerticalGridView() == null) {
             return;
         }
         mRailExpanded = expanded;
-        getVerticalGridView().setBackgroundColor(expanded ? panelColor : Color.TRANSPARENT);
+        mBackgroundColor = panelColor;
+        mBackgroundColorSet = true;
+        VerticalGridView grid = getVerticalGridView();
+        grid.setBackgroundColor(expanded ? panelColor : Color.TRANSPARENT);
+        // The list keeps its open width while collapsed (the rail just clips it), so labels don't re-wrap.
+        ViewGroup.LayoutParams lp = grid.getLayoutParams();
+        if (lp != null && lp.width != expandedWidth) {
+            lp.width = expandedWidth;
+            grid.setLayoutParams(lp);
+        }
     }
 
     void setHeadersGone(boolean gone) {
@@ -283,6 +292,9 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
     }
 
     void setBackgroundColor(int color) {
+        if (mRailMode && mBackgroundColorSet) {
+            return; // beacon: the rail keeps its own colour; colour schemes don't repaint it
+        }
         mBackgroundColor = color;
         mBackgroundColorSet = true;
 

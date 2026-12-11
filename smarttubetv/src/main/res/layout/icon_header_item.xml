@@ -1,20 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- beacon: TizenTube-style side menu item. Icon in a 48dp circle (lit when it's the current section),
-     whole row becomes a white pill when focused in the expanded menu. -->
+<!-- beacon: TizenTube-style side menu item. Icon in a 40dp circle (lit when it's the current section),
+     whole row becomes a pill when focused in the open menu. Both use the colour scheme's accent
+     (backgrounds set in IconHeaderItemPresenter). -->
 <androidx.leanback.widget.NonOverlappingLinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="48dp"
+    android:layout_height="@dimen/beacon_rail_icon_box"
     android:gravity="center_vertical"
-    android:background="@drawable/beacon_rail_item_bg"
     android:orientation="horizontal">
 
     <ImageView
         android:id="@+id/header_icon"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:padding="11dp"
-        android:background="@drawable/beacon_rail_icon_bg"
+        android:layout_width="@dimen/beacon_rail_icon_box"
+        android:layout_height="@dimen/beacon_rail_icon_box"
+        android:padding="10dp"
         android:duplicateParentState="true"
         android:contentDescription="@string/header_icon" />
 
@@ -22,8 +21,8 @@
         android:id="@+id/header_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginStart="@dimen/beacon_rail_label_gap"
+        android:layout_marginEnd="@dimen/beacon_rail_label_gap"
         android:duplicateParentState="true"
 
         android:singleLine="true"
