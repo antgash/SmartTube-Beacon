@@ -7,6 +7,7 @@ import android.widget.ImageView;
 import androidx.leanback.widget.Action;
 import androidx.leanback.widget.PlaybackControlsRow;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.BeaconPlayerTheme;
 
 /**
  * beacon: player buttons sit in one row, in groups:
@@ -74,9 +75,9 @@ public final class BeaconControls {
         }
 
         button.setScaleType(ImageView.ScaleType.FIT_XY);
-        button.setImageResource(R.drawable.beacon_ctl_focus);
+        button.setImageDrawable(BeaconPlayerTheme.focusSelector(button.getContext()));
         if (group == GROUP_TRANSPORT) {
-            button.setBackgroundResource(R.drawable.beacon_ctl_soft);
+            button.setBackground(BeaconPlayerTheme.softDisc(button.getContext()));
         } else {
             button.setBackground(null);
         }

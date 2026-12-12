@@ -75,11 +75,14 @@ class ControlBar extends LinearLayout {
         initBeacon();
     }
 
+    private boolean mDarkFocusIcons = true;
+
     private void initBeacon() {
         mButtonGap = getResources().getDimensionPixelSize(R.dimen.beacon_ctl_gap);
         mGroupGap = getResources().getDimensionPixelSize(R.dimen.beacon_ctl_group_gap);
         mCapsulePad = getResources().getDimensionPixelSize(R.dimen.beacon_ctl_capsule_pad);
-        mCapsulePaint.setColor(getResources().getColor(R.color.beacon_player_capsule));
+        mCapsulePaint.setColor(BeaconPlayerTheme.capsule(getContext()));
+        mDarkFocusIcons = BeaconPlayerTheme.isLight(BeaconPlayerTheme.focus(getContext()));
         setGravity(Gravity.CENTER_VERTICAL);
         setPadding(mCapsulePad, mCapsulePad, mCapsulePad, mCapsulePad);
         setClipToPadding(false);
@@ -110,7 +113,7 @@ class ControlBar extends LinearLayout {
             if (!(icon instanceof ImageView)) {
                 continue;
             }
-            boolean dark = child.hasFocus() && child.getTag(R.id.beacon_ctl_keep) == null;
+            boolean dark = mDarkFocusIcons && child.hasFocus() && child.getTag(R.id.beacon_ctl_keep) == null;
             if (dark) {
                 ((ImageView) icon).setColorFilter(0xFF111111, PorterDuff.Mode.SRC_IN);
             } else {

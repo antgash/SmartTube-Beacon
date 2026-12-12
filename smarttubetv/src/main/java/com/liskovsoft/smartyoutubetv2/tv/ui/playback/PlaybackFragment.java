@@ -67,6 +67,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.BeaconPlayerTheme;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomListRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
@@ -176,6 +177,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // selection call reaches updateBeaconTop(), so also re-check on layout (cheap, no-op when unchanged).
         if (root != null) {
             root.getViewTreeObserver().addOnGlobalLayoutListener(this::updateBeaconTop);
+            // beacon: top scrim fades from the theme's darkest colour
+            View beaconTop = root.findViewById(R.id.beacon_player_top);
+            if (beaconTop != null) {
+                beaconTop.setBackground(BeaconPlayerTheme.topScrim(root.getContext()));
+            }
         }
 
         return root;
