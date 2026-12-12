@@ -43,6 +43,16 @@ public class UriBackgroundManager {
         mBackgroundManager = BackgroundManager.getInstance(mActivity);
         mBackgroundManager.attach(mActivity.getWindow());
         mDefaultBackground = ContextCompat.getDrawable(mActivity, Helpers.getThemeAttr(mActivity, R.attr.shelfBackground));
+        // beacon: browse themes have a gradient page (windowBackground); the solid shelfBackground
+        // drawn by BackgroundManager used to cover it completely.
+        android.content.res.TypedArray a = mActivity.obtainStyledAttributes(new int[] {R.attr.beaconRailPill, android.R.attr.windowBackground});
+        if (a.hasValue(0)) {
+            android.graphics.drawable.Drawable page = a.getDrawable(1);
+            if (page != null) {
+                mDefaultBackground = page;
+            }
+        }
+        a.recycle();
         mBackgroundTask = new UpdateBackgroundTask();
         mMetrics = new DisplayMetrics();
         mActivity.getWindowManager().getDefaultDisplay().getMetrics(mMetrics);

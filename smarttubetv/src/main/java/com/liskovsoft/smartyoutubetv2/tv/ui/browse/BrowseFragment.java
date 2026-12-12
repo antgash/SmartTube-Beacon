@@ -97,8 +97,14 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         mProgressBarManager.setRootView((ViewGroup) root);
 
         // beacon: the pinned top bar is solid, so rows and rail icons scroll away behind it.
+        // It shows the page gradient lined up with the window, so it blends into the page.
         if (getTitleView() != null) {
-            getTitleView().setBackgroundColor(getPageColor());
+            android.graphics.drawable.Drawable pageBg = getRailPanelDrawable();
+            if (pageBg != null) {
+                getTitleView().setBackground(pageBg);
+            } else {
+                getTitleView().setBackgroundColor(getPageColor());
+            }
         }
 
         return root;
