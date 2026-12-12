@@ -32,6 +32,7 @@ import android.view.WindowManager;
 import android.widget.TextView;
 import androidx.annotation.RestrictTo;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.BeaconPlayerTheme;
 //import androidx.appcompat.R;
 
 import static androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP;
@@ -60,6 +61,12 @@ class TooltipPopup {
 
         mContentView = LayoutInflater.from(mContext).inflate(R.layout.abc_tooltip, null);
         mMessageView = (TextView) mContentView.findViewById(R.id.message);
+        // beacon: tooltip pill follows the theme's focus colour (white text on a themed pill)
+        int focus = BeaconPlayerTheme.focus(mContext);
+        if (!BeaconPlayerTheme.isLight(focus)) {
+            mMessageView.setBackground(BeaconPlayerTheme.tooltipBg(mContext));
+            mMessageView.setTextColor(0xFFFFFFFF);
+        }
 
         mLayoutParams.setTitle(getClass().getSimpleName());
         mLayoutParams.packageName = mContext.getPackageName();

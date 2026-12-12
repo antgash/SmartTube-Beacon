@@ -442,6 +442,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mEndingTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.ending_time);
             mChapterTitle = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.beacon_chapter_title);
             mBeaconHeader = rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.beacon_player_header);
+            // beacon: panel colour follows the theme
+            View beaconPanel = rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.beacon_player_panel);
+            if (beaconPanel != null) {
+                beaconPanel.setBackground(BeaconPlayerTheme.panelDrawable(rootView.getContext()));
+            }
             mEndingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_ending_time);
             mRemainingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_remaining_time);
             mAdditionalInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.additional_info);

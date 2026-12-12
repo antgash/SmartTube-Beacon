@@ -83,6 +83,40 @@
          white pill on the focused menu item, faint circle on the current section, white card ring. -->
     <!-- focused side-menu row: a lighter shade of each theme's colour, white text -->
     <attr name="beaconRailPill" format="color" />
+    <!-- player overlay colours per theme (read in code by BeaconPlayerTheme) -->
+    <attr name="beaconPlayerPanel" format="color" />
+    <attr name="beaconPlayerCapsule" format="color" />
+    <attr name="beaconPlayerSoft" format="color" />
+    <attr name="beaconPlayerFocus" format="color" />
+    <attr name="beaconPlayerScrim" format="color" />
+    <color name="beacon_bg_charcoal_player_panel">#9E23262B</color>
+    <color name="beacon_bg_charcoal_player_capsule">#4D4B505B</color>
+    <color name="beacon_bg_charcoal_player_soft">#804B505B</color>
+    <color name="beacon_bg_charcoal_player_focus">#81848C</color>
+    <color name="beacon_bg_midnight_player_panel">#9E1D263F</color>
+    <color name="beacon_bg_midnight_player_capsule">#4D34508F</color>
+    <color name="beacon_bg_midnight_player_soft">#8034508F</color>
+    <color name="beacon_bg_midnight_player_focus">#7184B1</color>
+    <color name="beacon_bg_plum_player_panel">#9E281D38</color>
+    <color name="beacon_bg_plum_player_capsule">#4D5D3D8F</color>
+    <color name="beacon_bg_plum_player_soft">#805D3D8F</color>
+    <color name="beacon_bg_plum_player_focus">#8E77B1</color>
+    <color name="beacon_bg_deep_teal_player_panel">#9E152D33</color>
+    <color name="beacon_bg_deep_teal_player_capsule">#4D22616D</color>
+    <color name="beacon_bg_deep_teal_player_soft">#8022616D</color>
+    <color name="beacon_bg_deep_teal_player_focus">#649099</color>
+    <color name="beacon_bg_wine_player_panel">#9E311822</color>
+    <color name="beacon_bg_wine_player_capsule">#4D7D2C48</color>
+    <color name="beacon_bg_wine_player_soft">#807D2C48</color>
+    <color name="beacon_bg_wine_player_focus">#A46B7F</color>
+    <color name="beacon_bg_espresso_player_panel">#9E2A241E</color>
+    <color name="beacon_bg_espresso_player_capsule">#4D6B5442</color>
+    <color name="beacon_bg_espresso_player_soft">#806B5442</color>
+    <color name="beacon_bg_espresso_player_focus">#97877B</color>
+    <color name="beacon_bg_oled_player_panel">#9E141414</color>
+    <color name="beacon_bg_oled_player_capsule">#4D333436</color>
+    <color name="beacon_bg_oled_player_soft">#80333436</color>
+    <color name="beacon_bg_oled_player_focus">#707172</color>
     <color name="beacon_bg_charcoal_pill">#4B505B</color>
     <color name="beacon_bg_midnight_pill">#34508F</color>
     <color name="beacon_bg_plum_pill">#5D3D8F</color>
@@ -113,6 +147,11 @@
     <color name="beacon_bg_oled_bottom">#000000</color>
     <color name="beacon_bg_oled_panel">#141414</color>
     <style name="App.Theme.Beacon.Charcoal.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="beaconPlayerPanel">@color/beacon_bg_charcoal_player_panel</item>
+        <item name="beaconPlayerCapsule">@color/beacon_bg_charcoal_player_capsule</item>
+        <item name="beaconPlayerSoft">@color/beacon_bg_charcoal_player_soft</item>
+        <item name="beaconPlayerFocus">@color/beacon_bg_charcoal_player_focus</item>
+        <item name="beaconPlayerScrim">@color/beacon_bg_charcoal_bottom</item>
         <item name="shelfBackground">@color/beacon_bg_charcoal_top</item>
         <item name="cardDefaultBackground">@color/beacon_bg_charcoal_panel</item>
     </style>
@@ -126,6 +165,11 @@
         <item name="brandAccentColor">@color/beacon_bg_accent</item>
     </style>
     <style name="App.Theme.Beacon.Midnight.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="beaconPlayerPanel">@color/beacon_bg_midnight_player_panel</item>
+        <item name="beaconPlayerCapsule">@color/beacon_bg_midnight_player_capsule</item>
+        <item name="beaconPlayerSoft">@color/beacon_bg_midnight_player_soft</item>
+        <item name="beaconPlayerFocus">@color/beacon_bg_midnight_player_focus</item>
+        <item name="beaconPlayerScrim">@color/beacon_bg_midnight_bottom</item>
         <item name="shelfBackground">@color/beacon_bg_midnight_top</item>
         <item name="cardDefaultBackground">@color/beacon_bg_midnight_panel</item>
     </style>
@@ -139,6 +183,11 @@
         <item name="brandAccentColor">@color/beacon_bg_accent</item>
     </style>
     <style name="App.Theme.Beacon.Plum.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="beaconPlayerPanel">@color/beacon_bg_plum_player_panel</item>
+        <item name="beaconPlayerCapsule">@color/beacon_bg_plum_player_capsule</item>
+        <item name="beaconPlayerSoft">@color/beacon_bg_plum_player_soft</item>
+        <item name="beaconPlayerFocus">@color/beacon_bg_plum_player_focus</item>
+        <item name="beaconPlayerScrim">@color/beacon_bg_plum_bottom</item>
         <item name="shelfBackground">@color/beacon_bg_plum_top</item>
         <item name="cardDefaultBackground">@color/beacon_bg_plum_panel</item>
     </style>
@@ -152,6 +201,11 @@
         <item name="brandAccentColor">@color/beacon_bg_accent</item>
     </style>
     <style name="App.Theme.Beacon.DeepTeal.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="beaconPlayerPanel">@color/beacon_bg_deep_teal_player_panel</item>
+        <item name="beaconPlayerCapsule">@color/beacon_bg_deep_teal_player_capsule</item>
+        <item name="beaconPlayerSoft">@color/beacon_bg_deep_teal_player_soft</item>
+        <item name="beaconPlayerFocus">@color/beacon_bg_deep_teal_player_focus</item>
+        <item name="beaconPlayerScrim">@color/beacon_bg_deep_teal_bottom</item>
         <item name="shelfBackground">@color/beacon_bg_deep_teal_top</item>
         <item name="cardDefaultBackground">@color/beacon_bg_deep_teal_panel</item>
     </style>
@@ -165,6 +219,11 @@
         <item name="brandAccentColor">@color/beacon_bg_accent</item>
     </style>
     <style name="App.Theme.Beacon.Wine.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="beaconPlayerPanel">@color/beacon_bg_wine_player_panel</item>
+        <item name="beaconPlayerCapsule">@color/beacon_bg_wine_player_capsule</item>
+        <item name="beaconPlayerSoft">@color/beacon_bg_wine_player_soft</item>
+        <item name="beaconPlayerFocus">@color/beacon_bg_wine_player_focus</item>
+        <item name="beaconPlayerScrim">@color/beacon_bg_wine_bottom</item>
         <item name="shelfBackground">@color/beacon_bg_wine_top</item>
         <item name="cardDefaultBackground">@color/beacon_bg_wine_panel</item>
     </style>
@@ -178,6 +237,11 @@
         <item name="brandAccentColor">@color/beacon_bg_accent</item>
     </style>
     <style name="App.Theme.Beacon.Espresso.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="beaconPlayerPanel">@color/beacon_bg_espresso_player_panel</item>
+        <item name="beaconPlayerCapsule">@color/beacon_bg_espresso_player_capsule</item>
+        <item name="beaconPlayerSoft">@color/beacon_bg_espresso_player_soft</item>
+        <item name="beaconPlayerFocus">@color/beacon_bg_espresso_player_focus</item>
+        <item name="beaconPlayerScrim">@color/beacon_bg_espresso_bottom</item>
         <item name="shelfBackground">@color/beacon_bg_espresso_top</item>
         <item name="cardDefaultBackground">@color/beacon_bg_espresso_panel</item>
     </style>
@@ -191,6 +255,11 @@
         <item name="brandAccentColor">@color/beacon_bg_accent</item>
     </style>
     <style name="App.Theme.Beacon.Oled.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="beaconPlayerPanel">@color/beacon_bg_oled_player_panel</item>
+        <item name="beaconPlayerCapsule">@color/beacon_bg_oled_player_capsule</item>
+        <item name="beaconPlayerSoft">@color/beacon_bg_oled_player_soft</item>
+        <item name="beaconPlayerFocus">@color/beacon_bg_oled_player_focus</item>
+        <item name="beaconPlayerScrim">@color/beacon_bg_oled_bottom</item>
         <item name="shelfBackground">@color/beacon_bg_oled_top</item>
         <item name="cardDefaultBackground">@color/beacon_bg_oled_panel</item>
     </style>
