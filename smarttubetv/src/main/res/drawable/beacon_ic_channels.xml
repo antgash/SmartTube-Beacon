@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- beacon: side menu icon (outline set from the menu mockups) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M5.5,9.0 A3.5,3.5 0 1 0 12.5,9.0 A3.5,3.5 0 1 0 5.5,9.0 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M 2.5 20 c .8 -3.5 3.5 -5 6.5 -5 s 5.7 1.5 6.5 5 M 16 6 a 3 3 0 0 1 0 6 M 18 15 c 2 .7 3.2 2.4 3.5 5"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -79,7 +79,8 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
 
                 //ViewUtil.makeMonochrome(iconView);
             } else {
-                Drawable icon = mResId > 0 ? ContextCompat.getDrawable(rootView.getContext(), mResId) : mDefaultIcon;
+                int resId = beaconIcon(mResId);
+                Drawable icon = resId > 0 ? ContextCompat.getDrawable(rootView.getContext(), resId) : mDefaultIcon;
                 iconView.setImageDrawable(icon);
                 if (mResId > 0) { // beacon: built-in icons follow the menu colour (dark on the focused pill)
                     ImageViewCompat.setImageTintList(iconView,
@@ -93,6 +94,30 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
             label.setText(headerItem.getName());
             label.setTextColor(ContextCompat.getColorStateList(rootView.getContext(), R.color.beacon_rail_fg));
         }
+    }
+
+    /**
+     * beacon: outline icon set from the menu mockups in place of SmartTube's section icons.
+     */
+    private static int beaconIcon(int resId) {
+        if (resId == R.drawable.icon_home) return R.drawable.beacon_ic_home;
+        if (resId == R.drawable.icon_shorts) return R.drawable.beacon_ic_shorts;
+        if (resId == R.drawable.icon_trending) return R.drawable.beacon_ic_trending;
+        if (resId == R.drawable.icon_kids_home) return R.drawable.beacon_ic_kids;
+        if (resId == R.drawable.icon_sports) return R.drawable.beacon_ic_sports;
+        if (resId == R.drawable.icon_live) return R.drawable.beacon_ic_live;
+        if (resId == R.drawable.icon_gaming) return R.drawable.beacon_ic_gaming;
+        if (resId == R.drawable.icon_news) return R.drawable.beacon_ic_news;
+        if (resId == R.drawable.icon_music) return R.drawable.beacon_ic_music;
+        if (resId == R.drawable.icon_channels) return R.drawable.beacon_ic_channels;
+        if (resId == R.drawable.icon_subscriptions) return R.drawable.beacon_ic_subscriptions;
+        if (resId == R.drawable.icon_history) return R.drawable.beacon_ic_history;
+        if (resId == R.drawable.icon_blocked_channels) return R.drawable.beacon_ic_blocked;
+        if (resId == R.drawable.icon_playlist) return R.drawable.beacon_ic_playlists;
+        if (resId == R.drawable.icon_notification) return R.drawable.beacon_ic_notifications;
+        if (resId == R.drawable.icon_queue) return R.drawable.beacon_ic_queue;
+        if (resId == R.drawable.icon_settings) return R.drawable.beacon_ic_settings;
+        return resId;
     }
 
     /**
