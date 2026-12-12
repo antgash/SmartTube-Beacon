@@ -208,6 +208,13 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
                 child.setAlpha(1f);
             }
         });
+        // beacon: holding Up stops on the first section; a fresh press goes on up to the top bar
+        // (profile, search).
+        listView.setOnKeyInterceptListener(event -> mRailMode
+                && event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_UP
+                && event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                && event.getRepeatCount() > 0
+                && listView.getSelectedPosition() <= 0);
         if (mRailMode) {
             setRailMode(true);
             applyRailBackground(listView);
@@ -299,7 +306,9 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
             super.setAlignment(windowAlignOffsetTop);
             return;
         }
-        grid.setPadding(grid.getPaddingLeft(), windowAlignOffsetTop, grid.getPaddingRight(), grid.getPaddingBottom());
+        // bottom padding = high edge, so the last section (Settings) stops well above the screen edge
+        int bottom = Math.round(48 * grid.getResources().getDisplayMetrics().density);
+        grid.setPadding(grid.getPaddingLeft(), windowAlignOffsetTop, grid.getPaddingRight(), bottom);
         grid.setItemAlignmentOffset(0);
         grid.setItemAlignmentOffsetPercent(VerticalGridView.ITEM_ALIGN_OFFSET_PERCENT_DISABLED);
         grid.setWindowAlignmentOffset(0);
