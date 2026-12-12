@@ -292,7 +292,18 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         // beacon: the rail list stays put now (see setAlignment), so nothing sits behind the profile
         // picture and every icon is shown.
         child.setAlpha(1f);
+        // The faint current-section circle behind the icon only shows in the collapsed rail; the open
+        // menu has just the pill.
+        if (mIconId == 0) {
+            mIconId = child.getResources().getIdentifier("header_icon", "id", child.getContext().getPackageName());
+        }
+        View icon = mIconId != 0 ? child.findViewById(mIconId) : null;
+        if (icon != null && icon.getBackground() != null) {
+            icon.getBackground().setAlpha(mRailMode && mRailExpanded ? 0 : 255);
+        }
     }
+
+    private int mIconId;
 
     /**
      * beacon: in rail mode the list stays still and the selection moves (like TizenTube). The first
