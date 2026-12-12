@@ -306,8 +306,11 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
             super.setAlignment(windowAlignOffsetTop);
             return;
         }
-        // bottom padding = high edge, so the last section (Settings) stops well above the screen edge
-        int bottom = Math.round(48 * grid.getResources().getDisplayMetrics().density);
+        // bottom padding = high edge, so the last section (Settings) stops a little above the screen
+        // edge; rows 16dp apart (leanback 21dp) so one more section fits on screen
+        float density = grid.getResources().getDisplayMetrics().density;
+        int bottom = Math.round(20 * density);
+        grid.setVerticalSpacing(Math.round(16 * density));
         grid.setPadding(grid.getPaddingLeft(), windowAlignOffsetTop, grid.getPaddingRight(), bottom);
         grid.setItemAlignmentOffset(0);
         grid.setItemAlignmentOffsetPercent(VerticalGridView.ITEM_ALIGN_OFFSET_PERCENT_DISABLED);
