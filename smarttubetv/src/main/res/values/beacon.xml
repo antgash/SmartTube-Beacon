@@ -75,7 +75,9 @@
     <dimen name="beacon_ctl_play_size">46dp</dimen>
     <dimen name="beacon_ctl_icon">20dp</dimen>
     <dimen name="beacon_ctl_play_icon">24dp</dimen>
-    <dimen name="beacon_ctl_channel_icon">32dp</dimen>
+    <dimen name="beacon_ctl_channel_icon">36dp</dimen>
+    <!-- channel button is 4dp bigger than its 36dp picture so the focus disc still shows as a ring -->
+    <dimen name="beacon_ctl_channel_size">40dp</dimen>
     <dimen name="beacon_ctl_gap">4dp</dimen>
     <dimen name="beacon_ctl_group_gap">18dp</dimen>
     <dimen name="beacon_ctl_capsule_pad">4dp</dimen>
