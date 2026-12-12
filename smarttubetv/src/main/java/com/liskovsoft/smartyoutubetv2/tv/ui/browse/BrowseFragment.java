@@ -633,6 +633,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         android.widget.TextView probe = new android.widget.TextView(getContext());
         probe.setTextAppearance(getContext(), R.style.TextAppearance_Leanback_Header);
+        // same size/font as the label in icon_header_item.xml
+        probe.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 17);
+        probe.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         android.text.TextPaint paint = probe.getPaint();
         float maxLabel = getResources().getDisplayMetrics().scaledDensity * 150; // label's maxWidth (150sp)
         float widest = 0;

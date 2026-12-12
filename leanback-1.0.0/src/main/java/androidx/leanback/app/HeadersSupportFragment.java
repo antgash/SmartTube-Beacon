@@ -282,9 +282,29 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
     }
 
     void applyRailHidden(VerticalGridView grid, View child) {
-        int pos = grid.getChildAdapterPosition(child);
-        boolean hide = mRailMode && !mRailExpanded && mRailSelected >= 0 && pos >= 0 && pos < mRailSelected;
-        child.setAlpha(hide ? 0f : 1f);
+        // beacon: the rail list stays put now (see setAlignment), so nothing sits behind the profile
+        // picture and every icon is shown.
+        child.setAlpha(1f);
+    }
+
+    /**
+     * beacon: in rail mode the list stays still and the selection moves (like TizenTube). The first
+     * item sits at the given offset (grid top padding = low edge); the list only scrolls once the
+     * selection passes 75% of the height, and stops at the last item.
+     */
+    @Override
+    public void setAlignment(int windowAlignOffsetTop) {
+        VerticalGridView grid = getVerticalGridView();
+        if (!mRailMode || grid == null) {
+            super.setAlignment(windowAlignOffsetTop);
+            return;
+        }
+        grid.setPadding(grid.getPaddingLeft(), windowAlignOffsetTop, grid.getPaddingRight(), grid.getPaddingBottom());
+        grid.setItemAlignmentOffset(0);
+        grid.setItemAlignmentOffsetPercent(VerticalGridView.ITEM_ALIGN_OFFSET_PERCENT_DISABLED);
+        grid.setWindowAlignmentOffset(0);
+        grid.setWindowAlignmentOffsetPercent(75f);
+        grid.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_BOTH_EDGE);
     }
 
     void setHeadersGone(boolean gone) {
