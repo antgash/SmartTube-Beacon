@@ -215,6 +215,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         TooltipCompatHandler.setTooltipText(mMicView, getContext().getString(R.string.title_search));
         mSearchBarView = findViewById(R.id.beacon_search_bar);
         mSearchBarView.setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
+        applyBeaconSearchColors();
 
         mAccountView = findViewById(R.id.account_orb);
         mAccountView.setOnOrbClickedListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
@@ -243,6 +244,47 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalDate.showDate(true);
 
         updateButtonsVisibility();
+    }
+
+    /**
+     * beacon: mic button and search bar use the same fill as the current-section circle in the side
+     * menu (12% white over the theme's page colour); focused, they turn the theme's menu pill colour
+     * with white icon and text, like the focused side-menu item.
+     */
+    private void applyBeaconSearchColors() {
+        Context context = getContext();
+        android.content.res.TypedArray a = context.obtainStyledAttributes(new int[] {R.attr.shelfBackground, R.attr.beaconRailPill});
+        int page = a.getColor(0, 0xFF1C1E22);
+        int pill = a.getColor(1, 0xFF4B505B);
+        a.recycle();
+        // opaque version of the rail's 0x1FFFFFFF circle over the page colour (the orb draws a shadow)
+        float k = 0x1F / 255f;
+        int rest = Color.rgb(Math.round(Color.red(page) + (255 - Color.red(page)) * k),
+                Math.round(Color.green(page) + (255 - Color.green(page)) * k),
+                Math.round(Color.blue(page) + (255 - Color.blue(page)) * k));
+
+        if (mMicView != null) {
+            mMicView.setOrbColors(new Colors(rest, pill, Color.WHITE));
+        }
+
+        if (mSearchBarView != null) {
+            float radius = getResources().getDimension(R.dimen.beacon_search_bar_height) / 2;
+            android.graphics.drawable.GradientDrawable focused = new android.graphics.drawable.GradientDrawable();
+            focused.setColor(pill);
+            focused.setCornerRadius(radius);
+            android.graphics.drawable.GradientDrawable normal = new android.graphics.drawable.GradientDrawable();
+            normal.setColor(rest);
+            normal.setCornerRadius(radius);
+            android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
+            bg.addState(new int[] {android.R.attr.state_focused}, focused);
+            bg.addState(new int[] {}, normal);
+            mSearchBarView.setBackground(bg);
+            android.content.res.ColorStateList text = new android.content.res.ColorStateList(
+                    new int[][] {new int[] {android.R.attr.state_focused}, new int[] {}},
+                    new int[] {Color.WHITE, ContextCompat.getColor(context, R.color.beacon_search_hint)});
+            mSearchBarView.setTextColor(text);
+            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(mSearchBarView, text);
+        }
     }
 
     private void updateButtonsVisibility() {
