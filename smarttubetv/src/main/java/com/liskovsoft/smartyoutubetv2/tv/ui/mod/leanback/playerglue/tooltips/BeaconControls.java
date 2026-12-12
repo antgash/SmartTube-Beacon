@@ -57,7 +57,8 @@ public final class BeaconControls {
         root.setTag(R.id.beacon_ctl_play, play ? Boolean.TRUE : null);
         root.setTag(R.id.beacon_ctl_keep, group == GROUP_CHANNEL ? Boolean.TRUE : null);
 
-        int size = res.getDimensionPixelSize(play ? R.dimen.beacon_ctl_play_size : R.dimen.beacon_ctl_size);
+        int size = res.getDimensionPixelSize(play ? R.dimen.beacon_ctl_play_size
+                : group == GROUP_CHANNEL ? R.dimen.beacon_ctl_channel_size : R.dimen.beacon_ctl_size);
         int iconSize = res.getDimensionPixelSize(play ? R.dimen.beacon_ctl_play_icon
                 : group == GROUP_CHANNEL ? R.dimen.beacon_ctl_channel_icon : R.dimen.beacon_ctl_icon);
 
