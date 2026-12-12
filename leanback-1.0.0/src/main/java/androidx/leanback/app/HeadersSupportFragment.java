@@ -307,10 +307,10 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
             return;
         }
         // bottom padding = high edge, so the last section (Settings) stops a little above the screen
-        // edge; rows 16dp apart (leanback 21dp) so one more section fits on screen
+        // edge; rows 2dp apart (leanback 21dp), close like TizenTube
         float density = grid.getResources().getDisplayMetrics().density;
         int bottom = Math.round(20 * density);
-        grid.setVerticalSpacing(Math.round(16 * density));
+        grid.setVerticalSpacing(Math.round(2 * density));
         grid.setPadding(grid.getPaddingLeft(), windowAlignOffsetTop, grid.getPaddingRight(), bottom);
         grid.setItemAlignmentOffset(0);
         grid.setItemAlignmentOffsetPercent(VerticalGridView.ITEM_ALIGN_OFFSET_PERCENT_DISABLED);
