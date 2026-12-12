@@ -301,9 +301,19 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         if (icon != null && icon.getBackground() != null) {
             icon.getBackground().setAlpha(mRailMode && mRailExpanded ? 0 : 255);
         }
+        // Labels only show in the open menu. Hiding them as soon as the menu starts closing stops
+        // them being squeezed into "..." while the panel slides back to the icons.
+        if (mLabelId == 0) {
+            mLabelId = child.getResources().getIdentifier("header_label", "id", child.getContext().getPackageName());
+        }
+        View label = mLabelId != 0 ? child.findViewById(mLabelId) : null;
+        if (label != null) {
+            label.setAlpha(!mRailMode || mRailExpanded ? 1f : 0f);
+        }
     }
 
     private int mIconId;
+    private int mLabelId;
 
     /**
      * beacon: in rail mode the list stays still and the selection moves (like TizenTube). The first
