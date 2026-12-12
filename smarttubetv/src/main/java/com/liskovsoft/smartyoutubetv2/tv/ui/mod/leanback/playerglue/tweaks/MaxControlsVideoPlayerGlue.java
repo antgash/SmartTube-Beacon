@@ -58,13 +58,14 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                         PlaybackBaseControlGlue<?> glue = (PlaybackBaseControlGlue<?>) obj;
                         viewHolder.getTitle().setText(glue.getTitle());
                         viewHolder.getSubtitle().setText(glue.getSubtitle());
-                        // beacon: info line never wraps; scrolls if it's still too long
+                        // beacon: info line wraps onto more lines when it's long (no scrolling)
                         TextView subtitle = viewHolder.getSubtitle();
-                        subtitle.setSingleLine(true);
-                        subtitle.setEllipsize(TextUtils.TruncateAt.MARQUEE);
-                        subtitle.setMarqueeRepeatLimit(-1);
-                        subtitle.setHorizontalFadingEdgeEnabled(true);
-                        subtitle.setSelected(true);
+                        subtitle.setSingleLine(false);
+                        subtitle.setHorizontallyScrolling(false);
+                        subtitle.setMaxLines(3);
+                        subtitle.setEllipsize(TextUtils.TruncateAt.END);
+                        subtitle.setHorizontalFadingEdgeEnabled(false);
+                        subtitle.setSelected(false);
                         applyBeaconTextStyle(viewHolder);
                         // MOD: add extra title line
                         //viewHolder.getBody().setText(glue.getBody());
@@ -83,11 +84,16 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                         title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 26);
                         title.setTextColor(0xFFFFFFFF);
                         title.setShadowLayer(6 * density, 0, 1 * density, 0x99000000);
-                        title.setSingleLine(true);
-                        title.setEllipsize(TextUtils.TruncateAt.MARQUEE);
-                        title.setMarqueeRepeatLimit(-1);
-                        title.setHorizontalFadingEdgeEnabled(true);
-                        title.setSelected(true);
+                        // Long titles wrap onto up to 3 lines instead of scrolling. leanback re-applies
+                        // mTitleMaxLines and mTitleLineSpacing right after this, so set those too.
+                        title.setSingleLine(false);
+                        title.setHorizontallyScrolling(false);
+                        title.setEllipsize(TextUtils.TruncateAt.END);
+                        title.setHorizontalFadingEdgeEnabled(false);
+                        title.setSelected(false);
+                        title.setMaxLines(3);
+                        Helpers.setField(viewHolder, "mTitleMaxLines", 3);
+                        Helpers.setField(viewHolder, "mTitleLineSpacing", Math.round(34 * density));
 
                         subtitle.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
                         subtitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
