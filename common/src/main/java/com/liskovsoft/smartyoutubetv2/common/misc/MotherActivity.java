@@ -70,6 +70,7 @@ public class MotherActivity extends FragmentActivity {
         //    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         //}
         super.onCreate(savedInstanceState);
+        com.liskovsoft.smartyoutubetv2.common.beacon.RecentsCard.apply(this); // beacon: name + icon in recent apps
 
         Log.d(TAG, "Starting %s...", this.getClass().getSimpleName());
 
