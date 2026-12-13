@@ -222,6 +222,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mSearchBarView = findViewById(R.id.beacon_search_bar);
         mSearchBarView.setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
         applyBeaconSearchColors();
+        // beacon: the focused mic orb grows and glows past its row; don't let the bar clip it flat
+        mMicView.post(this::unclipBeaconOrbs);
 
         mAccountView = findViewById(R.id.account_orb);
         // beacon: open the account menu instead of cycling to the next account (which ended on "no account")
@@ -264,6 +266,20 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         }
 
         updateButtonsVisibility();
+    }
+
+    /**
+     * beacon: let the focused (zoomed) orbs and their glow draw outside the button row and the
+     * title view instead of being cut off flat at the top (Anthony's photo, Dec 13).
+     */
+    private void unclipBeaconOrbs() {
+        android.view.ViewParent parent = mMicView != null ? mMicView.getParent() : null;
+        for (int i = 0; i < 4 && parent instanceof android.view.ViewGroup; i++) {
+            android.view.ViewGroup group = (android.view.ViewGroup) parent;
+            group.setClipChildren(false);
+            group.setClipToPadding(false);
+            parent = group.getParent();
+        }
     }
 
     /**
