@@ -16,6 +16,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,8 +27,13 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private final PlayerData mPlayerData;
     private final DeArrowData mDeArrowData;
     private boolean mRestartApp;
+    private boolean mApplyNow; // beacon: changes that only need the screens rebuilt; relaunch for the user
     private final Runnable mOnFinish = () -> {
-        if (mRestartApp) {
+        if (mApplyNow) {
+            mApplyNow = false;
+            mRestartApp = false;
+            Utils.restartTheApp(getContext());
+        } else if (mRestartApp) {
             mRestartApp = false;
             MessageHelpers.showLongMessage(getContext(), R.string.msg_restart_app);
         }
@@ -91,7 +97,25 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private void appendColorScheme(AppDialogPresenter settingsPresenter) {
         List<ColorScheme> colorSchemes = mMainUIData.getColorSchemes();
 
-        settingsPresenter.appendRadioCategory(getContext().getString(R.string.color_scheme), fromColorSchemes(colorSchemes));
+        // beacon: our own picker with a live preview of each theme (mockup D); it applies at once
+        ColorScheme current = mMainUIData.getColorScheme();
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.color_scheme),
+                current != null ? getContext().getString(current.nameResId) : null,
+                option -> openBeaconThemePicker()));
+    }
+
+    private void openBeaconThemePicker() {
+        Context context = getContext();
+        android.content.Intent intent = new android.content.Intent();
+        intent.setClassName(context, "com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconThemeActivity");
+        if (!(context instanceof android.app.Activity)) {
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
+        try {
+            context.startActivity(intent);
+        } catch (android.content.ActivityNotFoundException e) {
+            e.printStackTrace();
+        }
     }
 
     private List<OptionItem> fromColorSchemes(List<ColorScheme> colorSchemes) {
@@ -256,7 +280,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
             options.add(UiOptionItem.from(String.format("%sx", scale),
                     optionItem -> {
                         mMainUIData.setVideoGridScale(scale);
-                        mRestartApp = true;
+                        mApplyNow = true; // beacon: relaunch on close instead of asking for a restart
                     },
                     Helpers.floatEquals(scale, mMainUIData.getVideoGridScale())));
         }
