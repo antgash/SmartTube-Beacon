@@ -37,8 +37,9 @@
     <!-- Top bar lines up with the 10dp rail padding -->
     <style name="BeaconTitleView" parent="Widget.Leanback.TitleView">
         <item name="android:paddingStart">@dimen/beacon_rail_side_padding</item>
-        <!-- Solid pinned bar: keep its bottom edge above the first rail icon and the first row title. -->
-        <item name="android:paddingBottom">12dp</item>
+        <!-- Solid pinned bar: keep its bottom edge above the first rail icon and the first row title.
+             12dp reached over the top of the focused Home pill and cut it flat (Anthony, Dec 13). -->
+        <item name="android:paddingBottom">2dp</item>
     </style>
 
     <!-- Charcoal colour scheme (default in beacon builds) -->
