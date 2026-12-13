@@ -26,6 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelec
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.TooltipCompatHandler;
 
 import java.util.List;
 
@@ -170,6 +171,9 @@ public final class BeaconAccountMenu {
             }
         }
 
+        // the profile name tooltip would sit on top of the menu: hide it while the menu is open
+        TooltipCompatHandler.setSuppressed(true);
+        popup.setOnDismissListener(() -> TooltipCompatHandler.setSuppressed(false));
         popup.showAsDropDown(anchor, 0, dp(context, 8));
         View first = focus != null ? focus : firstFocusable(list);
         if (first != null) {

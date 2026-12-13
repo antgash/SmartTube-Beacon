@@ -75,6 +75,23 @@ public class TooltipCompatHandler implements View.OnLongClickListener, View.OnHo
     // The handler currently showing a tooltip (there can be only one).
     private static TooltipCompatHandler sActiveHandler;
 
+    // beacon: no tooltips while a menu (e.g. the account menu) sits over the anchor
+    private static boolean sSuppressed;
+
+    /**
+     * beacon: hide any tooltip (shown or about to show) and keep new ones from showing until
+     * called again with false.
+     */
+    public static void setSuppressed(boolean suppressed) {
+        sSuppressed = suppressed;
+        if (suppressed) {
+            setPendingHandler(null);
+            if (sActiveHandler != null) {
+                sActiveHandler.hide();
+            }
+        }
+    }
+
     /**
      * Set the tooltip text for the view.
      *
@@ -191,7 +208,7 @@ public class TooltipCompatHandler implements View.OnLongClickListener, View.OnHo
     }
 
     void show(boolean fromTouch) {
-        if (!ViewCompat.isAttachedToWindow(mAnchor)) {
+        if (sSuppressed || !ViewCompat.isAttachedToWindow(mAnchor)) {
             return;
         }
         setPendingHandler(null);
