@@ -333,9 +333,6 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         int bottom = Math.round(20 * density);
         grid.setVerticalSpacing(Math.round(2 * density));
         grid.setPadding(grid.getPaddingLeft(), windowAlignOffsetTop, grid.getPaddingRight(), bottom);
-        // the focused pill zooms past its row; at the first section the top padding clipped its
-        // rounded top flat (Anthony's photo, Dec 13). Anything scrolled up there sits under the top bar.
-        grid.setClipToPadding(false);
         grid.setItemAlignmentOffset(0);
         grid.setItemAlignmentOffsetPercent(VerticalGridView.ITEM_ALIGN_OFFSET_PERCENT_DISABLED);
         grid.setWindowAlignmentOffset(0);
