@@ -218,7 +218,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         applyBeaconSearchColors();
 
         mAccountView = findViewById(R.id.account_orb);
-        mAccountView.setOnOrbClickedListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
+        // beacon: open the account menu instead of cycling to the next account (which ended on "no account")
+        mAccountView.setOnOrbClickedListener(v -> BeaconAccountMenu.show(mAccountView));
         mAccountView.setOnOrbLongClickedListener(v -> {
             AccountSettingsPresenter.instance(getContext()).show();
             return true;
