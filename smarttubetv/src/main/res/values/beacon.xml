@@ -92,6 +92,7 @@
     <!-- account menu panel (lighter shade of the page) -->
     <attr name="beaconMenuPanel" format="color" />
     <color name="beacon_bg_oled_glow">#1C1D1F</color>
+    <string name="beacon_theme_applies_to">Applies to menus, side bar and the player</string>
     <string name="beacon_acct_title">WHO\'S WATCHING</string>
     <string name="beacon_acct_signed_in">Signed in</string>
     <string name="beacon_acct_guest">Guest</string>
