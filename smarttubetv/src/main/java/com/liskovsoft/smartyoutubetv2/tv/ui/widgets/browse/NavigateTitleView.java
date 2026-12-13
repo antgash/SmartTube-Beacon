@@ -61,6 +61,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private int mBrandingVisibility = View.INVISIBLE;
     private DateTimeView mGlobalClock;
     private DateTimeView mGlobalDate;
+    private android.widget.ImageView mBeaconMark; // beacon: theme-coloured mark left of the clock
+    private boolean mHasBeaconMark;
     private SearchOrbView mSearchOrbView;
     // beacon: TizenTube-style mic button + search bar (replace the round search button)
     private SearchOrbView mMicView;
@@ -188,6 +190,10 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (mIsGlobalClockEnabled) {
             mGlobalDate.setVisibility(mBrandingVisibility);
         }
+
+        if (mHasBeaconMark) {
+            mBeaconMark.setVisibility(mBrandingVisibility);
+        }
     }
 
     private void init() {
@@ -243,6 +249,19 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalDate = findViewById(R.id.global_date);
         mGlobalDate.showTime(false);
         mGlobalDate.showDate(true);
+
+        // beacon: SmartTube beacon mark in the current theme's colours (attr beaconTopMark)
+        mBeaconMark = findViewById(R.id.beacon_top_mark);
+        if (mBeaconMark != null) {
+            android.content.res.TypedArray a = getContext().obtainStyledAttributes(new int[] {R.attr.beaconTopMark});
+            int markRes = a.getResourceId(0, 0);
+            a.recycle();
+            mHasBeaconMark = markRes != 0;
+            if (mHasBeaconMark) {
+                mBeaconMark.setImageResource(markRes);
+                mBeaconMark.setVisibility(View.VISIBLE);
+            }
+        }
 
         updateButtonsVisibility();
     }
