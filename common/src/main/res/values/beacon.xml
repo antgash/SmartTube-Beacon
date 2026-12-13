@@ -9,4 +9,17 @@
     <string name="beacon_bg_wine" translatable="false">Wine</string>
     <string name="beacon_bg_espresso" translatable="false">Espresso</string>
     <string name="beacon_bg_oled" translatable="false">OLED black</string>
+    <string name="beacon_signed_in_as" translatable="false">Signed in as %s</string>
+    <string name="beacon_signin_title" translatable="false">Add an account</string>
+    <string name="beacon_signin_subtitle" translatable="false">Sign in on your phone. Nothing to type on the TV.</string>
+    <string name="beacon_signin_step1" translatable="false">Scan the code, or go to %s</string>
+    <string name="beacon_signin_step1_sub" translatable="false">on any phone or computer</string>
+    <string name="beacon_signin_step2" translatable="false">Enter this code if asked</string>
+    <string name="beacon_signin_step3" translatable="false">Pick your Google account and allow</string>
+    <string name="beacon_signin_step3_sub" translatable="false">The account shows up here on its own</string>
+    <string name="beacon_signin_scan" translatable="false">Scan with your phone camera</string>
+    <string name="beacon_signin_waiting" translatable="false">Waiting for you to sign in…</string>
+    <string name="beacon_signin_loading" translatable="false">Getting a code…</string>
+    <string name="beacon_signin_new_code" translatable="false">Get a new code</string>
+    <string name="beacon_signin_cancel" translatable="false">Cancel</string>
 </resources>

@@ -10,7 +10,10 @@ public class SignInActivity extends LeanbackActivity {
         super.onCreate(savedInstanceState);
 
         if (null == savedInstanceState) {
-            GuidedStepSupportFragment.addAsRoot(this, new SignInFragment(), android.R.id.content);
+            // beacon: new sign-in screen (QR + steps in one panel); SignInFragment is the old GuidedStep one
+            getSupportFragmentManager().beginTransaction()
+                    .replace(android.R.id.content, new BeaconSignInFragment())
+                    .commit();
         }
     }
 

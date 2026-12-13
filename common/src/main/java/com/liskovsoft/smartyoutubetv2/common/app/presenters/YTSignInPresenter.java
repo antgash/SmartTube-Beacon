@@ -21,6 +21,8 @@ public class YTSignInPresenter extends SignInPresenter {
     private static YTSignInPresenter sInstance;
     private final ServiceManager mService;
     private Disposable mSignInAction;
+    // beacon: accounts that existed before this sign-in, so the new one can be picked out afterwards
+    private java.util.List<com.liskovsoft.mediaserviceinterfaces.oauth.Account> mAccountsBefore;
 
     private YTSignInPresenter(Context context) {
         super(context);
@@ -63,6 +65,8 @@ public class YTSignInPresenter extends SignInPresenter {
     }
 
     private void updateUserCode() {
+        java.util.List<com.liskovsoft.mediaserviceinterfaces.oauth.Account> before = mService.getSignInService().getAccounts();
+        mAccountsBefore = before != null ? new java.util.ArrayList<>(before) : new java.util.ArrayList<>();
         mSignInAction = mService.getSignInService().signInObserve()
                 .subscribe(
                         userCode ->
@@ -79,9 +83,39 @@ public class YTSignInPresenter extends SignInPresenter {
                                 getView().close();
                             }
 
-                            AccountSelectionPresenter.instance(getContext()).show(true);
+                            // beacon: switch straight to the account that was just added and say so
+                            // (was: open the account picker dialog)
+                            if (!switchToNewAccount()) {
+                                AccountSelectionPresenter.instance(getContext()).show(true);
+                            }
                         }
                  );
+    }
+
+    private boolean switchToNewAccount() {
+        java.util.List<com.liskovsoft.mediaserviceinterfaces.oauth.Account> after = mService.getSignInService().getAccounts();
+        if (after == null || getContext() == null) {
+            return false;
+        }
+        com.liskovsoft.mediaserviceinterfaces.oauth.Account added = null;
+        for (com.liskovsoft.mediaserviceinterfaces.oauth.Account account : after) {
+            if (mAccountsBefore != null && mAccountsBefore.contains(account)) {
+                continue;
+            }
+            if (added == null || account.isSelected()) {
+                added = account;
+            }
+        }
+        if (added == null) {
+            return false;
+        }
+        AccountSelectionPresenter.instance(getContext()).selectAccount(added);
+        String name = added.getName() != null ? added.getName() : added.getEmail();
+        if (name != null) {
+            com.liskovsoft.sharedutils.helpers.MessageHelpers.showMessage(getContext(),
+                    getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.beacon_signed_in_as, name));
+        }
+        return true;
     }
 
     public void start() {
