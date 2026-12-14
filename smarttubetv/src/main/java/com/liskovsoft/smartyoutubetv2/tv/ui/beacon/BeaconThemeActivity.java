@@ -31,13 +31,14 @@ import java.util.List;
 /**
  * beacon: Color scheme picker (Anthony picked mockup D, project files smarttube-theme-picker/).
  * A right-side panel the size of SmartTube's settings dialog: a live preview of the focused theme,
- * its name, and a row of colour circles. OK applies the theme and relaunches the app so every
+ * its name, a row of colour circles and a footer note that the app restarts. OK applies the theme and relaunches the app so every
  * screen picks it up (no manual restart). Back closes with nothing changed.
  */
 public class BeaconThemeActivity extends MotherActivity {
     private static final int PANEL_BG = 0xFF232325;
     private static final int HEADER_BG = 0xFF1A1A1B;
     private static final int MUTED = 0xFF9A9CA3;
+    private static final int FOOTER_BG = 0xFF1E1E20;
 
     private List<ColorScheme> mSchemes;
     private ColorScheme mCurrent;
@@ -114,6 +115,29 @@ public class BeaconThemeActivity extends MotherActivity {
                 focus = item;
             }
         }
+
+        // footer note (Anthony picked mockup N2): picking a colour relaunches the app
+        panel.addView(new View(this), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        View divider = new View(this);
+        divider.setBackgroundColor(0xFF333438);
+        panel.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+        LinearLayout footer = new LinearLayout(this);
+        footer.setOrientation(LinearLayout.HORIZONTAL);
+        footer.setGravity(Gravity.CENTER_VERTICAL);
+        footer.setBackgroundColor(FOOTER_BG);
+        footer.setPadding(dp(24), dp(13), dp(24), dp(13));
+        android.widget.ImageView restartIcon = new android.widget.ImageView(this);
+        restartIcon.setImageResource(R.drawable.beacon_ic_restart);
+        restartIcon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        footer.addView(restartIcon, new LinearLayout.LayoutParams(dp(13), dp(13)));
+        TextView note = new TextView(this);
+        note.setText(R.string.beacon_theme_restart_note);
+        note.setTextColor(0xFFC9CBD1);
+        note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        nlp.leftMargin = dp(7);
+        footer.addView(note, nlp);
+        panel.addView(footer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // keep D-pad inside the row
         if (dots.getChildCount() > 0) {
