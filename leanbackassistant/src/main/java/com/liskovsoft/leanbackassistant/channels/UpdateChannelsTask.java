@@ -4,6 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.RequiresApi;
 
+import com.liskovsoft.leanbackassistant.beacon.BeaconWatchNext;
 import com.liskovsoft.leanbackassistant.media.ClipService;
 import com.liskovsoft.leanbackassistant.media.Playlist;
 import com.liskovsoft.leanbackassistant.recommendations.RecommendationsProvider;
@@ -32,15 +33,25 @@ public class UpdateChannelsTask {
     }
 
     private void updateChannels() {
+        // beacon: one Recommended fetch feeds both the home screen channel and Continue watching (Watch Next)
+        Playlist recommended = mService.getRecommendedPlaylist();
+
         if (Helpers.isATVChannelsSupported(mContext)) {
             try {
                 updateOrPublishChannel(mService.getSubscriptionsPlaylist());
-                updateOrPublishChannel(mService.getRecommendedPlaylist());
+                updateOrPublishChannel(recommended);
                 updateOrPublishChannel(mService.getHistoryPlaylist());
             } catch (Exception e) {
                 Log.e(TAG, e.getMessage());
                 e.printStackTrace();
             }
+        }
+
+        try {
+            BeaconWatchNext.publish(mContext, recommended);
+        } catch (Exception e) {
+            Log.e(TAG, e.getMessage());
+            e.printStackTrace();
         }
     }
 

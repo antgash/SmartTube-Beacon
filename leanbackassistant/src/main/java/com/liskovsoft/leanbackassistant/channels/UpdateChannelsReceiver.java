@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build.VERSION;
 
+import com.liskovsoft.leanbackassistant.beacon.BeaconWatchNext;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
@@ -30,7 +31,9 @@ public class UpdateChannelsReceiver extends BroadcastReceiver {
             return;
         }
 
-        if (Helpers.isATVChannelsSupported(context) || Helpers.isATVRecommendationsSupported(context)) {
+        // beacon: Watch Next (Continue watching) works on any Android 8+ TV, even without a stock TV launcher
+        if (Helpers.isATVChannelsSupported(context) || Helpers.isATVRecommendationsSupported(context)
+                || BeaconWatchNext.isSupported()) {
             UpdateChannelsWorker.schedule(context);
             //UpdateChannelsJobService.schedule(context);
         }
