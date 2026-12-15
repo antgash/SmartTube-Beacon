@@ -37,6 +37,9 @@ public class UpdateChannelsTask {
         // beacon: one Recommended fetch feeds both the home screen channel and Continue watching (Watch Next).
         // While the app's own Home has written that row (BeaconHomeRow), it is left alone so it keeps matching the app.
         Playlist recommended = BeaconHomeRow.appOwnsRow() ? null : mService.getRecommendedPlaylist();
+        if (recommended != null) {
+            recommended.setHomeRules(true);
+        }
 
         if (recommended != null) {
             try {
