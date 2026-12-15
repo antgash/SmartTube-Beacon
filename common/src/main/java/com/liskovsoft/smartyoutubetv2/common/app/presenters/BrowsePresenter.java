@@ -750,7 +750,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
                                 // beacon: the home screen Recommended row (beacon's streaming row) follows what Home just loaded
                                 if (section.getId() == MediaGroup.TYPE_HOME && groupIndex.get() == 0) {
-                                    BeaconHomeRow.publishFromApp(getContext(), mediaGroup.getMediaItems());
+                                    BeaconHomeRow.publishFromApp(getContext(), mediaGroup);
                                 }
 
                                 if (TextUtils.isEmpty(videoGroup.getTitle())) {
