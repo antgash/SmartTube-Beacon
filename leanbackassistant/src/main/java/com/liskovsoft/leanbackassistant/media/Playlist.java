@@ -169,6 +169,16 @@ public final class Playlist {
         }
     }
 
+    /**
+     * beacon: fill the playlist with videos the app already loaded (its own Home > Recommended row), so the
+     * home screen channel matches what was just on screen instead of waiting for the next background fetch.
+     */
+    public void setClipsFromItems(List<MediaItem> mediaItems) {
+        List<MediaItem> items = new ArrayList<>(mediaItems);
+        Helpers.removeDuplicates(items);
+        mClips = convertToClips(items);
+    }
+
     private List<Clip> createClips() {
         if (mCallback == null) {
             return null;
