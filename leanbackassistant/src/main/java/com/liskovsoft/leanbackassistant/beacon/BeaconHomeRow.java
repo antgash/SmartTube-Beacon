@@ -42,8 +42,16 @@ public final class BeaconHomeRow {
     /** Titles to put in the row: the app's first page is often only 4-6, so more pages are fetched behind it. */
     private static final int WANTED = 20;
 
-    public static synchronized void publishFromApp(Context context, MediaGroup group) {
-        List<MediaItem> items = group != null ? group.getMediaItems() : null;
+    /**
+     * The videos the app actually shows from a page of the row. The app leaves out videos you've started or
+     * finished and blocked channels from Home's first row; the same rule (VideoGroup.add) is applied here.
+     */
+    public interface Filter {
+        List<MediaItem> visible(MediaGroup group);
+    }
+
+    public static synchronized void publishFromApp(Context context, MediaGroup group, Filter filter) {
+        List<MediaItem> items = group != null && filter != null ? filter.visible(group) : null;
         if (context == null || items == null || items.isEmpty()) {
             return;
         }
@@ -69,7 +77,7 @@ public final class BeaconHomeRow {
                 for (int i = 0; i < 3 && copy.size() < WANTED && next != null; i++) {
                     next = YouTubeServiceManager.instance().getContentService().continueGroup(next);
                     if (next != null && next.getMediaItems() != null) {
-                        copy.addAll(next.getMediaItems());
+                        copy.addAll(filter.visible(next));
                     }
                 }
 
