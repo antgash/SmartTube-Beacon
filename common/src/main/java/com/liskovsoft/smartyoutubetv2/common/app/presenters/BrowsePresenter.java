@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.leanbackassistant.beacon.BeaconHomeRow;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
@@ -750,7 +751,16 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
                                 // beacon: the home screen Recommended row (beacon's streaming row) follows what Home just loaded
                                 if (section.getId() == MediaGroup.TYPE_HOME && groupIndex.get() == 0) {
-                                    BeaconHomeRow.publishFromApp(getContext(), mediaGroup);
+                                    BeaconHomeRow.publishFromApp(getContext(), mediaGroup, page -> {
+                                        // Same filtering as the row on screen (started/finished videos, blocked channels)
+                                        List<MediaItem> shown = new ArrayList<>();
+                                        for (Video video : VideoGroup.from(page, section, 0).getVideos()) {
+                                            if (video.mediaItem != null) {
+                                                shown.add(video.mediaItem);
+                                            }
+                                        }
+                                        return shown;
+                                    });
                                 }
 
                                 if (TextUtils.isEmpty(videoGroup.getTitle())) {
