@@ -164,7 +164,8 @@ android {
             targetSdkVersion project.properties.compileSdkVersion
         }
         ststable {
-            applicationId "org.smarttube.stable"
+            // beacon: own app id so SmartTube beacon installs next to the official SmartTube
+            applicationId "org.smarttube.beacon"
             targetSdkVersion project.properties.compileSdkVersion
         }
         stfdroid {
