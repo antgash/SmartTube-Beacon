@@ -5,7 +5,9 @@ import android.content.Context;
 import com.liskovsoft.leanbackassistant.channels.ChannelsProvider;
 import com.liskovsoft.leanbackassistant.media.ClipService;
 import com.liskovsoft.leanbackassistant.media.Playlist;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
@@ -37,7 +39,11 @@ public final class BeaconHomeRow {
 
     private BeaconHomeRow() {}
 
-    public static synchronized void publishFromApp(Context context, List<MediaItem> items) {
+    /** Titles to put in the row: the app's first page is often only 4-6, so more pages are fetched behind it. */
+    private static final int WANTED = 20;
+
+    public static synchronized void publishFromApp(Context context, MediaGroup group) {
+        List<MediaItem> items = group != null ? group.getMediaItems() : null;
         if (context == null || items == null || items.isEmpty()) {
             return;
         }
@@ -54,9 +60,29 @@ public final class BeaconHomeRow {
         sLastSig = sig.toString();
         final Context app = context.getApplicationContext();
         final List<MediaItem> copy = new ArrayList<>(items);
+        final MediaGroup first = group;
 
         new Thread(() -> {
             try {
+                // The same row's next pages, in the app's order, so beacon gets more than the first handful.
+                MediaGroup next = first;
+                for (int i = 0; i < 3 && copy.size() < WANTED && next != null; i++) {
+                    next = YouTubeServiceManager.instance().getContentService().continueGroup(next);
+                    if (next != null && next.getMediaItems() != null) {
+                        copy.addAll(next.getMediaItems());
+                    }
+                }
+
+                // Shorts are vertical and look out of place in a TV row
+                List<MediaItem> keep = new ArrayList<>();
+                for (MediaItem item : copy) {
+                    if (item != null && !item.isShorts()) {
+                        keep.add(item);
+                    }
+                }
+                copy.clear();
+                copy.addAll(keep);
+
                 Playlist recommended = ClipService.instance(app).getRecommendedPlaylist();
                 recommended.setClipsFromItems(copy);
 
