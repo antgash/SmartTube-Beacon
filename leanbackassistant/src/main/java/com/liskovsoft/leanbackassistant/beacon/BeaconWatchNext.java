@@ -27,7 +27,7 @@ import java.util.Set;
 
 /**
  * beacon: publishes the Recommended row to the system Continue watching row (Watch Next), so launchers such as
- * beacon, Google TV and the Android TV home screen can show it. Off by default: switched on in
+ * beacon, Google TV and the Android TV home screen can show it. On by default; switched off in
  * Settings > General ("Recommended in Continue watching"). Turned off, our rows are removed.
  *
  * Only this app's own Watch Next rows are touched (the provider only shows an app its own rows), and only those
@@ -56,7 +56,7 @@ public final class BeaconWatchNext {
     }
 
     public static boolean isEnabled(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, false);
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, true);
     }
 
     /** Saves the switch. Turning it off clears our rows right away (on a background thread). */
