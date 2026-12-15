@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 import android.annotation.SuppressLint;
 import android.content.Context;
 
+import com.liskovsoft.leanbackassistant.beacon.BeaconWatchNext;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -85,6 +86,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         appendKeyRemappingCategory(settingsPresenter);
         appendNetworkCategory(settingsPresenter);
         appendHistoryCategory(settingsPresenter);
+        appendBeaconWatchNext(settingsPresenter);
         appendMiscCategory(settingsPresenter);
 
         settingsPresenter.showDialog(getContext().getString(R.string.settings_general), mOnFinish);
@@ -557,6 +559,22 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.header_history), options);
+    }
+
+    // beacon: opt-in switch that puts the Recommended row into the TV's Continue watching row (Watch Next)
+    private void appendBeaconWatchNext(AppDialogPresenter settingsPresenter) {
+        if (!BeaconWatchNext.isSupported()) {
+            return;
+        }
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.beacon_watch_next_recommended),
+                option -> {
+                    BeaconWatchNext.setEnabled(getContext(), option.isSelected());
+                    if (option.isSelected()) {
+                        Utils.updateChannels(getContext());
+                    }
+                },
+                BeaconWatchNext.isEnabled(getContext())));
     }
 
     private void appendMiscCategory(AppDialogPresenter settingsPresenter) {

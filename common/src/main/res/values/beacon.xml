@@ -22,4 +22,5 @@
     <string name="beacon_signin_loading" translatable="false">Getting a code…</string>
     <string name="beacon_signin_new_code" translatable="false">Get a new code</string>
     <string name="beacon_signin_cancel" translatable="false">Cancel</string>
+    <string name="beacon_watch_next_recommended" translatable="false">Show Recommended in Continue watching</string>
 </resources>
