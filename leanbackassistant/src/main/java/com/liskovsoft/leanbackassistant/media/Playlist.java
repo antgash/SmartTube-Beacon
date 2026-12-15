@@ -169,6 +169,35 @@ public final class Playlist {
         }
     }
 
+    private boolean mHomeRules;
+
+    /** beacon: apply the app's Home rules (see homeVisible) when this playlist fetches its own videos. */
+    public void setHomeRules(boolean homeRules) {
+        mHomeRules = homeRules;
+    }
+
+    /**
+     * beacon: the videos SmartTube shows in Home's first row. Same rule as VideoGroup.isWatchedSuggestion (videos
+     * you started and closed, or finished, are left out), plus no Shorts.
+     */
+    public static List<MediaItem> homeVisible(List<MediaItem> items) {
+        List<MediaItem> result = new ArrayList<>();
+        if (items == null) {
+            return result;
+        }
+        for (MediaItem item : items) {
+            if (item == null || item.isShorts()) {
+                continue;
+            }
+            float watched = item.getPercentWatched();
+            if (watched > 95 || watched == 10) { // 10 = Video.MIN_WATCHED_PERCENT
+                continue;
+            }
+            result.add(item);
+        }
+        return result;
+    }
+
     /**
      * beacon: fill the playlist with videos the app already loaded (its own Home > Recommended row), so the
      * home screen channel matches what was just on screen instead of waiting for the next background fetch.
@@ -207,6 +236,12 @@ public final class Playlist {
 
                 // Fix duplicated items inside ATV channels???
                 Helpers.removeDuplicates(mediaItems);
+
+                // beacon: the Recommended row leaves out what the app's own Home leaves out, also when this
+                // background fetch fills it (after a reboot, before the app has opened)
+                if (mHomeRules) {
+                    mediaItems = homeVisible(mediaItems);
+                }
 
                 clips = convertToClips(mediaItems);
             } else {
