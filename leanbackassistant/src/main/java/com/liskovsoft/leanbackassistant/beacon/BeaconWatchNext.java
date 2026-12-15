@@ -27,7 +27,8 @@ import java.util.Set;
 
 /**
  * beacon: publishes the Recommended row to the system Continue watching row (Watch Next), so launchers such as
- * beacon, Google TV and the Android TV home screen can show it.
+ * beacon, Google TV and the Android TV home screen can show it. Off by default: switched on in
+ * Settings > General ("Recommended in Continue watching"). Turned off, our rows are removed.
  *
  * Only this app's own Watch Next rows are touched (the provider only shows an app its own rows), and only those
  * whose internal provider id starts with {@link #PREFIX}. A title the person removed from the launcher's row
@@ -39,6 +40,8 @@ public final class BeaconWatchNext {
     private static final String TAG = BeaconWatchNext.class.getSimpleName();
     private static final String PREFIX = "beacon_rec:";
     private static final int MAX_ITEMS = 10;
+    private static final String PREFS = "beacon_ui";
+    private static final String KEY_ENABLED = "watch_next_recommended";
     private static final String[] PROJECTION = {
             BaseColumns._ID,
             TvContractCompat.WatchNextPrograms.COLUMN_INTERNAL_PROVIDER_ID,
@@ -52,9 +55,57 @@ public final class BeaconWatchNext {
         return VERSION.SDK_INT >= 26;
     }
 
+    public static boolean isEnabled(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, false);
+    }
+
+    /** Saves the switch. Turning it off clears our rows right away (on a background thread). */
+    public static void setEnabled(Context context, boolean enabled) {
+        Context app = context.getApplicationContext();
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, enabled).apply();
+
+        if (!enabled && isSupported()) {
+            new Thread(() -> clear(app), "BeaconWatchNextClear").start();
+        }
+    }
+
+    /** Removes every Watch Next row this class published, including ones the person hid. */
+    @WorkerThread
+    public static void clear(Context context) {
+        List<Long> rows = new ArrayList<>();
+
+        try (Cursor cursor = context.getContentResolver().query(
+                TvContractCompat.WatchNextPrograms.CONTENT_URI, PROJECTION, null, null, null)) {
+            if (cursor != null) {
+                while (cursor.moveToNext()) {
+                    String id = cursor.isNull(1) ? null : cursor.getString(1);
+                    if (id != null && id.startsWith(PREFIX)) {
+                        rows.add(cursor.getLong(0));
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Watch Next query failed: " + e.getMessage());
+            return;
+        }
+
+        for (long row : rows) {
+            delete(context, row);
+        }
+    }
+
     @WorkerThread
     public static void publish(Context context, Playlist playlist) {
-        if (!isSupported() || playlist == null) {
+        if (!isSupported()) {
+            return;
+        }
+
+        if (!isEnabled(context)) {
+            clear(context);
+            return;
+        }
+
+        if (playlist == null) {
             return;
         }
 

@@ -31,9 +31,9 @@ public class UpdateChannelsReceiver extends BroadcastReceiver {
             return;
         }
 
-        // beacon: Watch Next (Continue watching) works on any Android 8+ TV, even without a stock TV launcher
+        // beacon: Recommended in Continue watching (Watch Next) works on any Android 8+ TV, even without a stock TV launcher
         if (Helpers.isATVChannelsSupported(context) || Helpers.isATVRecommendationsSupported(context)
-                || BeaconWatchNext.isSupported()) {
+                || (BeaconWatchNext.isSupported() && BeaconWatchNext.isEnabled(context))) {
             UpdateChannelsWorker.schedule(context);
             //UpdateChannelsJobService.schedule(context);
         }
