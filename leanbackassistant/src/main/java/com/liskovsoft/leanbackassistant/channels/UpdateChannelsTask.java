@@ -4,6 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.RequiresApi;
 
+import com.liskovsoft.leanbackassistant.beacon.BeaconHomeRow;
 import com.liskovsoft.leanbackassistant.beacon.BeaconWatchNext;
 import com.liskovsoft.leanbackassistant.media.ClipService;
 import com.liskovsoft.leanbackassistant.media.Playlist;
@@ -33,13 +34,26 @@ public class UpdateChannelsTask {
     }
 
     private void updateChannels() {
-        // beacon: one Recommended fetch feeds both the home screen channel and Continue watching (Watch Next)
-        Playlist recommended = mService.getRecommendedPlaylist();
+        // beacon: one Recommended fetch feeds both the home screen channel and Continue watching (Watch Next).
+        // While the app's own Home has written that row (BeaconHomeRow), it is left alone so it keeps matching the app.
+        Playlist recommended = BeaconHomeRow.appOwnsRow() ? null : mService.getRecommendedPlaylist();
+
+        if (recommended != null) {
+            try {
+                recommended.getClips(); // fetch now, outside the lock, so the check below is up to date
+            } catch (Exception e) {
+                Log.e(TAG, e.getMessage());
+            }
+        }
 
         if (Helpers.isATVChannelsSupported(mContext)) {
             try {
                 updateOrPublishChannel(mService.getSubscriptionsPlaylist());
-                updateOrPublishChannel(recommended);
+                synchronized (BeaconHomeRow.WRITE_LOCK) {
+                    if (recommended != null && !BeaconHomeRow.appOwnsRow()) {
+                        updateOrPublishChannel(recommended);
+                    }
+                }
                 updateOrPublishChannel(mService.getHistoryPlaylist());
             } catch (Exception e) {
                 Log.e(TAG, e.getMessage());
@@ -48,7 +62,11 @@ public class UpdateChannelsTask {
         }
 
         try {
-            BeaconWatchNext.publish(mContext, recommended);
+            synchronized (BeaconHomeRow.WRITE_LOCK) {
+                if (recommended != null && !BeaconHomeRow.appOwnsRow()) {
+                    BeaconWatchNext.publish(mContext, recommended);
+                }
+            }
         } catch (Exception e) {
             Log.e(TAG, e.getMessage());
             e.printStackTrace();

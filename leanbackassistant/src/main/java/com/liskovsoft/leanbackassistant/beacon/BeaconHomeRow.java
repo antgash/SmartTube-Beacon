@@ -21,6 +21,19 @@ import java.util.List;
 public final class BeaconHomeRow {
     private static final String TAG = BeaconHomeRow.class.getSimpleName();
     private static String sLastSig;
+    /** Held while the Recommended channel / Watch Next are written, by the app (here) or the background task. */
+    public static final Object WRITE_LOCK = new Object();
+    /** The app's Home has written the row in this process; the background task must not replace it. */
+    private static volatile boolean sFromApp;
+
+    /**
+     * Whether the background task (app start, every 15 minutes) should leave the Recommended row alone. While the
+     * app is running, its Home list is what's on screen, and the task's own YouTube fetch returns a different
+     * list. Once Android ends the app, the task fills the row again, and the next Home load takes over.
+     */
+    public static boolean appOwnsRow() {
+        return sFromApp;
+    }
 
     private BeaconHomeRow() {}
 
@@ -47,11 +60,15 @@ public final class BeaconHomeRow {
                 Playlist recommended = ClipService.instance(app).getRecommendedPlaylist();
                 recommended.setClipsFromItems(copy);
 
-                if (Helpers.isATVChannelsSupported(app)) {
-                    ChannelsProvider.createOrUpdateChannel(app, recommended);
-                }
+                synchronized (WRITE_LOCK) {
+                    sFromApp = true;
 
-                BeaconWatchNext.publish(app, recommended);
+                    if (Helpers.isATVChannelsSupported(app)) {
+                        ChannelsProvider.createOrUpdateChannel(app, recommended);
+                    }
+
+                    BeaconWatchNext.publish(app, recommended);
+                }
                 Log.d(TAG, "Home screen Recommended row follows the app: " + copy.size() + " videos");
             } catch (Throwable e) {
                 Log.e(TAG, "publishFromApp: " + e.getMessage());
