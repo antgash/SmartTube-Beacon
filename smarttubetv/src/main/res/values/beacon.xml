@@ -4,14 +4,18 @@
     <!-- No zoom on side menu items (the focused one gets a pill instead) -->
     <item format="float" name="lb_browse_header_select_scale" type="dimen">1.0</item>
     <!-- Side menu sizes: 10dp gap, 40dp icon circle, 10dp gap (= rail width 60dp in leanback) -->
-    <dimen name="beacon_top_mark_size">60dp</dimen>
-    <dimen name="beacon_top_mark_gap">25dp</dimen>
+    <!-- Top bar ~18% smaller and closer to the top edge (Anthony picked mockup B, Dec 15) -->
+    <dimen name="beacon_top_mark_size">50dp</dimen>
+    <dimen name="beacon_top_mark_gap">20dp</dimen>
+    <dimen name="beacon_clock_size">20sp</dimen>
+    <dimen name="beacon_date_size">10sp</dimen>
+    <dimen name="beacon_search_text_size">15sp</dimen>
     <dimen name="beacon_rail_side_padding">10dp</dimen>
     <dimen name="beacon_rail_icon_box">40dp</dimen>
     <dimen name="beacon_rail_label_gap">12dp</dimen>
     <dimen name="lb_browse_header_padding_end">0dp</dimen>
     <!-- Smaller round buttons (profile picture, mic) in the top bar. Leanback default 52dp. -->
-    <dimen name="lb_search_orb_size">40dp</dimen>
+    <dimen name="lb_search_orb_size">34dp</dimen>
 
     <!-- Softer charcoal colour scheme -->
     <color name="beacon_charcoal_bg">#18191C</color>
@@ -31,12 +35,14 @@
 
     <dimen name="beacon_thumb_radius">12dp</dimen>
     <dimen name="beacon_thumb_focus_ring">3dp</dimen>
-    <dimen name="beacon_search_bar_width">320dp</dimen>
-    <dimen name="beacon_search_bar_height">40dp</dimen>
+    <dimen name="beacon_search_bar_width">270dp</dimen>
+    <dimen name="beacon_search_bar_height">34dp</dimen>
 
     <!-- Top bar lines up with the 10dp rail padding -->
     <style name="BeaconTitleView" parent="Widget.Leanback.TitleView">
         <item name="android:paddingStart">@dimen/beacon_rail_side_padding</item>
+        <!-- Less empty space above the bar (leanback default 27dp) -->
+        <item name="android:paddingTop">8dp</item>
         <!-- Solid pinned bar: keep its bottom edge above the first rail icon and the first row title.
              12dp reached over the top of the focused Home pill and cut it flat (Anthony, Dec 13). -->
         <item name="android:paddingBottom">2dp</item>
