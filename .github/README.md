@@ -84,10 +84,16 @@ to apply it. No "please restart the app" message, and the same goes for changing
 **By hand:** grab the APK from the [latest release](https://github.com/antgash/SmartTube-Beacon/releases/latest).
 `universal` works on every device. `arm64-v8a`, `armeabi-v7a` and `x86` are smaller downloads if you know which one your TV needs.
 
+It shows up as **SmartTube beacon** and has its own app id (`org.smarttube.beacon`), so it installs **next to official SmartTube**
+(stable or beta). Nothing needs uninstalling.
+
 > [!IMPORTANT]
-> This build uses the same app id as **official SmartTube stable** (`org.smarttube.stable`), but a different signing key,
-> so it can't install over it. Back up first (Settings › Backup/Restore), uninstall official stable,
-> then install this one and restore. Official SmartTube **beta** can stay installed alongside.
+> **Coming from an older build of this fork?** Builds before `32.97.133` used official SmartTube's app id (`org.smarttube.stable`).
+> The new build is a separate app, so it starts fresh:
+> 1. In the old app, back up your settings (Settings › Backup/Restore), or just plan to sign in again.
+> 2. Install SmartTube beacon, then restore the backup or sign in.
+> 3. If beacon's streaming row showed SmartTube, pick it again in beacon: Features › Streaming row › Contents.
+> 4. Uninstall the old one once you're happy.
 
 After that, updates arrive through SmartTube's own update check or beacon.
 
