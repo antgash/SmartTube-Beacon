@@ -9,6 +9,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCatego
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconMenu;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
@@ -122,6 +123,17 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     }
 
     public void showDialog(CharSequence dialogTitle, Runnable onFinish) {
+        // beacon: long-press menus open in the themed side sheet (BeaconMenu); not from inside another dialog
+        if (!isDialogShown()) {
+            List<Runnable> finish = new ArrayList<>(mOnFinish);
+            finish.add(onFinish);
+            if (BeaconMenu.launch(getContext(), mCategories, dialogTitle, finish)) {
+                Utils.runMyCallbacks(mOnStart);
+                clear();
+                return;
+            }
+        }
+
         mTitle = dialogTitle;
         mOnFinish.add(onFinish);
         

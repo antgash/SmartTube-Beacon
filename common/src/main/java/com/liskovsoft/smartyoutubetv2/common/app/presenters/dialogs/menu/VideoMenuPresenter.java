@@ -11,6 +11,7 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconMenu;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CommentsController;
@@ -193,6 +194,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         if (!mDialogPresenter.isEmpty()) {
             String title = mVideo != null ? mVideo.getTitle() : null;
             // No need to add author because: 1) This could be a channel card. 2) This info isn't so important.
+            BeaconMenu.requestVideo(mVideo); // beacon: themed side sheet
             mDialogPresenter.showDialog(title);
         }
     }
@@ -213,6 +215,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         if (!mDialogPresenter.isEmpty()) {
             String title = mVideo != null ? mVideo.getTitle() : null;
+            BeaconMenu.requestVideo(mVideo); // beacon: themed side sheet
             mDialogPresenter.showDialog(title);
         }
     }
