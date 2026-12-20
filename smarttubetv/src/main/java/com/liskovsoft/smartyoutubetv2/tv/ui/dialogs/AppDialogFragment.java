@@ -323,6 +323,9 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
                 ViewUtil.enableTransparentDialog(getActivity(), getParentFragment().getView());
                 // Enable transparency on child fragment itself (isn't attached to parent yet)
                 ViewUtil.enableTransparentDialog(getActivity(), view);
+            } else if (view != null) {
+            com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconDialogStyle.apply(view); // beacon: long-press sheet look
+            com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconDialogStyle.applyContainer(getParentFragment() != null ? getParentFragment().getView() : null);
             }
 
             return view;
