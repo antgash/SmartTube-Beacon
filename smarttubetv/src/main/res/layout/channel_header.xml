@@ -1,16 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- beacon: channel page top (Anthony picked mockup A2, project files smarttube-channel-top/):
+     channel picture, name and subscribers with Subscribe + Block buttons on the left, a smaller
+     mic / search / settings group on the right. A long name pushes the buttons right until they
+     reach the search group, then scrolls (ChannelHeaderPresenter). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/lb_search_frame"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/beacon_channel_top_padding_start"
+    android:paddingEnd="@dimen/beacon_channel_top_padding_end"
+    android:paddingTop="@dimen/beacon_channel_top_padding_top"
+    android:paddingBottom="@dimen/beacon_channel_top_padding_bottom"
     android:clipChildren="false"
+    android:clipToPadding="false"
     >
-    <androidx.leanback.widget.SearchBar
-        android:id="@+id/lb_search_bar"
-        android:layout_marginTop="@dimen/lb_search_bar_padding_top"
-        android:layout_marginBottom="@dimen/lb_search_bar_padding_top"
+    <LinearLayout
+        android:id="@+id/beacon_channel_left"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginEnd="@dimen/beacon_channel_search_group_width"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        >
+        <ImageView
+            android:id="@+id/beacon_channel_avatar"
+            android:layout_width="@dimen/beacon_channel_avatar_size"
+            android:layout_height="@dimen/beacon_channel_avatar_size"
+            android:scaleType="centerCrop"
+            android:importantForAccessibility="no"
+            />
+        <LinearLayout
+            android:id="@+id/beacon_channel_names"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="11dp"
+            android:orientation="vertical"
+            >
+            <TextView
+                android:id="@+id/beacon_channel_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFFFF"
+                android:singleLine="true"
+                android:ellipsize="marquee"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:includeFontPadding="false"
+                />
+            <TextView
+                android:id="@+id/beacon_channel_subs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="10sp"
+                android:textColor="#FFA9B0C2"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/beacon_channel_subscribe"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/beacon_channel_button_height"
+            android:layout_marginStart="13dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="13dp"
+            android:gravity="center_vertical"
+            android:drawablePadding="6dp"
+            android:textSize="11sp"
+            android:fontFamily="sans-serif-medium"
+            android:singleLine="true"
+            android:focusable="true"
+            android:clickable="true"
+            />
+        <TextView
+            android:id="@+id/beacon_channel_block"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/beacon_channel_button_height"
+            android:layout_marginStart="7dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="13dp"
+            android:gravity="center_vertical"
+            android:drawablePadding="6dp"
+            android:textSize="11sp"
+            android:fontFamily="sans-serif-medium"
+            android:singleLine="true"
+            android:focusable="true"
+            android:clickable="true"
+            />
+    </LinearLayout>
+
+    <androidx.leanback.widget.SearchBar
+        android:id="@+id/lb_search_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|center_vertical"
         android:clipChildren="false"
         />
 </FrameLayout>
