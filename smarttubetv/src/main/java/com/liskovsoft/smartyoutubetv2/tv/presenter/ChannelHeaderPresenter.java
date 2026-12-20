@@ -4,7 +4,10 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.widget.ImageView;
+import android.widget.TextView;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.text.Editable;
@@ -27,6 +30,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
@@ -114,6 +118,8 @@ public class ChannelHeaderPresenter extends RowPresenter {
         searchTextEditor.setOnFocusChangeListener((v, focused) -> {
             Log.d(TAG, "on search field focused");
 
+            beaconSearchFocused(header, focused);
+
             if (mIsKeyboardAutoShowEnabled && focused) {
                 Helpers.showKeyboardAlt(v.getContext(), v);
             }
@@ -134,6 +140,8 @@ public class ChannelHeaderPresenter extends RowPresenter {
                 Helpers.hideKeyboard(context, v);
             }
         });
+
+        beaconInit(header, searchBar, speechOrbView, searchOrbView, searchSettingsOrbView, searchTextEditor);
 
         OnFocusChangeListener previousListener = speechOrbView.getOnFocusChangeListener();
         speechOrbView.setOnFocusChangeListener((v, focused) -> {
@@ -159,8 +167,11 @@ public class ChannelHeaderPresenter extends RowPresenter {
         SpeechOrbView speechOrbView = searchBar.findViewById(R.id.lb_search_bar_speech_orb);
         SearchEditText searchTextEditor = searchBar.findViewById(R.id.lb_search_text_editor);
         SearchOrbView searchSettingsOrbView = searchBar.findViewById(R.id.search_settings_orb);
-        String channelName = provider.getChannelTitle();
-        searchBar.setTitle(channelName != null ? channelName : context.getString(R.string.content_type_channel));
+        // beacon: the channel's name now sits on the left (beaconBind); the search box just says Search
+        searchBar.setTitle(null);
+        View headerView = vh.view;
+        ChannelPresenter.instance(context).setBeaconHeaderListener(() -> beaconBind(headerView));
+        beaconBind(headerView);
         switch (SearchData.instance(context).getSpeechRecognizerType()) {
             case SearchData.SPEECH_RECOGNIZER_SYSTEM:
                 // NOP
@@ -440,5 +451,212 @@ public class ChannelHeaderPresenter extends RowPresenter {
         //    // Hide "Speak to search" when not listening
         //    mSearchTextEditor.setHint("");
         //}
+    }
+
+    // ---------------------------------------------------------------- beacon: channel page top
+
+    /**
+     * beacon: channel page top (Anthony picked mockup A2, project files smarttube-channel-top/).
+     * Left: channel picture, name, subscribers, Subscribe + Block buttons. Right: SmartTube's own search
+     * bar made smaller (mic, search box, settings; the separate search button is hidden, the keyboard's
+     * search key submits). A long name pushes the buttons right until they reach the search group, then
+     * the name scrolls.
+     */
+    private void beaconInit(View header, SearchBar searchBar, SpeechOrbView speechOrb, SearchOrbView searchOrb,
+                            SearchOrbView settingsOrb, SearchEditText editor) {
+        Context context = header.getContext();
+        int orb = context.getResources().getDimensionPixelSize(R.dimen.beacon_channel_orb_size);
+        int gap = dp(context, 8);
+
+        searchBar.setPadding(0, 0, 0, 0);
+
+        resizeOrb(speechOrb, orb);
+        resizeOrb(settingsOrb, orb);
+        android.widget.RelativeLayout.LayoutParams speechLp = (android.widget.RelativeLayout.LayoutParams) speechOrb.getLayoutParams();
+        speechLp.setMarginStart(0);
+        speechLp.leftMargin = 0;
+        speechOrb.setLayoutParams(speechLp);
+
+        View items = searchBar.findViewById(R.id.lb_search_bar_items);
+        if (items != null) {
+            android.widget.RelativeLayout.LayoutParams lp = (android.widget.RelativeLayout.LayoutParams) items.getLayoutParams();
+            lp.width = context.getResources().getDimensionPixelSize(R.dimen.beacon_channel_search_width);
+            lp.height = context.getResources().getDimensionPixelSize(R.dimen.beacon_channel_search_height);
+            lp.setMarginStart(gap);
+            lp.leftMargin = gap;
+            lp.topMargin = 0;
+            lp.bottomMargin = 0;
+            items.setLayoutParams(lp);
+        }
+        editor.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+        android.view.ViewGroup.MarginLayoutParams editLp = (android.view.ViewGroup.MarginLayoutParams) editor.getLayoutParams();
+        editLp.setMarginStart(dp(context, 14));
+        editLp.leftMargin = dp(context, 14);
+        editor.setLayoutParams(editLp);
+
+        searchOrb.setVisibility(View.GONE);
+        android.widget.RelativeLayout.LayoutParams settingsLp = (android.widget.RelativeLayout.LayoutParams) settingsOrb.getLayoutParams();
+        settingsLp.addRule(android.widget.RelativeLayout.START_OF, 0);
+        settingsLp.addRule(android.widget.RelativeLayout.LEFT_OF, 0);
+        settingsLp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_END, 0);
+        settingsLp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_RIGHT, 0);
+        settingsLp.addRule(android.widget.RelativeLayout.RIGHT_OF, R.id.lb_search_bar_items);
+        settingsLp.setMarginStart(gap);
+        settingsLp.leftMargin = gap;
+        settingsLp.setMarginEnd(0);
+        settingsLp.rightMargin = 0;
+        settingsOrb.setLayoutParams(settingsLp);
+
+        // theme colours, same as the Home top bar: 12% white over the page at rest, the side-menu pill when focused
+        int[] colors = beaconColors(context);
+        SearchOrbView.Colors orbColors = new SearchOrbView.Colors(colors[0], colors[1], Color.WHITE);
+        speechOrb.setNotListeningOrbColors(orbColors);
+        speechOrb.setOrbColors(orbColors);
+        settingsOrb.setOrbColors(orbColors);
+        beaconSearchFocused(header, false);
+
+        TextView subscribe = header.findViewById(R.id.beacon_channel_subscribe);
+        TextView block = header.findViewById(R.id.beacon_channel_block);
+        if (subscribe != null) {
+            subscribe.setOnClickListener(v -> ChannelPresenter.instance(v.getContext()).beaconToggleSubscribe());
+            subscribe.setOnFocusChangeListener((v, focused) -> beaconBind(header));
+            subscribe.setNextFocusRightId(R.id.beacon_channel_block);
+        }
+        if (block != null) {
+            block.setOnClickListener(v -> ChannelPresenter.instance(v.getContext()).beaconToggleBlock());
+            block.setOnFocusChangeListener((v, focused) -> beaconBind(header));
+            block.setNextFocusLeftId(R.id.beacon_channel_subscribe);
+            block.setNextFocusRightId(R.id.lb_search_bar_speech_orb);
+            speechOrb.setNextFocusLeftId(R.id.beacon_channel_block);
+        }
+
+        TextView name = header.findViewById(R.id.beacon_channel_name);
+        if (name != null) {
+            name.setSelected(true); // marquee runs only when the name doesn't fit
+        }
+    }
+
+    private void beaconBind(View header) {
+        Context context = header.getContext();
+        ChannelPresenter presenter = ChannelPresenter.instance(context);
+        int[] colors = beaconColors(context);
+
+        ImageView avatar = header.findViewById(R.id.beacon_channel_avatar);
+        TextView name = header.findViewById(R.id.beacon_channel_name);
+        TextView subs = header.findViewById(R.id.beacon_channel_subs);
+        TextView subscribe = header.findViewById(R.id.beacon_channel_subscribe);
+        TextView block = header.findViewById(R.id.beacon_channel_block);
+
+        if (avatar != null) {
+            String url = presenter.getBeaconAvatarUrl();
+            android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
+            circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            circle.setColor(colors[0]);
+            avatar.setBackground(circle);
+            Object shown = avatar.getTag(R.id.beacon_channel_avatar);
+            if (url != null && !url.equals(shown)) {
+                avatar.setTag(R.id.beacon_channel_avatar, url);
+                try {
+                    com.bumptech.glide.Glide.with(context).load(url).circleCrop().into(avatar);
+                } catch (RuntimeException e) {
+                    // the circle stays
+                }
+            }
+        }
+
+        if (name != null) {
+            String value = presenter.getBeaconName();
+            name.setText(value != null ? value : context.getString(R.string.content_type_channel));
+            name.setSelected(true);
+        }
+
+        if (subs != null) {
+            String value = presenter.getBeaconSubs();
+            subs.setText(value);
+            subs.setVisibility(value != null && !value.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+
+        if (subscribe != null) {
+            boolean subscribed = presenter.isBeaconSubscribed();
+            subscribe.setText(subscribed ? R.string.beacon_channel_subscribed : R.string.beacon_channel_subscribe);
+            styleButton(subscribe, subscribed ? R.drawable.beacon_ic_check : R.drawable.beacon_mi_bell, !subscribed, colors);
+        }
+
+        if (block != null) {
+            boolean blocked = presenter.isBeaconBlocked();
+            block.setText(blocked ? R.string.beacon_channel_unblock : R.string.beacon_channel_block);
+            styleButton(block, R.drawable.beacon_ic_blocked, false, colors);
+        }
+    }
+
+    /** Rest: white pill (main action) or a faint one; focused: the theme's pill with a white ring. */
+    private static void styleButton(TextView button, int icon, boolean primary, int[] colors) {
+        Context context = button.getContext();
+        boolean focused = button.isFocused();
+        float radius = context.getResources().getDimension(R.dimen.beacon_channel_button_height) / 2;
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setCornerRadius(radius);
+        int text;
+        if (focused) {
+            bg.setColor(colors[1]);
+            bg.setStroke(dp(context, 2), Color.WHITE);
+            text = Color.WHITE;
+        } else if (primary) {
+            bg.setColor(0xFFF1F1F1);
+            text = 0xFF111111;
+        } else {
+            bg.setColor(0x24FFFFFF);
+            text = Color.WHITE;
+        }
+        button.setBackground(bg);
+        button.setTextColor(text);
+        android.graphics.drawable.Drawable d = androidx.core.content.ContextCompat.getDrawable(context, icon);
+        if (d != null) {
+            d = androidx.core.graphics.drawable.DrawableCompat.wrap(d.mutate());
+            androidx.core.graphics.drawable.DrawableCompat.setTint(d, text);
+            int size = dp(context, 12);
+            d.setBounds(0, 0, size, size);
+        }
+        button.setCompoundDrawablesRelative(d, null, null, null);
+    }
+
+    private static void beaconSearchFocused(View header, boolean focused) {
+        View items = header.findViewById(R.id.lb_search_bar_items);
+        if (items == null) {
+            return;
+        }
+        Context context = header.getContext();
+        int[] colors = beaconColors(context);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setCornerRadius(context.getResources().getDimension(R.dimen.beacon_channel_search_height) / 2);
+        bg.setColor(focused ? colors[1] : colors[0]);
+        items.setBackground(bg);
+    }
+
+    /** [rest, focused]: 12% white over the theme's page colour, and the theme's side-menu pill. */
+    private static int[] beaconColors(Context context) {
+        android.content.res.TypedArray a = context.obtainStyledAttributes(new int[] {R.attr.shelfBackground, R.attr.beaconRailPill});
+        int page = a.getColor(0, 0xFF1C1E22);
+        int pill = a.getColor(1, 0xFF4B505B);
+        a.recycle();
+        float k = 0x1F / 255f;
+        int rest = Color.rgb(Math.round(Color.red(page) + (255 - Color.red(page)) * k),
+                Math.round(Color.green(page) + (255 - Color.green(page)) * k),
+                Math.round(Color.blue(page) + (255 - Color.blue(page)) * k));
+        return new int[] {rest, pill};
+    }
+
+    private static void resizeOrb(View orbView, int size) {
+        View disc = orbView.findViewById(androidx.leanback.R.id.search_orb);
+        if (disc != null) {
+            android.view.ViewGroup.LayoutParams lp = disc.getLayoutParams();
+            lp.width = size;
+            lp.height = size;
+            disc.setLayoutParams(lp);
+        }
+    }
+
+    private static int dp(Context context, float value) {
+        return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 }

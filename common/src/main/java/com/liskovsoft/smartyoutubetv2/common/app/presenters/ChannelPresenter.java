@@ -20,6 +20,9 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
+import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 
@@ -37,6 +40,14 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private Disposable mScrollAction;
     private int mSortIdx;
     private Video mChannel;
+    // beacon: channel page header (picture, name, subscribers, Subscribe + Block buttons)
+    private Disposable mBeaconMetaAction;
+    private boolean mBeaconMetaRequested;
+    private String mBeaconAvatarUrl;
+    private String mBeaconName;
+    private String mBeaconSubs;
+    private Boolean mBeaconSubscribed;
+    private Runnable mBeaconHeaderListener;
 
     private interface OnChannelId {
         void onChannelId(String channelId);
@@ -154,6 +165,9 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         disposeActions();
 
+        if (!channelId.equals(mChannelId)) {
+            beaconResetHeader();
+        }
         mChannelId = channelId;
 
         if (getView() != null) {
@@ -233,6 +247,187 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         }
 
         getView().showProgressBar(false);
+
+        beaconLoadHeader(mediaGroups);
+    }
+
+    // ---------------------------------------------------------------- beacon: channel page header
+
+    private void beaconResetHeader() {
+        RxHelper.disposeActions(mBeaconMetaAction);
+        mBeaconMetaRequested = false;
+        mBeaconAvatarUrl = null;
+        mBeaconName = null;
+        mBeaconSubs = null;
+        mBeaconSubscribed = null;
+        beaconNotifyHeader();
+    }
+
+    /**
+     * The channel's picture, subscriber count and whether we're subscribed come with a video's metadata:
+     * use the video the channel was opened from, or else the first of the channel's own videos.
+     */
+    private void beaconLoadHeader(List<MediaGroup> mediaGroups) {
+        if (mBeaconMetaRequested) {
+            return;
+        }
+
+        String channelId = getChannelId();
+        MediaItem pick = null;
+        Video from = mChannel != null && mChannel.videoId != null && !mChannel.isChannel()
+                && (channelId == null || mChannel.channelId == null || channelId.equals(mChannel.channelId)) ? mChannel : null;
+
+        if (from == null && mediaGroups != null) {
+            for (MediaGroup group : mediaGroups) {
+                if (group == null || group.getMediaItems() == null) {
+                    continue;
+                }
+                for (MediaItem item : group.getMediaItems()) {
+                    if (item != null && item.getVideoId() != null
+                            && (channelId == null || item.getChannelId() == null || channelId.equals(item.getChannelId()))) {
+                        pick = item;
+                        break;
+                    }
+                }
+                if (pick != null) {
+                    break;
+                }
+            }
+        }
+
+        if (from == null && pick == null) {
+            return;
+        }
+
+        mBeaconMetaRequested = true;
+        RxHelper.disposeActions(mBeaconMetaAction);
+
+        Observable<MediaItemMetadata> observable;
+        try {
+            if (from != null) {
+                observable = from.mediaItem != null
+                        ? YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(from.mediaItem)
+                        : YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(from.videoId);
+            } else {
+                observable = YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(pick);
+            }
+        } catch (RuntimeException e) {
+            Log.e(TAG, "beacon header: %s", e.getMessage());
+            return;
+        }
+
+        mBeaconMetaAction = observable.subscribe(
+                metadata -> {
+                    if (metadata == null) {
+                        return;
+                    }
+                    if (metadata.getAuthorImageUrl() != null) {
+                        mBeaconAvatarUrl = metadata.getAuthorImageUrl();
+                    }
+                    if (metadata.getAuthor() != null) {
+                        mBeaconName = metadata.getAuthor();
+                    }
+                    if (metadata.getSubscriberCount() != null) {
+                        mBeaconSubs = metadata.getSubscriberCount();
+                    }
+                    mBeaconSubscribed = metadata.isSubscribed();
+                    beaconNotifyHeader();
+                },
+                error -> Log.e(TAG, "beacon header error: %s", error.getMessage())
+        );
+    }
+
+    public void setBeaconHeaderListener(Runnable listener) {
+        mBeaconHeaderListener = listener;
+    }
+
+    private void beaconNotifyHeader() {
+        Runnable listener = mBeaconHeaderListener;
+        if (listener != null) {
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(listener);
+        }
+    }
+
+    public String getBeaconAvatarUrl() {
+        if (mBeaconAvatarUrl != null) {
+            return mBeaconAvatarUrl;
+        }
+        return mChannel != null && mChannel.isChannel() ? mChannel.getCardImageUrl() : null;
+    }
+
+    public String getBeaconName() {
+        if (mBeaconName != null) {
+            return mBeaconName;
+        }
+        if (mChannel != null) {
+            String name = Helpers.firstNonNull(mChannel.getAuthor(), mChannel.getTitle());
+            if (name != null) {
+                return name;
+            }
+        }
+        String id = getChannelId();
+        return id != null && id.startsWith("@") ? id : null;
+    }
+
+    public String getBeaconSubs() {
+        return mBeaconSubs != null ? mBeaconSubs : mChannel != null ? mChannel.subscriberCount : null;
+    }
+
+    public boolean isBeaconSubscribed() {
+        return mBeaconSubscribed != null ? mBeaconSubscribed : mChannel != null && mChannel.isSubscribed;
+    }
+
+    public void beaconToggleSubscribe() {
+        String channelId = getChannelId();
+        if (channelId == null || channelId.startsWith("@")) {
+            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+            return;
+        }
+        boolean subscribed = isBeaconSubscribed();
+        try {
+            Observable<Void> observable = subscribed
+                    ? YouTubeServiceManager.instance().getMediaItemService().unsubscribeObserve(channelId)
+                    : YouTubeServiceManager.instance().getMediaItemService().subscribeObserve(channelId);
+            RxHelper.execute(observable);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "beacon subscribe: %s", e.getMessage());
+            return;
+        }
+        mBeaconSubscribed = !subscribed;
+        if (mChannel != null) {
+            mChannel.isSubscribed = mBeaconSubscribed;
+        }
+        MessageHelpers.showMessage(getContext(), mBeaconSubscribed ? R.string.subscribed_to_channel : R.string.unsubscribed_from_channel);
+        beaconNotifyHeader();
+    }
+
+    public boolean isBeaconBlocked() {
+        String name = getBeaconName();
+        return name != null && BlockedChannelData.instance(getContext()).containsChannel(getChannelId(), name);
+    }
+
+    public void beaconToggleBlock() {
+        String name = getBeaconName();
+        if (name == null) {
+            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+            return;
+        }
+        String channelId = getChannelId();
+        BlockedChannelData data = BlockedChannelData.instance(getContext());
+        if (data.containsChannel(channelId, name)) {
+            data.removeChannel(channelId, name);
+            MessageHelpers.showMessage(getContext(), R.string.channel_unblocked);
+        } else {
+            data.addChannel(channelId, name);
+            MessageHelpers.showMessage(getContext(), R.string.channel_blocked);
+        }
+        // show the Blocked channels section with the first one, hide it with the last (same as the menu)
+        if (data.getChannelCount() == 1) {
+            BrowsePresenter.instance(getContext()).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true);
+        } else if (data.isEmpty()) {
+            BrowsePresenter.instance(getContext()).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false);
+        }
+        beaconNotifyHeader();
     }
 
     private void continueGroup(VideoGroup group) {
