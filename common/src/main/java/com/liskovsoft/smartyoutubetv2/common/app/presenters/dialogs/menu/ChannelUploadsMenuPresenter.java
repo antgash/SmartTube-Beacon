@@ -8,6 +8,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconMenu;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -80,6 +81,7 @@ public class ChannelUploadsMenuPresenter extends BaseMenuPresenter {
         appendMarkAsWatched();
         appendTogglePinVideoToSidebarButton();
 
+        BeaconMenu.requestVideo(mVideo); // beacon: themed side sheet
         mDialogPresenter.showDialog(mVideo.getTitle());
     }
 

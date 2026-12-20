@@ -99,7 +99,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     /**
      * beacon: outline icon set from the menu mockups in place of SmartTube's section icons.
      */
-    private static int beaconIcon(int resId) {
+    public static int beaconIcon(int resId) {
         if (resId == R.drawable.icon_home) return R.drawable.beacon_ic_home;
         if (resId == R.drawable.icon_shorts) return R.drawable.beacon_ic_shorts;
         if (resId == R.drawable.icon_trending) return R.drawable.beacon_ic_trending;

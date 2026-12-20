@@ -98,6 +98,13 @@
     <!-- account menu panel (lighter shade of the page) -->
     <attr name="beaconMenuPanel" format="color" />
     <color name="beacon_bg_oled_glow">#1C1D1F</color>
+    <!-- long-press menu side sheet (BeaconMenuActivity) -->
+    <string name="beacon_menu_watch">Watch</string>
+    <string name="beacon_menu_channel">Channel</string>
+    <string name="beacon_menu_hide">Hide</string>
+    <string name="beacon_menu_move">Move</string>
+    <string name="beacon_menu_more">More</string>
+    <string name="beacon_menu_section">Side menu section</string>
     <string name="beacon_theme_restart_note">SmartTube will restart after a color is selected.</string>
     <string name="beacon_theme_applies_to">Applies to menus, side bar and the player</string>
     <string name="beacon_acct_title">WHO\'S WATCHING</string>

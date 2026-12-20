@@ -155,6 +155,14 @@
                   android:screenOrientation="unspecified"
                   android:theme="@style/App.Theme.Leanback.Preferences"/>
 
+        <!-- beacon: long-press menus as a themed side sheet -->
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconMenuActivity"
+                  android:noHistory="true"
+                  android:excludeFromRecents="true"
+                  android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
+                  android:screenOrientation="unspecified"
+                  android:theme="@style/App.Theme.Leanback.Preferences"/>
+
         <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity"
                   android:noHistory="true"
                   android:excludeFromRecents="true"
