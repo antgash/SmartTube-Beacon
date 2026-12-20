@@ -22,5 +22,12 @@
     <string name="beacon_signin_loading" translatable="false">Getting a code…</string>
     <string name="beacon_signin_new_code" translatable="false">Get a new code</string>
     <string name="beacon_signin_cancel" translatable="false">Cancel</string>
+    <!-- beacon: sign in right on the page when signed out (mockup smarttube-signed-out/B) -->
+    <string name="beacon_signed_out_title" translatable="false">Sign in to see your %s</string>
+    <string name="beacon_signed_out_title_plain" translatable="false">Sign in to see your videos</string>
+    <string name="beacon_signed_out_subtitle" translatable="false">Your recommendations, subscriptions, playlists and history.</string>
+    <string name="beacon_signed_out_step1" translatable="false">Scan the code with your phone, or go to %s</string>
+    <string name="beacon_signed_out_step2" translatable="false">Enter this code</string>
+    <string name="beacon_signed_out_step3" translatable="false">Pick your account. This page fills in by itself.</string>
     <string name="beacon_watch_next_recommended" translatable="false">Show Recommended in Continue watching</string>
 </resources>

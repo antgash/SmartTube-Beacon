@@ -2,7 +2,9 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog;
 
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -16,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.fragments.ErrorSupportFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.signin.BeaconSignedOutPage;
 
 public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseSupportFragment.MainFragmentAdapterProvider {
     private static final boolean TRANSLUCENT = true;
@@ -49,6 +52,15 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
     }
 
     @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        // beacon: signed out -> sign in right on the page (code + QR), not a sad cloud and a SIGN IN button
+        if (mDialogData instanceof SignInError && getActivity() != null) {
+            return new BeaconSignedOutPage(getActivity(), ((SignInError) mDialogData).getSectionTitle()); // focus from the side menu lands on Get a new code
+        }
+        return super.onCreateView(inflater, container, savedInstanceState);
+    }
+
+    @Override
     public void onStart() {
         super.onStart();
 
@@ -56,7 +68,7 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
     }
 
     private void setDialogContent() {
-        if (mDialogData == null || getActivity() == null) {
+        if (mDialogData == null || getActivity() == null || getView() instanceof BeaconSignedOutPage) {
             return;
         }
 
