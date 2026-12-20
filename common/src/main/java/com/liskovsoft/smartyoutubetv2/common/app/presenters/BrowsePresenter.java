@@ -915,7 +915,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 getView().updateSection(videoGroup);
             } else {
                 getView().showProgressBar(false);
-                getView().showError(new SignInError(getContext()));
+                getView().showError(new SignInError(getContext(), getCurrentSection() != null ? getCurrentSection().getTitle() : null));
             }
         }
     }
@@ -1212,7 +1212,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             } else if (getSignInService().isSigned()) {
                 errorFragmentData = new CategoryEmptyError(getContext(), null);
             } else {
-                errorFragmentData = new SignInError(getContext());
+                errorFragmentData = new SignInError(getContext(), getCurrentSection() != null ? getCurrentSection().getTitle() : null);
             }
 
             getView().showError(errorFragmentData);

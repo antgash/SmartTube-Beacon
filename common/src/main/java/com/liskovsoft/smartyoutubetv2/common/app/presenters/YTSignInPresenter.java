@@ -118,6 +118,34 @@ public class YTSignInPresenter extends SignInPresenter {
         return true;
     }
 
+    /** beacon: code callbacks for the sign-in page shown right on Home when signed out. */
+    public interface BeaconCodeListener {
+        void onCode(String userCode, String signInUrl, String qrUrl);
+        void onError(String message);
+    }
+
+    /**
+     * beacon: start a sign-in without the sign-in screen (signed-out Home page, mockup smarttube-signed-out/B).
+     * On success the new account is picked, same as the sign-in screen. Dispose the result to stop waiting.
+     */
+    public Disposable beaconSignInOnPage(BeaconCodeListener listener) {
+        java.util.List<com.liskovsoft.mediaserviceinterfaces.oauth.Account> before = mService.getSignInService().getAccounts();
+        mAccountsBefore = before != null ? new java.util.ArrayList<>(before) : new java.util.ArrayList<>();
+        return mService.getSignInService().signInObserve()
+                .subscribe(
+                        userCode -> listener.onCode(userCode, SIGN_IN_URL, QR_SIGN_IN_URL + userCode.replace(" ", "-")),
+                        error -> {
+                            Log.e(TAG, "Sign in error: %s", error.getMessage());
+                            listener.onError(error.getMessage());
+                        },
+                        () -> {
+                            if (!switchToNewAccount()) {
+                                AccountSelectionPresenter.instance(getContext()).show(true);
+                            }
+                        }
+                );
+    }
+
     public void start() {
         super.start();
         RxHelper.disposeActions(mSignInAction);
