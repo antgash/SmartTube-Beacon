@@ -19,7 +19,7 @@ import android.view.View;
  * Everything is drawn with paths and gradients, so it stays sharp at any screen size and costs no bitmaps.
  * Coordinates follow the 960x540 banner artwork: mark centred at (195, 270), wordmark at x 440.
  * Timeline: play button pops in (centred), star twinkles, the three rings ripple out, the mark glides left as the
- * divider grows and "Lumen" then "Tube" slide in; while Home is still loading a soft ring keeps pulsing outwards.
+ * divider grows and "Lumen" then "Tube" slide in; then it holds still until Home is ready.
  */
 public class BeaconSplashView extends View {
     private static final int[] BG = {0xFF0A0D12, 0xFF170A14, 0xFF45122E}; // black fading to wine, corner to corner (icon/banner 7)
@@ -162,20 +162,13 @@ public class BeaconSplashView extends View {
         canvas.translate(getWidth() / 2f - centre * s, getHeight() / 2f - 270f * s);
         canvas.scale(s, s);
 
-        // Rings ripple out, inner first
+        // Rings ripple out once, inner first; no further pulsing rings afterwards (Anthony, Dec 21)
         for (int i = 0; i < 3; i++) {
             float p = prog(t, 260 + i * 110L, 420);
             if (p <= 0) continue;
             float e = easeOut(p);
             mRingPaint.setAlpha((int) (255 * RING_ALPHA[i] * e));
             canvas.drawCircle(MARK_X, MARK_Y, RING_R[i] * MARK_SCALE * (0.82f + 0.18f * e), mRingPaint);
-        }
-        // While waiting: a soft ring keeps pulsing outwards from the outer ring
-        if (t > 1100) {
-            float p = ((t - 1100) % 1300) / 1300f;
-            float e = easeOut(p);
-            mRingPaint.setAlpha((int) (255 * 0.3f * (1f - p)));
-            canvas.drawCircle(MARK_X, MARK_Y, (RING_R[2] + 90f * e) * MARK_SCALE, mRingPaint);
         }
 
         // Play button pops in
