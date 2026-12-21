@@ -120,7 +120,7 @@ public final class BeaconDialogStyle {
     }
 
     /** [panel, pill] from the current colour scheme's browse theme. */
-    private static int[] colors(Context base) {
+    static int[] colors(Context base) {
         Context themed = base;
         try {
             MainUIData.ColorScheme scheme = MainUIData.instance(base).getColorScheme();
@@ -137,7 +137,7 @@ public final class BeaconDialogStyle {
         return new int[] {panel, pill};
     }
 
-    private static int blend(int from, int to, float k) {
+    static int blend(int from, int to, float k) {
         return Color.rgb(Math.round(Color.red(from) + (Color.red(to) - Color.red(from)) * k),
                 Math.round(Color.green(from) + (Color.green(to) - Color.green(from)) * k),
                 Math.round(Color.blue(from) + (Color.blue(to) - Color.blue(from)) * k));
