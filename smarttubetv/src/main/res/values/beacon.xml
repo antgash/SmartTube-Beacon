@@ -344,4 +344,29 @@
         <item name="cardSelectedBackground">@color/beacon_bg_oled_panel</item>
         <item name="brandAccentColor">@color/beacon_bg_accent</item>
     </style>
+    <!-- settings page list + preview (BeaconSettingsFragment) -->
+    <string name="beacon_set_group_account">ACCOUNT</string>
+    <string name="beacon_set_group_watching">WATCHING</string>
+    <string name="beacon_set_group_app">APP</string>
+    <string name="beacon_set_on">On</string>
+    <string name="beacon_set_off">Off</string>
+    <string name="beacon_set_n_on">%d on</string>
+    <string name="beacon_set_guest">Guest</string>
+    <string name="beacon_set_signed_in_as">Signed in as %s</string>
+    <string name="beacon_set_n_accounts">%d accounts</string>
+    <string name="beacon_set_press_ok">Press OK to change these</string>
+    <string name="beacon_set_press_ok_open">Press OK to open</string>
+    <string name="beacon_set_desc_accounts">Sign in, switch accounts and add more</string>
+    <string name="beacon_set_desc_remote">Control SmartTube from your phone or another device</string>
+    <string name="beacon_set_desc_backup">Save your settings and subscriptions, or bring them back</string>
+    <string name="beacon_set_desc_player">Quality, buffering, buttons and how videos play</string>
+    <string name="beacon_set_desc_subtitles">Turn captions on and change how they look</string>
+    <string name="beacon_set_desc_afr">Match the display to each video\'s frame rate</string>
+    <string name="beacon_set_desc_sponsorblock">Skip sponsors, intros and other segments</string>
+    <string name="beacon_set_desc_dearrow">Better titles and thumbnails from the community</string>
+    <string name="beacon_set_desc_ui">Theme, cards, scale and the side menu</string>
+    <string name="beacon_set_desc_general">Start section, side menu sections, history and more</string>
+    <string name="beacon_set_desc_language">App language and the country for content</string>
+    <string name="beacon_set_desc_search">Voice search and search history</string>
+    <string name="beacon_set_desc_about">Version, updates and links</string>
 </resources>
