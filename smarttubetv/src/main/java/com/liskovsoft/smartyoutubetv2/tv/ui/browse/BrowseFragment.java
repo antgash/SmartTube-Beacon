@@ -33,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconSplash;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
@@ -347,6 +348,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
     @Override
     public void showError(ErrorFragmentData data) {
+        BeaconSplash.onContentReady();
         replaceMainFragment(new ErrorDialogFragment(data));
     }
 
@@ -406,6 +408,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
     @Override
     public void updateSection(VideoGroup group) {
+        if (group != null && !group.isEmpty()) {
+            BeaconSplash.onContentReady();
+        }
         restoreMainFragment();
 
         mSectionFragmentFactory.updateCurrentFragment(group);
@@ -415,6 +420,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
     @Override
     public void updateSection(SettingsGroup group) {
+        BeaconSplash.onContentReady();
         restoreMainFragment();
 
         mSectionFragmentFactory.updateCurrentFragment(group);

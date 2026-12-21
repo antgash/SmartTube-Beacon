@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.BootDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconSplashState;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.GDriveBackupWorker;
@@ -313,6 +314,10 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         // Should come last
         mIntentChain.add(intent -> {
             ViewManager viewManager = getViewManager();
+            // beacon: plain launch plays the logo splash while Home loads underneath (first launch only)
+            if (!IntentExtractor.hasData(intent)) {
+                BeaconSplashState.requestOnFirstLaunch();
+            }
             viewManager.startDefaultView();
 
             // For debug purpose when using ATV bridge.
@@ -338,6 +343,8 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                 break;
             }
         }
+
+        BeaconSplashState.markLaunched();
     }
 
     private void checkMasterPassword(Runnable onSuccess) {
