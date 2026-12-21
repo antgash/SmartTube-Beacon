@@ -559,9 +559,15 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                 shown++;
             }
         } else {
+            java.util.Set<String> seen = new java.util.HashSet<>();
             for (int ci = 0; ci < mSection.size(); ci++) {
                 OptionCategory cat = mSection.get(ci);
                 if (cat == null || cat.options == null || cat.options.isEmpty()) {
+                    continue;
+                }
+                // never list the same setting twice
+                CharSequence firstTitle = cat.options.get(0) != null ? cat.options.get(0).getTitle() : null;
+                if (!seen.add(cat.type + "|" + cat.title + "|" + firstTitle)) {
                     continue;
                 }
                 final int fci = ci;
@@ -593,13 +599,9 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                         continue;
                     }
                     String value = "";
-                    if (cat.type == OptionCategory.TYPE_RADIO_LIST) {
-                        for (OptionItem o : cat.options) {
-                            if (o != null && o.isSelected() && o.getTitle() != null) {
-                                value = presetValue(c, cat, clean(o.getTitle()));
-                                break;
-                            }
-                        }
+                    int pickedIndex = cat.type == OptionCategory.TYPE_RADIO_LIST ? radioPick(cat) : -1;
+                    if (pickedIndex >= 0) {
+                        value = presetValue(c, cat, clean(cat.options.get(pickedIndex).getTitle()));
                     } else if (cat.type == OptionCategory.TYPE_CHECKBOX_LIST) {
                         int on = 0;
                         for (OptionItem o : cat.options) {
@@ -623,7 +625,8 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                                 continue;
                             }
                             final String tag = "c" + ci + "o" + oi;
-                            int mark = cat.type == OptionCategory.TYPE_STRING_LIST ? 0 : (o.isSelected() ? 1 : 2);
+                            boolean ticked = cat.type == OptionCategory.TYPE_RADIO_LIST ? oi == pickedIndex : o.isSelected();
+                            int mark = cat.type == OptionCategory.TYPE_STRING_LIST ? 0 : (ticked ? 1 : 2);
                             addPaneRow(c, presetValue(c, cat, clean(o.getTitle())), "", mark, tag, false, () -> {
                                 if (cat.type == OptionCategory.TYPE_RADIO_LIST) {
                                     o.onSelect(true);
@@ -735,6 +738,18 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
      */
     private static void toggle(Context c, OptionItem o) {
         AppDialogPresenter.instance(c).beaconCapture(() -> o.onSelect(!o.isSelected()));
+    }
+
+    /** The option a radio list has picked: the last ticked one (Accounts always ticks "None" too). */
+    private static int radioPick(OptionCategory cat) {
+        int picked = -1;
+        for (int i = 0; i < cat.options.size(); i++) {
+            OptionItem o = cat.options.get(i);
+            if (o != null && o.isSelected() && o.getTitle() != null) {
+                picked = i;
+            }
+        }
+        return picked;
     }
 
     /** A category row that opens a list in place (radio, checkbox or button list). */
@@ -989,13 +1004,8 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             }
             switch (cat.type) {
                 case OptionCategory.TYPE_RADIO_LIST: {
-                    OptionItem picked = null;
-                    for (OptionItem o : cat.options) {
-                        if (o != null && o.isSelected()) {
-                            picked = o;
-                            break;
-                        }
-                    }
+                    int pi = radioPick(cat);
+                    OptionItem picked = pi >= 0 ? cat.options.get(pi) : null;
                     if (cat.title != null && picked != null && picked.getTitle() != null) {
                         String value = clean(picked.getTitle());
                         // "Disabled" preset = no fixed quality, the player picks
