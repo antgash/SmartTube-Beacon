@@ -22,7 +22,7 @@ import android.view.View;
  * divider grows and "Lumen" then "Tube" slide in; while Home is still loading a soft ring keeps pulsing outwards.
  */
 public class BeaconSplashView extends View {
-    private static final int BG = 0xFF0A0D12;
+    private static final int[] BG = {0xFF0A0D12, 0xFF170A14, 0xFF45122E}; // black fading to wine, corner to corner (icon/banner 7)
     private static final float MARK_X = 195f, MARK_Y = 270f, MARK_SCALE = 0.522f; // banner: 0.36 * 1.45
     private static final float PLAY_SCALE = 1.6f, PLAY_CX = (462f + 462f + 616f) / 3f;
     private static final float[] RING_R = {175f, 250f, 320f};
@@ -34,6 +34,7 @@ public class BeaconSplashView extends View {
     private static final int[] TUBE = {0xFFFF6A5C, 0xFFE52D50, 0xFFC070E0};
     private static Typeface sFont;
 
+    private final Paint mBgPaint = new Paint();
     private final Paint mRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mPlayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mStarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -49,7 +50,6 @@ public class BeaconSplashView extends View {
 
     public BeaconSplashView(Context context) {
         super(context);
-        setBackgroundColor(BG);
         setFocusable(false);
         setClickable(false);
 
@@ -139,9 +139,16 @@ public class BeaconSplashView extends View {
     }
 
     @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        mBgPaint.setShader(new LinearGradient(0, 0, w, h, BG, null, Shader.TileMode.CLAMP));
+    }
+
+    @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         long t = SystemClock.uptimeMillis() - mStart;
+        canvas.drawRect(0, 0, getWidth(), getHeight(), mBgPaint);
 
         // Fit the composition (mark left edge .. wordmark right edge) to ~62% of the width, centred
         float left = MARK_X - (RING_R[2] + RING_W) * MARK_SCALE;
