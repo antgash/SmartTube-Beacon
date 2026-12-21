@@ -348,6 +348,7 @@
     <string name="beacon_set_group_account">ACCOUNT</string>
     <string name="beacon_set_group_watching">WATCHING</string>
     <string name="beacon_set_group_app">APP</string>
+    <string name="beacon_set_auto">Auto</string>
     <string name="beacon_set_on">On</string>
     <string name="beacon_set_off">Off</string>
     <string name="beacon_set_n_on">%d on</string>
