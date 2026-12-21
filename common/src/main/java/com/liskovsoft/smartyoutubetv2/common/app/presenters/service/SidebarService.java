@@ -55,6 +55,11 @@ public class SidebarService implements ProfileChangeListener {
 
         int idx = Helpers.indexOfFirst(mPinnedItems, obj -> obj.getId() > RESERVED_ID);
 
+        // beacon: Settings always stays at the bottom of the side menu
+        if (idx == -1) {
+            idx = findPinnedItemIndex(MediaGroup.TYPE_SETTINGS);
+        }
+
         if (idx != -1) {
             mPinnedItems.add(idx, item);
         } else {
@@ -92,13 +97,16 @@ public class SidebarService implements ProfileChangeListener {
             Video item = new Video();
             item.sectionId = sectionId;
 
-            int index = getDefaultSectionIndex(sectionId);
+            // beacon: a section turned back on goes where the settings page lists it (before the first
+            // shown section listed after it), not to the bottom; Settings stays last (Anthony, Dec 21)
+            int index = sectionId == MediaGroup.TYPE_SETTINGS ? -1 : beaconInsertIndex(sectionId);
 
             if (index == -1 || index > mPinnedItems.size()) {
                 mPinnedItems.add(item);
             } else {
                 mPinnedItems.add(index, item);
             }
+            keepSettingsLast();
         } else {
             Helpers.removeIf(mPinnedItems, item -> item == null || item.sectionId == sectionId);
         }
@@ -108,6 +116,59 @@ public class SidebarService implements ProfileChangeListener {
 
     public Map<Integer, Integer> getDefaultSections() {
         return mDefaultSections;
+    }
+
+    /**
+     * beacon: where a default section goes when turned on: before the first shown default section that
+     * the settings page lists after it, else before Settings, else at the end (-1).
+     */
+    private int beaconInsertIndex(int sectionId) {
+        int rank = getDefaultSectionIndex(sectionId);
+        for (int i = 0; i < mPinnedItems.size(); i++) {
+            Video other = mPinnedItems.get(i);
+            if (other == null || other.sectionId == -1 || !mDefaultSections.containsValue(other.sectionId)) {
+                continue;
+            }
+            if (other.sectionId == MediaGroup.TYPE_SETTINGS || getDefaultSectionIndex(other.sectionId) > rank) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** beacon: Settings is always the last item of the side menu. */
+    private void keepSettingsLast() {
+        int index = findPinnedItemIndex(MediaGroup.TYPE_SETTINGS);
+        if (index != -1 && index != mPinnedItems.size() - 1) {
+            mPinnedItems.add(mPinnedItems.remove(index));
+        }
+    }
+
+    /**
+     * beacon: once, put the shown default sections back in the settings page's order (turning one on
+     * used to add it at the bottom). Pinned channels and playlists keep their places.
+     */
+    private void beaconSortSectionsOnce() {
+        android.content.SharedPreferences prefs = mContext.getSharedPreferences("beacon_sidebar", Context.MODE_PRIVATE);
+        if (prefs.getBoolean("sections_sorted", false)) {
+            return;
+        }
+        List<Integer> slots = new java.util.ArrayList<>();
+        List<Video> sections = new java.util.ArrayList<>();
+        for (int i = 0; i < mPinnedItems.size(); i++) {
+            Video item = mPinnedItems.get(i);
+            if (item != null && item.sectionId != -1 && mDefaultSections.containsValue(item.sectionId)) {
+                slots.add(i);
+                sections.add(item);
+            }
+        }
+        Collections.sort(sections, (a, b) -> getDefaultSectionIndex(a.sectionId) - getDefaultSectionIndex(b.sectionId));
+        for (int i = 0; i < slots.size(); i++) {
+            mPinnedItems.set(slots.get(i), sections.get(i));
+        }
+        keepSettingsLast();
+        persistState();
+        prefs.edit().putBoolean("sections_sorted", true).apply();
     }
 
     private int getDefaultSectionIndex(int sectionId) {
@@ -169,6 +230,12 @@ public class SidebarService implements ProfileChangeListener {
 
     private boolean canShiftSection(int sectionId, int shift) {
         int index = findPinnedItemIndex(sectionId);
+
+        // beacon: nothing moves below Settings, and Settings doesn't move
+        int settings = findPinnedItemIndex(MediaGroup.TYPE_SETTINGS);
+        if (sectionId == MediaGroup.TYPE_SETTINGS || (settings != -1 && index + shift == settings)) {
+            return false;
+        }
 
         if (index != -1) {
             return  index + shift >= 0 && index + shift < mPinnedItems.size();
@@ -306,6 +373,9 @@ public class SidebarService implements ProfileChangeListener {
         enableSection(MediaGroup.TYPE_SETTINGS, true);
 
         cleanupPinnedItems();
+
+        keepSettingsLast();
+        beaconSortSectionsOnce();
     }
 
     private void transferOldPinnedItems() {
