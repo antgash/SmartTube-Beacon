@@ -212,6 +212,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         mCard.setPadding(dp(17), dp(5), dp(17), dp(5));
         mPane = new ScrollView(c);
         mPane.setVerticalScrollBarEnabled(false);
+        mPane.setClipToPadding(false);
         mPane.addView(mCard, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         cardLp.topMargin = dp(24);
@@ -448,8 +449,8 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
                 View next = neighbour(v, keyCode == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
                 if (next == null) {
-                    // top row: Up goes to the top bar; last row: Down stays put
-                    return keyCode == KeyEvent.KEYCODE_DPAD_DOWN;
+                    // top row: a held Up stops here, a fresh press goes on to the top bar; last row: Down stays put
+                    return keyCode == KeyEvent.KEYCODE_DPAD_DOWN || event.getRepeatCount() > 0;
                 }
                 if (event.getAction() == KeyEvent.ACTION_DOWN) {
                     next.requestFocus();
@@ -616,6 +617,9 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                         mExpanded = mExpanded == fci ? -1 : fci;
                         buildPane(c, item);
                         focusPaneRow("c" + fci);
+                        if (mExpanded == fci) {
+                            scrollRowToTop("c" + fci);
+                        }
                     });
                     shown++;
                     if (open) {
@@ -646,6 +650,8 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             }
         }
         mCard.setVisibility(shown > 0 ? View.VISIBLE : View.GONE);
+        // room below the card so an open list's heading can scroll up to the top of the panel
+        mPane.setPadding(0, 0, 0, mExpanded >= 0 ? getResources().getDisplayMetrics().heightPixels : 0);
         mHint.setText(mSection != null && shown > 0 ? R.string.beacon_set_press_ok : R.string.beacon_set_press_ok_open);
     }
 
@@ -738,6 +744,27 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
      */
     private static void toggle(Context c, OptionItem o) {
         AppDialogPresenter.instance(c).beaconCapture(() -> o.onSelect(!o.isSelected()));
+    }
+
+    /** Once laid out, scrolls the panel so this row sits at its top (an opened list then shows below it). */
+    private void scrollRowToTop(Object tag) {
+        if (mPane == null) {
+            return;
+        }
+        mPane.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                if (mPane == null) {
+                    return true;
+                }
+                mPane.getViewTreeObserver().removeOnPreDrawListener(this);
+                View row = mCard != null ? mCard.findViewWithTag(tag) : null;
+                if (row != null) {
+                    mPane.smoothScrollTo(0, Math.max(0, mCard.getTop() + row.getTop() - dp(4)));
+                }
+                return true;
+            }
+        });
     }
 
     /** The option a radio list has picked: the last ticked one (Accounts always ticks "None" too). */
