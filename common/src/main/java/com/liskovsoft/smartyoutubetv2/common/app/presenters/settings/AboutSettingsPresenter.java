@@ -48,20 +48,10 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
 
         appendAutoUpdateSwitch(settingsPresenter);
 
-        // beacon: Lumen Tube keeps only the update items, then credits SmartTube (Anthony, Dec 21)
-        appendBeaconCredit(settingsPresenter);
+        // beacon: Lumen Tube keeps only the update items; the SmartTube credit is written on the
+        // settings page itself (BeaconSettingsFragment), not a QR link (Anthony, Dec 21)
 
         settingsPresenter.showDialog(mainTitle);
-    }
-
-    /**
-     * beacon: Lumen Tube is a fork of SmartTube; credit its creator and link the original project.
-     */
-    private void appendBeaconCredit(AppDialogPresenter settingsPresenter) {
-        String url = getContext().getString(R.string.beacon_smarttube_url);
-        settingsPresenter.appendSingleButton(UiOptionItem.from(
-                getContext().getString(R.string.beacon_smarttube_github),
-                option -> Utils.openLink(getContext(), Utils.toQrCodeLink(url))));
     }
 
     private void appendAutoUpdateSwitch(AppDialogPresenter settingsPresenter) {
