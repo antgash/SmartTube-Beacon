@@ -29,5 +29,12 @@
     <string name="beacon_signed_out_step1" translatable="false">Scan the code with your phone, or go to %s</string>
     <string name="beacon_signed_out_step2" translatable="false">Enter this code</string>
     <string name="beacon_signed_out_step3" translatable="false">Pick your account. This page fills in by itself.</string>
+    <!-- beacon: side-menu Update page (mockup smarttube-update/A-update-card) -->
+    <string name="beacon_update_ready" translatable="false">UPDATE READY</string>
+    <string name="beacon_update_title" translatable="false">SmartTube beacon %s</string>
+    <string name="beacon_update_current" translatable="false">You have %s</string>
+    <string name="beacon_update_install" translatable="false">Install update</string>
+    <string name="beacon_update_later" translatable="false">Later</string>
+    <string name="beacon_update_more" translatable="false">and %d more</string>
     <string name="beacon_watch_next_recommended" translatable="false">Show Recommended in Continue watching</string>
 </resources>

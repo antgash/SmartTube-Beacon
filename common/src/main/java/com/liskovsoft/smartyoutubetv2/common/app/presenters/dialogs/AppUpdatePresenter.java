@@ -113,25 +113,20 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
             return;
         }
 
-        BrowsePresenter.instance(getContext()).pinItem(getContext().getString(R.string.update_found), R.drawable.action_info, new ErrorFragmentData() {
-            @Override
-            public void onAction() {
-                GeneralData.instance(getContext()).setChangelog(changelog);
-                mUpdateChecker.installUpdate();
-            }
-
-            @Override
-            public String getMessage() {
-                return String.format("%s %s", getContext().getString(R.string.app_name), versionName) + " " +
-                        getContext().getString(R.string.update_changelog) + ":\n" +
-                        createChangelog(changelog);
-            }
-
-            @Override
-            public String getActionText() {
-                return getContext().getString(R.string.install_update);
-            }
-        });
+        // beacon: named data so the page can be drawn as a card (Install update / Later)
+        String title = getContext().getString(R.string.update_found);
+        android.content.Context context = getContext();
+        BrowsePresenter.instance(context).pinItem(title, R.drawable.action_info, new com.liskovsoft.smartyoutubetv2.common.app.models.errors.AppUpdateError(
+                versionName,
+                changelog,
+                String.format("%s %s", context.getString(R.string.app_name), versionName) + " " +
+                        context.getString(R.string.update_changelog) + ":\n" + createChangelog(changelog),
+                context.getString(R.string.install_update),
+                () -> {
+                    GeneralData.instance(context).setChangelog(changelog);
+                    mUpdateChecker.installUpdate();
+                },
+                () -> BrowsePresenter.instance(context).unpinErrorItem(title)));
     }
 
     private List<OptionItem> createChangelogOptions(List<String> changelog) {
