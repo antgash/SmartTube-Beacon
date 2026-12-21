@@ -114,6 +114,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         if (resId == R.drawable.icon_history) return R.drawable.beacon_ic_history;
         if (resId == R.drawable.icon_blocked_channels) return R.drawable.beacon_ic_blocked;
         if (resId == R.drawable.icon_playlist) return R.drawable.beacon_ic_playlists;
+        if (resId == R.drawable.icon_my_videos) return R.drawable.beacon_ic_myvideos;
         if (resId == R.drawable.icon_notification) return R.drawable.beacon_ic_notifications;
         if (resId == R.drawable.icon_queue) return R.drawable.beacon_ic_queue;
         if (resId == R.drawable.icon_settings) return R.drawable.beacon_ic_settings;
