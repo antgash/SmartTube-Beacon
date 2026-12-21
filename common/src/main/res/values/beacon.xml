@@ -37,7 +37,4 @@
     <string name="beacon_update_later" translatable="false">Later</string>
     <string name="beacon_update_more" translatable="false">and %d more</string>
     <string name="beacon_watch_next_recommended" translatable="false">Show Recommended in Continue watching</string>
-    <!-- Settings > About: credit for the app Lumen Tube is forked from -->
-    <string name="beacon_smarttube_github">SmartTube on GitHub</string>
-    <string name="beacon_smarttube_url" translatable="false">https://github.com/yuliskov/SmartTube</string>
 </resources>

@@ -113,6 +113,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
     private List<Runnable> mSectionFinish = new ArrayList<>();
     private boolean mDirty;
     private boolean mRebuilding;
+    private TextView mCredit; // About: Lumen Tube's credit to SmartTube, shown under the settings
     private int mExpanded = -1;
     private TextView mHint;
     private int mPanelColor = 0xFF282C33;
@@ -173,7 +174,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(dp(8), dp(8), 0, 0);
         FrameLayout rings = new FrameLayout(c);
-        int[] sizes = {88, 74, 60};
+        int[] sizes = {64, 54, 44}; // smaller heading, more room for the settings (Anthony, Dec 21)
         int[] alphas = {0x14, 0x24, 0};
         for (int i = 0; i < sizes.length; i++) {
             View ring = new View(c);
@@ -188,20 +189,20 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             rings.addView(ring, new FrameLayout.LayoutParams(dp(sizes[i]), dp(sizes[i]), Gravity.CENTER));
         }
         mHeadIcon = new ImageView(c);
-        rings.addView(mHeadIcon, new FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER));
-        head.addView(rings, new LinearLayout.LayoutParams(dp(88), dp(88)));
+        rings.addView(mHeadIcon, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
+        head.addView(rings, new LinearLayout.LayoutParams(dp(64), dp(64)));
         LinearLayout headText = new LinearLayout(c);
         headText.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams headTextLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        headTextLp.setMarginStart(dp(18));
+        headTextLp.setMarginStart(dp(14));
         head.addView(headText, headTextLp);
-        mHeadTitle = text(c, "", 23, true, Color.WHITE);
+        mHeadTitle = text(c, "", 18, true, Color.WHITE);
         mHeadTitle.setSingleLine(true);
         mHeadTitle.setEllipsize(TextUtils.TruncateAt.END);
         headText.addView(mHeadTitle);
-        mHeadDesc = text(c, "", 11, false, MUTED);
+        mHeadDesc = text(c, "", 11.5f, false, MUTED);
         mHeadDesc.setPadding(0, dp(4), 0, 0);
-        mHeadDesc.setMaxLines(3); // About's credit runs to three lines
+        mHeadDesc.setMaxLines(2);
         headText.addView(mHeadDesc);
         right.addView(head);
 
@@ -215,12 +216,21 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         mPane = new ScrollView(c);
         mPane.setVerticalScrollBarEnabled(false);
         mPane.setClipToPadding(false);
-        mPane.addView(mCard, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        // card of settings, then (About only) the credit for SmartTube written out on the page
+        LinearLayout paneBody = new LinearLayout(c);
+        paneBody.setOrientation(LinearLayout.VERTICAL);
+        paneBody.addView(mCard, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        mCredit = text(c, c.getString(R.string.beacon_set_about_credit), 12.5f, false, 0xFFDDE2EE);
+        mCredit.setLineSpacing(dp(3), 1f);
+        mCredit.setPadding(dp(17), dp(16), dp(17), 0);
+        mCredit.setVisibility(View.GONE);
+        paneBody.addView(mCredit, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        mPane.addView(paneBody, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cardLp.topMargin = dp(24);
+        cardLp.topMargin = dp(16);
         right.addView(mPane, cardLp);
 
-        mHint = text(c, "", 9.5f, false, MUTED);
+        mHint = text(c, "", 10.5f, false, MUTED);
         mHint.setPadding(dp(4), dp(11), 0, 0);
         Drawable chev = tinted(c, R.drawable.beacon_set_chevron, MUTED);
         if (chev != null) {
@@ -398,7 +408,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             SettingsItem item = mItems.get(i);
             int group = groupStartingAt(item, i);
             if (group >= 0) {
-                TextView h = text(c, c.getString(GROUP_TITLES[group]), 8, true, MUTED);
+                TextView h = text(c, c.getString(GROUP_TITLES[group]), 9, true, MUTED);
                 if (android.os.Build.VERSION.SDK_INT >= 21) {
                     h.setLetterSpacing(0.15f);
                 }
@@ -457,9 +467,9 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             DrawableCompat.setTintList(d, fg);
             icon.setImageDrawable(d);
         }
-        row.addView(icon, new LinearLayout.LayoutParams(dp(14), dp(14)));
+        row.addView(icon, new LinearLayout.LayoutParams(dp(15), dp(15)));
 
-        TextView name = text(c, item.title, 11, true, Color.WHITE);
+        TextView name = text(c, item.title, 12.5f, true, Color.WHITE);
         name.setTextColor(fg);
         name.setDuplicateParentStateEnabled(true);
         name.setSingleLine(true);
@@ -468,7 +478,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         nameLp.setMarginStart(dp(12));
         row.addView(name, nameLp);
 
-        TextView value = text(c, "", 8.5f, false, MUTED);
+        TextView value = text(c, "", 9.5f, false, MUTED);
         value.setTextColor(fgMuted);
         value.setDuplicateParentStateEnabled(true);
         value.setSingleLine(true);
@@ -523,7 +533,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             return false;
         });
 
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(25));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(28));
         lp.bottomMargin = dp(2);
         row.setLayoutParams(lp);
         return row;
@@ -720,6 +730,9 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             }
         }
         mCard.setVisibility(shown > 0 ? View.VISIBLE : View.GONE);
+        if (mCredit != null) {
+            mCredit.setVisibility("about".equals(item.beaconKey) ? View.VISIBLE : View.GONE);
+        }
         // room below the card so an open list's heading can scroll up to the top of the panel
         mPane.setPadding(0, 0, 0, mExpanded >= 0 ? getResources().getDisplayMetrics().heightPixels : 0);
         mHint.setText(mSection != null && shown > 0 ? R.string.beacon_set_press_ok : R.string.beacon_set_press_ok_open);
@@ -775,14 +788,14 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             mlp.setMarginEnd(dp(10));
             r.addView(m, mlp);
         }
-        TextView l = text(c, label, option ? 11 : 12, false, Color.WHITE);
+        TextView l = text(c, label, option ? 12.5f : 13.5f, false, Color.WHITE);
         l.setTextColor(fg);
         l.setDuplicateParentStateEnabled(true);
         l.setSingleLine(true);
         l.setEllipsize(TextUtils.TruncateAt.END);
         r.addView(l, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (!TextUtils.isEmpty(value)) {
-            TextView v = text(c, value, 11, false, MUTED);
+            TextView v = text(c, value, 12, false, MUTED);
             v.setTextColor(fgMuted);
             v.setDuplicateParentStateEnabled(true);
             v.setSingleLine(true);
@@ -807,7 +820,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             clp.setMarginStart(dp(6));
             r.addView(chev, clp);
         }
-        mCard.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(option ? 30 : 36)));
+        mCard.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(option ? 33 : 40)));
     }
 
     /**
