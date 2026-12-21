@@ -253,17 +253,12 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalDate.showTime(false);
         mGlobalDate.showDate(true);
 
-        // beacon: SmartTube beacon mark in the current theme's colours (attr beaconTopMark)
+        // beacon: Lumen Tube mark, the same in every theme
         mBeaconMark = findViewById(R.id.beacon_top_mark);
-        if (mBeaconMark != null) {
-            android.content.res.TypedArray a = getContext().obtainStyledAttributes(new int[] {R.attr.beaconTopMark});
-            int markRes = a.getResourceId(0, 0);
-            a.recycle();
-            mHasBeaconMark = markRes != 0;
-            if (mHasBeaconMark) {
-                mBeaconMark.setImageResource(markRes);
-                mBeaconMark.setVisibility(View.VISIBLE);
-            }
+        mHasBeaconMark = mBeaconMark != null;
+        if (mHasBeaconMark) {
+            mBeaconMark.setImageResource(R.drawable.beacon_top_mark);
+            mBeaconMark.setVisibility(View.VISIBLE);
         }
 
         updateButtonsVisibility();
