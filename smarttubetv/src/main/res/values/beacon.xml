@@ -28,14 +28,19 @@
     <color name="beacon_search_bar">#33363B</color>
     <color name="beacon_search_bar_focused">#F1F1F1</color>
     <color name="beacon_search_hint">#C4C7CC</color>
+    <color name="beacon_search_pill_focused">#F2F4F8</color>
+    <color name="beacon_search_pill_text_focused">#1A1F2B</color>
 
     <item name="beacon_thumb_ring" type="id" />
     <item name="beacon_search_bar" type="id" />
     <item name="beacon_mic_orb" type="id" />
+    <item name="beacon_search_pill" type="id" />
+    <item name="beacon_search_divider" type="id" />
 
     <dimen name="beacon_thumb_radius">12dp</dimen>
     <dimen name="beacon_thumb_focus_ring">3dp</dimen>
-    <dimen name="beacon_search_bar_width">270dp</dimen>
+    <dimen name="beacon_search_bar_width">310dp</dimen>
+    <dimen name="beacon_search_mic_size">28dp</dimen>
     <dimen name="beacon_search_bar_height">34dp</dimen>
     <!-- channel page top -->
     <dimen name="beacon_channel_top_padding_start">24dp</dimen>
