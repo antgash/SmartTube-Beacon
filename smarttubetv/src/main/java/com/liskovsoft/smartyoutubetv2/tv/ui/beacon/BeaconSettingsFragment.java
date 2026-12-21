@@ -73,10 +73,10 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
     private static final int SCREEN_TOP = 70;
 
     private static final String[] ORDER = {
-            "accounts", "remote", "backup",
+            "accounts", "backup",
             "player", "subtitles", "afr", "sponsorblock", "dearrow",
             "ui", "general", "language", "search", "about"};
-    private static final int[] GROUP_STARTS = {0, 3, 8};
+    private static final int[] GROUP_STARTS = {0, 2, 7};
     private static final int[] GROUP_TITLES = {
             R.string.beacon_set_group_account, R.string.beacon_set_group_watching, R.string.beacon_set_group_app};
 
@@ -201,7 +201,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         headText.addView(mHeadTitle);
         mHeadDesc = text(c, "", 11, false, MUTED);
         mHeadDesc.setPadding(0, dp(4), 0, 0);
-        mHeadDesc.setMaxLines(2);
+        mHeadDesc.setMaxLines(3); // About's credit runs to three lines
         headText.addView(mHeadDesc);
         right.addView(head);
 
