@@ -42,6 +42,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     private boolean mBeaconCapturing;
     private List<OptionCategory> mBeaconCaptured;
     private List<Runnable> mBeaconCapturedFinish = new ArrayList<>();
+    private List<Runnable> mBeaconLastFinish = new ArrayList<>();
 
     public AppDialogPresenter(Context context) {
         super(context);
@@ -178,6 +179,10 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         boolean overlay = mIsOverlay;
         int id = mId;
         long timeoutMs = mTimeoutMs;
+        // can be called again from inside show (a setting's callback refreshing the page): keep the outer one's state
+        boolean wasCapturing = mBeaconCapturing;
+        List<OptionCategory> outerCaptured = mBeaconCaptured;
+        List<Runnable> outerFinish = mBeaconCapturedFinish;
         mCategories = new ArrayList<>();
         mOnStart.clear();
         mOnFinish.clear();
@@ -189,7 +194,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         } catch (RuntimeException e) {
             mBeaconCaptured = null;
         } finally {
-            mBeaconCapturing = false;
+            mBeaconCapturing = wasCapturing;
             mCategories = categories;
             mOnStart.clear();
             mOnStart.addAll(onStart);
@@ -202,13 +207,16 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
             mTimeoutMs = timeoutMs;
         }
         List<OptionCategory> result = mBeaconCaptured;
-        mBeaconCaptured = null;
+        List<Runnable> finish = mBeaconCapturedFinish;
+        mBeaconCaptured = outerCaptured;
+        mBeaconCapturedFinish = wasCapturing ? outerFinish : finish;
+        mBeaconLastFinish = finish;
         return result;
     }
 
     /** beacon: what the last beaconCapture's dialog would have run when closed (e.g. apply a new language). */
     public List<Runnable> beaconCapturedFinish() {
-        return new ArrayList<>(mBeaconCapturedFinish);
+        return new ArrayList<>(mBeaconLastFinish);
     }
 
     public void closeDialog() {
