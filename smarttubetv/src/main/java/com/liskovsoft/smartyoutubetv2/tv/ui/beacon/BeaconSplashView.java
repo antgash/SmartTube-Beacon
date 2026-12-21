@@ -18,7 +18,7 @@ import android.view.View;
  * <p>
  * Everything is drawn with paths and gradients, so it stays sharp at any screen size and costs no bitmaps.
  * Coordinates follow the 960x540 banner artwork: mark centred at (195, 270), wordmark at x 440.
- * Timeline: play button pops in (centred), star twinkles, the three rings fade in, the mark glides left as the
+ * Timeline: play button pops in (centred), star twinkles, the three rings ripple out, the mark glides left as the
  * divider grows and "Lumen" then "Tube" slide in; then it holds still until Home is ready.
  */
 public class BeaconSplashView extends View {
@@ -162,12 +162,13 @@ public class BeaconSplashView extends View {
         canvas.translate(getWidth() / 2f - centre * s, getHeight() / 2f - 270f * s);
         canvas.scale(s, s);
 
-        // Rings fade in at full size, inner first (no expanding or pulsing: Anthony, Dec 21)
+        // Rings ripple out once, inner first; no further pulsing rings afterwards (Anthony, Dec 21)
         for (int i = 0; i < 3; i++) {
             float p = prog(t, 260 + i * 110L, 420);
             if (p <= 0) continue;
-            mRingPaint.setAlpha((int) (255 * RING_ALPHA[i] * easeOut(p)));
-            canvas.drawCircle(MARK_X, MARK_Y, RING_R[i] * MARK_SCALE, mRingPaint);
+            float e = easeOut(p);
+            mRingPaint.setAlpha((int) (255 * RING_ALPHA[i] * e));
+            canvas.drawCircle(MARK_X, MARK_Y, RING_R[i] * MARK_SCALE * (0.82f + 0.18f * e), mRingPaint);
         }
 
         // Play button pops in
