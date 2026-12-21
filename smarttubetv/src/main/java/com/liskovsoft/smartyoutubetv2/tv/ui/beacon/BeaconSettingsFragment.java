@@ -40,6 +40,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -88,6 +89,8 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
     private final Map<String, List<String[]>> mPeeks = new HashMap<>();
     private final Map<String, TextView> mRowValues = new HashMap<>();
     private SettingsGroup mPending;
+    private final Map<String, String[]> mFirstLine = new HashMap<>();
+    private String mAccountSummary;
 
     private FocusRoot mRoot;
     private LinearLayout mContent;
@@ -235,6 +238,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         // back from a section's dialog: values may have changed
         if (!mItems.isEmpty() && mList != null) {
             mPeeks.clear();
+            mFirstLine.clear();
             refreshRowValues();
             if (mShown != null) {
                 showPreview(mShown);
@@ -282,6 +286,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
     public void clear() {
         mItems.clear();
         mPeeks.clear();
+        mFirstLine.clear();
         mRowValues.clear();
         mLastFocused = null;
         mShown = null;
@@ -411,6 +416,18 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                 }
                 return true;
             }
+            // the browse page sends any Up straight to the top bar; move between rows ourselves
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                View next = neighbour(v, keyCode == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+                if (next == null) {
+                    // top row: Up goes to the top bar; last row: Down stays put
+                    return keyCode == KeyEvent.KEYCODE_DPAD_DOWN;
+                }
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    next.requestFocus();
+                }
+                return true;
+            }
             return false;
         });
 
@@ -418,6 +435,24 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         lp.bottomMargin = dp(2);
         row.setLayoutParams(lp);
         return row;
+    }
+
+    /** The next focusable row above (-1) or below (1), or null at the end. */
+    private View neighbour(View row, int step) {
+        if (mList == null) {
+            return null;
+        }
+        int i = mList.indexOfChild(row);
+        if (i < 0) {
+            return null;
+        }
+        for (i += step; i >= 0 && i < mList.getChildCount(); i += step) {
+            View child = mList.getChildAt(i);
+            if (child.isFocusable() && child.getVisibility() == View.VISIBLE) {
+                return child;
+            }
+        }
+        return null;
     }
 
     /** Same as the old grid: ask for the settings password first when one is set. */
@@ -510,6 +545,22 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                 return "";
             }
         }
+        if ("accounts".equals(item.beaconKey)) {
+            peek(item);
+            return mAccountSummary != null ? mAccountSummary : "";
+        }
+        if ("ui".equals(item.beaconKey)) {
+            try {
+                return c.getString(MainUIData.instance(c).getColorScheme().nameResId);
+            } catch (RuntimeException e) {
+                return "";
+            }
+        }
+        // these dialogs open with settings that say little on their own (subtitles here are only
+        // a "this channel only" switch and looks; search starts with the voice engine)
+        if ("subtitles".equals(item.beaconKey) || "search".equals(item.beaconKey) || "backup".equals(item.beaconKey)) {
+            return "";
+        }
         List<String[]> lines = peek(item);
         if ("player".equals(item.beaconKey)) {
             String presets = c.getString(com.liskovsoft.smartyoutubetv2.common.R.string.title_video_presets);
@@ -518,13 +569,11 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                     return line[1];
                 }
             }
+            return "";
         }
-        for (String[] line : lines) {
-            if (!TextUtils.isEmpty(line[1])) {
-                return line[1];
-            }
-        }
-        return "";
+        // first setting only, and never a count ("2 on" says nothing in a list)
+        String[] first = mFirstLine.get(item.beaconKey);
+        return first != null && !TextUtils.isEmpty(first[1]) ? first[1] : "";
     }
 
     /** The section's settings as label/value pairs; buttons (no value) only when nothing has a value. */
@@ -560,6 +609,8 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             return lines;
         }
         List<String[]> buttons = new ArrayList<>();
+        String presets = c.getString(com.liskovsoft.smartyoutubetv2.common.R.string.title_video_presets);
+        String disabled = c.getString(com.liskovsoft.smartyoutubetv2.common.R.string.option_disabled);
         for (OptionCategory cat : categories) {
             if (cat == null || cat.options == null || cat.options.isEmpty()) {
                 continue;
@@ -574,13 +625,20 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                         }
                     }
                     if (cat.title != null && picked != null && picked.getTitle() != null) {
-                        lines.add(new String[] {clean(cat.title), clean(picked.getTitle())});
+                        String value = clean(picked.getTitle());
+                        // "Disabled" preset = no fixed quality, the player picks
+                        if (presets.contentEquals(cat.title) && disabled.equals(value)) {
+                            value = c.getString(R.string.beacon_set_auto);
+                        }
+                        lines.add(new String[] {clean(cat.title), value});
+                        firstLine(item, lines.get(lines.size() - 1));
                     }
                     break;
                 }
                 case OptionCategory.TYPE_CHECKBOX_LIST: {
                     if (cat.options.size() == 1 && cat.options.get(0) != null && cat.options.get(0).getTitle() != null) {
                         lines.add(new String[] {clean(cat.options.get(0).getTitle()), onOff(c, cat.options.get(0).isSelected())});
+                        firstLine(item, lines.get(lines.size() - 1));
                     } else if (cat.title != null) {
                         int on = 0;
                         for (OptionItem o : cat.options) {
@@ -589,6 +647,11 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                             }
                         }
                         lines.add(new String[] {clean(cat.title), c.getString(R.string.beacon_set_n_on, on)});
+                        // first switch of the first list reads as the section's on/off (e.g. Auto Frame Rate)
+                        OptionItem o = cat.options.get(0);
+                        if (o != null && o.getTitle() != null) {
+                            firstLine(item, new String[] {clean(o.getTitle()), onOff(c, o.isSelected())});
+                        }
                     }
                     break;
                 }
@@ -596,6 +659,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                     OptionItem o = cat.options.get(0);
                     if (o != null && o.getTitle() != null) {
                         lines.add(new String[] {clean(o.getTitle()), onOff(c, o.isSelected())});
+                        firstLine(item, lines.get(lines.size() - 1));
                     }
                     break;
                 }
@@ -618,6 +682,12 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         return lines;
     }
 
+    private void firstLine(SettingsItem item, String[] line) {
+        if (item.beaconKey != null && !mFirstLine.containsKey(item.beaconKey)) {
+            mFirstLine.put(item.beaconKey, line);
+        }
+    }
+
     private void onAccounts(SettingsItem item, List<Account> accounts) {
         Context c = getContext();
         if (c == null || mList == null) {
@@ -625,6 +695,12 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         }
         List<String[]> lines = new ArrayList<>();
         String current = null;
+        Account selected = null;
+        try {
+            selected = MediaServiceManager.instance().getSelectedAccount();
+        } catch (RuntimeException e) {
+            // none
+        }
         if (accounts != null) {
             for (Account account : accounts) {
                 String name = !TextUtils.isEmpty(account.getName()) ? account.getName()
@@ -632,10 +708,12 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                 if (name == null) {
                     continue;
                 }
-                if (account.isSelected()) {
+                boolean isCurrent = account.isSelected() || (selected != null && (selected == account || selected.equals(account)
+                        || (selected.getName() != null && selected.getName().equals(account.getName()))));
+                if (isCurrent) {
                     current = name;
                 }
-                lines.add(new String[] {name, account.isSelected() ? c.getString(R.string.beacon_acct_signed_in) : ""});
+                lines.add(new String[] {name, isCurrent ? c.getString(R.string.beacon_acct_signed_in) : ""});
             }
         }
         if (lines.isEmpty()) {
@@ -645,8 +723,9 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         TextView v = mRowValues.get(item.beaconKey);
         if (v != null) {
             int n = accounts != null ? accounts.size() : 0;
-            v.setText(current != null ? (n > 1 ? c.getString(R.string.beacon_set_n_accounts, n) : current)
-                    : c.getString(R.string.beacon_set_guest));
+            mAccountSummary = current != null ? (n > 1 ? c.getString(R.string.beacon_set_n_accounts, n) : current)
+                    : c.getString(R.string.beacon_set_guest);
+            v.setText(mAccountSummary);
         }
         if (mShown == item) {
             showPreview(item);
@@ -712,8 +791,14 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         mRoot.getLocationOnScreen(at);
         int left = Math.max(dp(8), dp(SCREEN_LEFT) - at[0]);
         int top = Math.max(dp(8), dp(SCREEN_TOP) - at[1]);
-        if (mContent.getPaddingLeft() != left || mContent.getPaddingTop() != top) {
-            mContent.setPadding(left, top, dp(34), dp(12));
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        // the page can be wider/taller than the screen (it slides under the side menu)
+        int right = Math.max(0, at[0] + mRoot.getWidth() - screenW) + dp(34);
+        int bottom = Math.max(0, at[1] + mRoot.getHeight() - screenH) + dp(12);
+        if (mContent.getPaddingLeft() != left || mContent.getPaddingTop() != top
+                || mContent.getPaddingRight() != right || mContent.getPaddingBottom() != bottom) {
+            mContent.setPadding(left, top, right, bottom);
         }
     }
 
