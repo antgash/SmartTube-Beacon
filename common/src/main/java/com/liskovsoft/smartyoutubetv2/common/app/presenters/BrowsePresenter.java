@@ -287,8 +287,39 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         return videos;
     }
 
+    // beacon: while the Settings page panel has focus, side-menu rebuilds wait until focus leaves it.
+    // A rebuild recreates the Settings page, which closed the open list and threw focus to the
+    // search bar whenever a setting (e.g. General > sections) changed the side menu (Anthony, Dec 21).
+    private boolean mBeaconHold;
+    private boolean mBeaconPendingSections;
+    private boolean mBeaconPendingRefresh;
+
+    public void beaconHoldSections(boolean hold) {
+        if (mBeaconHold == hold) {
+            return;
+        }
+        mBeaconHold = hold;
+        if (hold) {
+            return;
+        }
+        boolean sections = mBeaconPendingSections;
+        boolean refresh = mBeaconPendingRefresh;
+        mBeaconPendingSections = false;
+        mBeaconPendingRefresh = false;
+        if (sections) {
+            updateSections();
+        } else if (refresh) {
+            refresh(false);
+        }
+    }
+
     public void updateSections() {
         if (getView() == null) {
+            return;
+        }
+
+        if (mBeaconHold) {
+            mBeaconPendingSections = true;
             return;
         }
 
@@ -644,6 +675,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     public void refresh(boolean focusOnContent) {
+        if (mBeaconHold) {
+            mBeaconPendingRefresh = true;
+            return;
+        }
         updateCurrentSection();
         if (focusOnContent && getView() != null) {
             getView().focusOnContent();
