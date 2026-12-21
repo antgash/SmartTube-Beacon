@@ -449,8 +449,8 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
                 View next = neighbour(v, keyCode == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
                 if (next == null) {
-                    // top row: Up goes to the top bar; last row: Down stays put
-                    return keyCode == KeyEvent.KEYCODE_DPAD_DOWN;
+                    // top row: a held Up stops here, a fresh press goes on to the top bar; last row: Down stays put
+                    return keyCode == KeyEvent.KEYCODE_DPAD_DOWN || event.getRepeatCount() > 0;
                 }
                 if (event.getAction() == KeyEvent.ACTION_DOWN) {
                     next.requestFocus();
