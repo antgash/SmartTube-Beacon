@@ -250,6 +250,12 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         view.getViewTreeObserver().addOnGlobalFocusChangeListener(mFocusWatch);
     }
 
+    private final Runnable mReleaseCheck = () -> {
+        if (mRoot == null || !isOnPage(mRoot.findFocus())) {
+            holdSections(false);
+        }
+    };
+
     /**
      * beacon: while focus is anywhere on this page, side-menu rebuilds (a setting that adds or
      * removes a section, account changes) wait; they run once focus leaves the page. A rebuild
@@ -265,12 +271,6 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         } else {
             mRoot.removeCallbacks(mReleaseCheck);
             mRoot.postDelayed(mReleaseCheck, 150);
-        }
-    };
-
-    private final Runnable mReleaseCheck = () -> {
-        if (mRoot == null || !isOnPage(mRoot.findFocus())) {
-            holdSections(false);
         }
     };
 
