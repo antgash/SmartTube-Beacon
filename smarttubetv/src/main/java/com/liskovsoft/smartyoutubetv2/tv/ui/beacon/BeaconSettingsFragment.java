@@ -1221,6 +1221,11 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         }
         int[] at = new int[2];
         mRoot.getLocationOnScreen(at);
+        // ignore the slide the open side menu gives the page (it pushes the rows right), so the
+        // panel keeps its resting place when the menu closes again
+        for (android.view.ViewParent p = mRoot.getParent(); p instanceof View; p = p.getParent()) {
+            at[0] -= Math.round(((View) p).getTranslationX());
+        }
         int left = Math.max(dp(8), dp(SCREEN_LEFT) - at[0]);
         int top = Math.max(dp(8), dp(SCREEN_TOP) - at[1]);
         int screenW = getResources().getDisplayMetrics().widthPixels;

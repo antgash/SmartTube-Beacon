@@ -65,8 +65,9 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private boolean mHasBeaconMark;
     private SearchOrbView mSearchOrbView;
     // beacon: TizenTube-style mic button + search bar (replace the round search button)
-    private SearchOrbView mMicView;
+    private android.widget.ImageView mMicView;
     private TextView mSearchBarView;
+    private View mSearchPill; // beacon: one pill holding the mic and the search field (mockup A, Dec 21)
     private boolean mIsBeaconSearchEnabled;
     private boolean mInitDone;
     private int mFlags = FULL_VIEW_VISIBLE;
@@ -166,8 +167,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         // beacon: the round search button is replaced by the mic button + search bar
         mSearchOrbView.setVisibility(View.GONE);
         if (mIsBeaconSearchEnabled) {
-            mMicView.setVisibility(mSearchVisibility);
-            mSearchBarView.setVisibility(mSearchVisibility);
+            setBeaconSearchVisibility(mSearchVisibility);
         }
 
         if (mIsAccountViewEnabled) {
@@ -216,16 +216,17 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         mSearchOrbView = findViewById(R.id.title_orb);
 
+        mSearchPill = findViewById(R.id.beacon_search_pill);
         mMicView = findViewById(R.id.beacon_mic_orb);
-        mMicView.setOnOrbClickedListener(v -> SearchPresenter.instance(getContext()).startVoice());
+        mMicView.setOnClickListener(v -> SearchPresenter.instance(getContext()).startVoice());
         TooltipCompatHandler.setTooltipText(mMicView, getContext().getString(R.string.title_search));
         mSearchBarView = findViewById(R.id.beacon_search_bar);
         mSearchBarView.setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
         applyBeaconSearchColors();
-        // beacon: the focused mic orb grows and glows past its row; don't let the bar clip it flat
-        mMicView.post(this::unclipBeaconOrbs);
 
         mAccountView = findViewById(R.id.account_orb);
+        // beacon: the focused orbs grow and glow past their row; don't let the bar clip them flat
+        mAccountView.post(this::unclipBeaconOrbs);
         // beacon: open the account menu instead of cycling to the next account (which ended on "no account")
         mAccountView.setOnOrbClickedListener(v -> BeaconAccountMenu.show(mAccountView));
         mAccountView.setOnOrbLongClickedListener(v -> {
@@ -273,7 +274,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
      * title view instead of being cut off flat at the top (Anthony's photo, Dec 13).
      */
     private void unclipBeaconOrbs() {
-        android.view.ViewParent parent = mMicView != null ? mMicView.getParent() : null;
+        android.view.ViewParent parent = mAccountView != null ? mAccountView.getParent() : null;
         for (int i = 0; i < 4 && parent instanceof android.view.ViewGroup; i++) {
             android.view.ViewGroup group = (android.view.ViewGroup) parent;
             group.setClipChildren(false);
@@ -283,44 +284,103 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     }
 
     /**
-     * beacon: mic button and search bar use the same fill as the current-section circle in the side
-     * menu (12% white over the theme's page colour); focused, they turn the theme's menu pill colour
-     * with white icon and text, like the focused side-menu item.
+     * beacon: the pill, the mic and the search field go together. The mic and the field are hidden
+     * with the pill so left/right focus (which skips hidden views) never lands on them.
+     */
+    private void setBeaconSearchVisibility(int visibility) {
+        if (mSearchPill != null) {
+            mSearchPill.setVisibility(visibility);
+        }
+        mMicView.setVisibility(visibility);
+        mSearchBarView.setVisibility(visibility);
+    }
+
+    /**
+     * beacon: one search pill with the mic inside (Anthony picked mockup A, Dec 21). At rest the pill
+     * is the side menu's current-section fill (12% white over the theme's page colour) with a faint
+     * edge; the mic sits in a slightly lighter circle, then a thin divider, magnifier and hint text.
+     * Mic focused: its circle turns near-white with a dark icon. Search focused: the whole pill turns
+     * near-white with dark text and icons.
      */
     private void applyBeaconSearchColors() {
         Context context = getContext();
-        android.content.res.TypedArray a = context.obtainStyledAttributes(new int[] {R.attr.shelfBackground, R.attr.beaconRailPill});
+        android.content.res.TypedArray a = context.obtainStyledAttributes(new int[] {R.attr.shelfBackground});
         int page = a.getColor(0, 0xFF1C1E22);
-        int pill = a.getColor(1, 0xFF4B505B);
         a.recycle();
-        // opaque version of the rail's 0x1FFFFFFF circle over the page colour (the orb draws a shadow)
-        float k = 0x1F / 255f;
-        int rest = Color.rgb(Math.round(Color.red(page) + (255 - Color.red(page)) * k),
-                Math.round(Color.green(page) + (255 - Color.green(page)) * k),
-                Math.round(Color.blue(page) + (255 - Color.blue(page)) * k));
+        int rest = mix(page, Color.WHITE, 0x1F / 255f);
+        int light = ContextCompat.getColor(context, R.color.beacon_search_pill_focused);
+        int dark = ContextCompat.getColor(context, R.color.beacon_search_pill_text_focused);
+        int hint = ContextCompat.getColor(context, R.color.beacon_search_hint);
+        float radius = getResources().getDimension(R.dimen.beacon_search_bar_height) / 2;
+        int edge = Math.max(1, Math.round(getResources().getDisplayMetrics().density));
+
+        android.graphics.drawable.GradientDrawable pillRest = new android.graphics.drawable.GradientDrawable();
+        pillRest.setColor(rest);
+        pillRest.setCornerRadius(radius);
+        pillRest.setStroke(edge, 0x1AFFFFFF);
+        android.graphics.drawable.GradientDrawable pillLit = new android.graphics.drawable.GradientDrawable();
+        pillLit.setColor(light);
+        pillLit.setCornerRadius(radius);
+        pillLit.setStroke(edge, Color.WHITE);
+
+        View divider = findViewById(R.id.beacon_search_divider);
+
+        if (mSearchPill != null) {
+            mSearchPill.setBackground(pillRest);
+        }
+        if (divider != null) {
+            divider.setBackgroundColor(0x33FFFFFF);
+        }
+
+        // mic circle: lighter than the pill at rest, near-white with a dark icon when focused
+        android.graphics.drawable.StateListDrawable micBg = new android.graphics.drawable.StateListDrawable();
+        micBg.addState(new int[] {android.R.attr.state_focused}, circle(light));
+        micBg.addState(new int[] {}, circle(0x14FFFFFF));
+        android.content.res.ColorStateList micTint = new android.content.res.ColorStateList(
+                new int[][] {new int[] {android.R.attr.state_focused}, new int[] {}},
+                new int[] {dark, Color.WHITE});
+        // while the search field is focused (pill lit), the mic shows dark on a faint dark circle
+        android.graphics.drawable.Drawable micOnLit = circle(0x140E1426);
+        android.content.res.ColorStateList micTintOnLit = android.content.res.ColorStateList.valueOf(dark);
 
         if (mMicView != null) {
-            mMicView.setOrbColors(new Colors(rest, pill, Color.WHITE));
+            mMicView.setBackground(micBg);
+            androidx.core.widget.ImageViewCompat.setImageTintList(mMicView, micTint);
         }
 
         if (mSearchBarView != null) {
-            float radius = getResources().getDimension(R.dimen.beacon_search_bar_height) / 2;
-            android.graphics.drawable.GradientDrawable focused = new android.graphics.drawable.GradientDrawable();
-            focused.setColor(pill);
-            focused.setCornerRadius(radius);
-            android.graphics.drawable.GradientDrawable normal = new android.graphics.drawable.GradientDrawable();
-            normal.setColor(rest);
-            normal.setCornerRadius(radius);
-            android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
-            bg.addState(new int[] {android.R.attr.state_focused}, focused);
-            bg.addState(new int[] {}, normal);
-            mSearchBarView.setBackground(bg);
+            mSearchBarView.setBackgroundColor(Color.TRANSPARENT);
             android.content.res.ColorStateList text = new android.content.res.ColorStateList(
                     new int[][] {new int[] {android.R.attr.state_focused}, new int[] {}},
-                    new int[] {Color.WHITE, ContextCompat.getColor(context, R.color.beacon_search_hint)});
+                    new int[] {dark, hint});
             mSearchBarView.setTextColor(text);
             androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(mSearchBarView, text);
+            mSearchBarView.setOnFocusChangeListener((v, hasFocus) -> {
+                if (mSearchPill != null) {
+                    mSearchPill.setBackground(hasFocus ? pillLit : pillRest);
+                }
+                if (divider != null) {
+                    divider.setBackgroundColor(hasFocus ? 0x26000000 : 0x33FFFFFF);
+                }
+                if (mMicView != null) {
+                    mMicView.setBackground(hasFocus ? micOnLit : micBg);
+                    androidx.core.widget.ImageViewCompat.setImageTintList(mMicView, hasFocus ? micTintOnLit : micTint);
+                }
+            });
         }
+    }
+
+    private static android.graphics.drawable.GradientDrawable circle(int color) {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        d.setColor(color);
+        return d;
+    }
+
+    private static int mix(int from, int to, float k) {
+        return Color.rgb(Math.round(Color.red(from) + (Color.red(to) - Color.red(from)) * k),
+                Math.round(Color.green(from) + (Color.green(to) - Color.green(from)) * k),
+                Math.round(Color.blue(from) + (Color.blue(to) - Color.blue(from)) * k));
     }
 
     private void updateButtonsVisibility() {
@@ -333,8 +393,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         mSearchOrbView.setVisibility(View.GONE); // beacon: was mIsSearchOrbEnabled ? VISIBLE : GONE
         mIsBeaconSearchEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH);
-        mMicView.setVisibility(mIsBeaconSearchEnabled ? View.VISIBLE : View.GONE);
-        mSearchBarView.setVisibility(mIsBeaconSearchEnabled ? View.VISIBLE : View.GONE);
+        setBeaconSearchVisibility(mIsBeaconSearchEnabled ? View.VISIBLE : View.GONE);
         mAccountView.setVisibility(mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);

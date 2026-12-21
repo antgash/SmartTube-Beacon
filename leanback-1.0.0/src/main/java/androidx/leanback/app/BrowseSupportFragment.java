@@ -1471,15 +1471,36 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             lp.width = onScreen ? expandedWidth : mRailWidth;
             // The open menu uses the page colour; schemes only tint the highlights.
             mHeadersSupportFragment.setRailExpanded(onScreen, getRailPanelColor(), expandedWidth, getRailPanelDrawable());
-            // Dim the rows behind the open menu. Not on mScaleFrameLayout: ScaleFrameLayout throws on setForeground().
-            View rowsDock = mScaleFrameLayout != null ? (View) mScaleFrameLayout.getParent() : null;
-            if (rowsDock instanceof FrameLayout) {
-                ((FrameLayout) rowsDock).setForeground(onScreen ? new ColorDrawable(0x99000000) : null);
-            }
+            // beacon: the open menu pushes the rows right and they slide back when it closes
+            // (Anthony, Dec 21). No dim behind the open menu any more.
+            pushRows(onScreen ? expandedWidth - mRailWidth : 0);
         } else {
             lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
         }
         containerList.setLayoutParams(lp);
+    }
+
+    /**
+     * beacon: slides the rows (main fragment) sideways by {@code offset} px, animated in step with
+     * the menu when the page is on screen, at once otherwise.
+     */
+    private void pushRows(int offset) {
+        if (mScaleFrameLayout == null) {
+            return;
+        }
+        mScaleFrameLayout.animate().cancel();
+        if (mScaleFrameLayout.getTranslationX() == offset) {
+            return;
+        }
+        if (ViewCompat.isLaidOut(mScaleFrameLayout) && mScaleFrameLayout.isShown()) {
+            mScaleFrameLayout.animate()
+                    .translationX(offset)
+                    .setDuration(getResources().getInteger(R.integer.lb_browse_headers_transition_duration))
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f))
+                    .start();
+        } else {
+            mScaleFrameLayout.setTranslationX(offset);
+        }
     }
 
     /**
