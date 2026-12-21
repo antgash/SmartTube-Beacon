@@ -111,6 +111,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
     private List<OptionCategory> mSection;
     private List<Runnable> mSectionFinish = new ArrayList<>();
     private boolean mDirty;
+    private boolean mRebuilding;
     private int mExpanded = -1;
     private TextView mHint;
     private int mPanelColor = 0xFF282C33;
@@ -431,7 +432,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         row.addView(chev, chevLp);
 
         row.setOnFocusChangeListener((v, hasFocus) -> {
-            if (hasFocus) {
+            if (hasFocus && !mRebuilding) {
                 mLastFocused = v;
                 commitSection();
                 showPreview(item);
@@ -551,7 +552,14 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
 
     /** Rows for every setting of the section; OK changes it here (lists open in place). */
     private void buildPane(Context c, SettingsItem item) {
-        mCard.removeAllViews();
+        // removing the focused row hands focus to the list for a moment; that must not rebuild
+        // the panel again while this one is being built (it doubled every line)
+        mRebuilding = true;
+        try {
+            mCard.removeAllViews();
+        } finally {
+            mRebuilding = false;
+        }
         int shown = 0;
         if (mSection == null) {
             // accounts (loads first) or a section we can't build: read-only lines, OK opens it as before
@@ -660,6 +668,9 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
      */
     private void addPaneRow(Context c, String label, String value, int mark, Object tag, boolean open, Runnable action) {
         boolean option = mark != 0 || (tag instanceof String && ((String) tag).contains("o"));
+        if (tag != null && mCard.findViewWithTag(tag) != null) {
+            return;
+        }
         if (mCard.getChildCount() > 0 && !option) {
             View rule = new View(c);
             rule.setBackgroundColor(0x12FFFFFF);
