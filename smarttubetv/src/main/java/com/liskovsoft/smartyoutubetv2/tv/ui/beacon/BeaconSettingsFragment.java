@@ -37,6 +37,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -246,6 +247,61 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
             mPending = null;
             update(g);
         }
+        view.getViewTreeObserver().addOnGlobalFocusChangeListener(mFocusWatch);
+    }
+
+    /**
+     * beacon: while focus is anywhere on this page, side-menu rebuilds (a setting that adds or
+     * removes a section, account changes) wait; they run once focus leaves the page. A rebuild
+     * recreates this page, which closed the open list and sent focus to the search bar.
+     * Checked a moment later, because rebuilding the panel hands focus away for an instant.
+     */
+    private final android.view.ViewTreeObserver.OnGlobalFocusChangeListener mFocusWatch = (oldFocus, newFocus) -> {
+        if (mRoot == null) {
+            return;
+        }
+        if (isOnPage(newFocus)) {
+            holdSections(true);
+        } else {
+            mRoot.removeCallbacks(mReleaseCheck);
+            mRoot.postDelayed(mReleaseCheck, 150);
+        }
+    };
+
+    private final Runnable mReleaseCheck = () -> {
+        if (mRoot == null || !isOnPage(mRoot.findFocus())) {
+            holdSections(false);
+        }
+    };
+
+    private boolean isOnPage(View v) {
+        if (v == null || mRoot == null) {
+            return false;
+        }
+        View at = v;
+        while (at != null) {
+            if (at == mRoot) {
+                return true;
+            }
+            android.view.ViewParent parent = at.getParent();
+            at = parent instanceof View ? (View) parent : null;
+        }
+        return false;
+    }
+
+    private void holdSections(boolean hold) {
+        Context c = getContext();
+        if (c == null) {
+            return;
+        }
+        if (hold) {
+            BrowsePresenter.instance(c).beaconHoldSections(true);
+        } else {
+            // run outside of whatever focus change or teardown is in progress
+            Context app = c.getApplicationContext();
+            new android.os.Handler(android.os.Looper.getMainLooper())
+                    .post(() -> BrowsePresenter.instance(app).beaconHoldSections(false));
+        }
     }
 
     @Override
@@ -270,12 +326,18 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
     public void onStop() {
         super.onStop();
         commitSection();
+        holdSections(false);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         commitSection();
+        if (mRoot != null) {
+            mRoot.removeCallbacks(mReleaseCheck);
+            mRoot.getViewTreeObserver().removeOnGlobalFocusChangeListener(mFocusWatch);
+        }
+        holdSections(false);
         mRoot = null;
         mContent = null;
         mPane = null;
