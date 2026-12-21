@@ -56,6 +56,19 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         mMediaServiceManager.loadAccounts(this::fetchImagesAndShowDialog);
     }
 
+    /**
+     * beacon: builds the dialog straight away from already loaded accounts, without pictures, so the
+     * settings page can show its options in place (AppDialogPresenter.beaconCapture).
+     */
+    public void beaconBuild(List<Account> accounts) {
+        createAndShowDialog(accounts, null);
+    }
+
+    private static CharSequence iconAt(List<Drawable> icons, int index) {
+        CharSequence icon = icons != null && index < icons.size() ? Utils.icon(icons.get(index)) : null;
+        return icon != null ? icon : "";
+    }
+
     private void fetchImagesAndShowDialog(List<Account> accounts) {
         GlideIconFetcher.fetchDrawables(getContext(),
                 Helpers.map(accounts, Account::getAvatarImageUrl),
@@ -74,7 +87,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
         Account account = getSignInService().getSelectedAccount();
         int accountIndex = accounts != null ? accounts.indexOf(account) : -1;
-        CharSequence accountIcon = accountIndex != -1 ? Utils.icon(icons.get(accountIndex)) : null;
+        CharSequence accountIcon = accountIndex != -1 ? iconAt(icons, accountIndex) : null;
         settingsPresenter.showDialog(account != null ? TextUtils.concat(accountIcon, " ", account.getName())
                 : getContext().getString(R.string.settings_accounts), this::unhold);
     }
@@ -99,9 +112,9 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
         for (Account account : accounts) {
             index++;
-            CharSequence icon = Utils.icon(icons.get(index));
+            CharSequence icon = iconAt(icons, index);
             optionItems.add(UiOptionItem.from(
-                    TextUtils.concat(icon, " ", getFullName(account)), option -> {
+                    (icon.length() > 0 ? TextUtils.concat(icon, " ", getFullName(account)) : getFullName(account)), option -> {
                         AccountSelectionPresenter.instance(getContext()).selectAccount(account);
                         settingsPresenter.closeDialog();
                     }, account.isSelected()
@@ -127,9 +140,9 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
         for (Account account : accounts) {
             index++;
-            CharSequence icon = Utils.icon(icons.get(index));
+            CharSequence icon = iconAt(icons, index);
             optionItems.add(UiOptionItem.from(
-                    TextUtils.concat(icon, " ", getFullName(account)), option ->
+                    (icon.length() > 0 ? TextUtils.concat(icon, " ", getFullName(account)) : getFullName(account)), option ->
                         AppDialogUtil.showConfirmationDialog(
                                 getContext(), getContext().getString(R.string.dialog_remove_account), () -> {
                                     removeAccount(account);

@@ -37,6 +37,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -56,8 +57,8 @@ import java.util.Map;
  * smarttube-settings/A-two-pane). Left: the sections as a list grouped into Account, Watching and App,
  * each with a line icon and its current value. Right: the focused section's icon, name, a line about it
  * and all its settings with their current values. OK or Right moves into that panel, where settings
- * change in place (lists open under their row); Left or Back returns to the list. Accounts still opens
- * its own dialog.
+ * change in place (lists open under their row); Left or Back returns to the list. Accounts' options
+ * show there too once the accounts have loaded.
  *
  * The values come from the section's own dialog: AppDialogPresenter.beaconCapture builds it without
  * showing it, so the preview always matches what the dialog would show.
@@ -92,6 +93,9 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
     private SettingsGroup mPending;
     private final Map<String, String[]> mFirstLine = new HashMap<>();
     private String mAccountSummary;
+    /** Accounts' dialog, built once the accounts have loaded (its show() loads them first). */
+    private List<OptionCategory> mAccountSection;
+    private List<Runnable> mAccountFinish = new ArrayList<>();
 
     private FocusRoot mRoot;
     private LinearLayout mContent;
@@ -523,7 +527,14 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
         mPane.scrollTo(0, 0);
 
         mSection = null;
-        if (!"accounts".equals(item.beaconKey) && item.onClick != null) {
+        if ("accounts".equals(item.beaconKey)) {
+            mSection = mAccountSection;
+            if (mSection == null) {
+                peek(item); // starts loading; the panel fills in when they arrive
+            } else if (!mDirty) {
+                mSectionFinish = new ArrayList<>(mAccountFinish);
+            }
+        } else if (item.onClick != null) {
             boolean hadBackup = BackupSettingsPresenter.hasInstance();
             AppDialogPresenter p = AppDialogPresenter.instance(c);
             mSection = p.beaconCapture(item.onClick);
@@ -1079,8 +1090,20 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
                     : c.getString(R.string.beacon_set_guest);
             v.setText(mAccountSummary);
         }
+        // the Accounts dialog built from these accounts, for changing them in the panel
+        AppDialogPresenter p = AppDialogPresenter.instance(c);
+        mAccountSection = p.beaconCapture(() -> AccountSettingsPresenter.instance(c).beaconBuild(accounts));
+        mAccountFinish = p.beaconCapturedFinish();
         if (mShown == item) {
+            Object tag = paneFocusTag();
+            int scroll = mPane != null ? mPane.getScrollY() : 0;
             showPreview(item);
+            if (mPane != null) {
+                mPane.scrollTo(0, scroll);
+            }
+            if (tag != null) {
+                focusPaneRow(tag);
+            }
         }
     }
 

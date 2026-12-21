@@ -35,10 +35,7 @@ import java.util.List;
  * screen picks it up (no manual restart). Back closes with nothing changed.
  */
 public class BeaconThemeActivity extends MotherActivity {
-    private static final int PANEL_BG = 0xFF232325;
-    private static final int HEADER_BG = 0xFF1A1A1B;
-    private static final int MUTED = 0xFF9A9CA3;
-    private static final int FOOTER_BG = 0xFF1E1E20;
+    private static final int MUTED = 0xFFB4BCCB;
 
     private List<ColorScheme> mSchemes;
     private ColorScheme mCurrent;
@@ -68,37 +65,47 @@ public class BeaconThemeActivity extends MotherActivity {
 
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackgroundColor(PANEL_BG);
+        // same floating panel as the settings dialogs (BeaconDialogStyle): theme colour fading to black
+        int[] colors = BeaconDialogStyle.colors(this);
+        GradientDrawable panelBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[] {colors[0], BeaconDialogStyle.blend(colors[0], 0xFF000000, 0.55f)});
+        panelBg.setCornerRadius(dp(16));
+        panel.setBackground(panelBg);
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            panel.setClipToOutline(true);
+            panel.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+        }
         panel.setClickable(true);
-        root.addView(panel, new FrameLayout.LayoutParams(dp(360), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
+        FrameLayout.LayoutParams panelLp = new FrameLayout.LayoutParams(dp(336), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END);
+        panelLp.setMargins(dp(12), dp(12), dp(12), dp(12));
+        root.addView(panel, panelLp);
 
         TextView header = new TextView(this);
         header.setText(com.liskovsoft.smartyoutubetv2.common.R.string.color_scheme);
         header.setTextColor(Color.WHITE);
-        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         header.setTypeface(Typeface.DEFAULT_BOLD);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(24), 0, dp(24), 0);
-        header.setBackgroundColor(HEADER_BG);
-        panel.addView(header, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(75)));
+        header.setPadding(dp(20), dp(18), dp(20), dp(6));
+        panel.addView(header, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         mPreview = new Preview(this);
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(312), dp(175));
-        plp.setMargins(dp(24), dp(15), dp(24), dp(12));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(296), dp(166));
+        plp.setMargins(dp(20), dp(12), dp(20), dp(12));
         panel.addView(mPreview, plp);
 
         mName = new TextView(this);
         mName.setTextColor(Color.WHITE);
         mName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         mName.setTypeface(Typeface.DEFAULT_BOLD);
-        mName.setPadding(dp(24), 0, dp(24), 0);
+        mName.setPadding(dp(20), 0, dp(20), 0);
         panel.addView(mName);
 
         TextView sub = new TextView(this);
         sub.setText(R.string.beacon_theme_applies_to);
         sub.setTextColor(MUTED);
         sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        sub.setPadding(dp(24), dp(3), dp(24), dp(18));
+        sub.setPadding(dp(20), dp(3), dp(20), dp(18));
         panel.addView(sub);
 
         LinearLayout dots = new LinearLayout(this);
@@ -119,13 +126,14 @@ public class BeaconThemeActivity extends MotherActivity {
         // footer note (Anthony picked mockup N2): picking a colour relaunches the app
         panel.addView(new View(this), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         View divider = new View(this);
-        divider.setBackgroundColor(0xFF333438);
-        panel.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+        divider.setBackgroundColor(0x14FFFFFF);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
+        dlp.setMargins(dp(20), 0, dp(20), 0);
+        panel.addView(divider, dlp);
         LinearLayout footer = new LinearLayout(this);
         footer.setOrientation(LinearLayout.HORIZONTAL);
         footer.setGravity(Gravity.CENTER_VERTICAL);
-        footer.setBackgroundColor(FOOTER_BG);
-        footer.setPadding(dp(24), dp(13), dp(24), dp(13));
+        footer.setPadding(dp(20), dp(13), dp(20), dp(15));
         android.widget.ImageView restartIcon = new android.widget.ImageView(this);
         restartIcon.setImageResource(R.drawable.beacon_ic_restart);
         restartIcon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
