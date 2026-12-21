@@ -38,6 +38,9 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     private boolean mBackupIsTransparent;
     private boolean mBackupIsOverlay;
     private boolean mBackupIsExpandable;
+    // beacon: settings page preview (beaconCapture)
+    private boolean mBeaconCapturing;
+    private List<OptionCategory> mBeaconCaptured;
 
     public AppDialogPresenter(Context context) {
         super(context);
@@ -123,6 +126,13 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     }
 
     public void showDialog(CharSequence dialogTitle, Runnable onFinish) {
+        // beacon: building a settings dialog for the settings page preview; keep its categories, show nothing
+        if (mBeaconCapturing) {
+            mBeaconCaptured = mCategories;
+            mCategories = new ArrayList<>();
+            return;
+        }
+
         // beacon: long-press menus open in the themed side sheet (BeaconMenu); not from inside another dialog
         if (!isDialogShown()) {
             List<Runnable> finish = new ArrayList<>(mOnFinish);
@@ -147,6 +157,45 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         getViewManager().startView(AppDialogView.class, true);
 
         setupTimeout();
+    }
+
+    /**
+     * beacon: runs a settings presenter's show() but keeps the categories it built instead of opening the dialog.
+     * Used by the settings page to preview each section's current values. Only for presenters that build
+     * their dialog straight away (not ones that load data first). Anything the call changed here is put back.
+     */
+    public List<OptionCategory> beaconCapture(Runnable show) {
+        List<OptionCategory> categories = mCategories;
+        Set<Runnable> onStart = new HashSet<>(mOnStart);
+        Set<Runnable> onFinish = new HashSet<>(mOnFinish);
+        boolean expandable = mIsExpandable;
+        boolean transparent = mIsTransparent;
+        boolean overlay = mIsOverlay;
+        int id = mId;
+        long timeoutMs = mTimeoutMs;
+        mCategories = new ArrayList<>();
+        mBeaconCaptured = null;
+        mBeaconCapturing = true;
+        try {
+            show.run();
+        } catch (RuntimeException e) {
+            mBeaconCaptured = null;
+        } finally {
+            mBeaconCapturing = false;
+            mCategories = categories;
+            mOnStart.clear();
+            mOnStart.addAll(onStart);
+            mOnFinish.clear();
+            mOnFinish.addAll(onFinish);
+            mIsExpandable = expandable;
+            mIsTransparent = transparent;
+            mIsOverlay = overlay;
+            mId = id;
+            mTimeoutMs = timeoutMs;
+        }
+        List<OptionCategory> result = mBeaconCaptured;
+        mBeaconCaptured = null;
+        return result;
     }
 
     public void closeDialog() {
