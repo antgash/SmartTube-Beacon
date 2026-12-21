@@ -51,6 +51,18 @@ public class ChannelCardPresenter extends LongClickPresenter {
         mSelectedTextColor =
                 ContextCompat.getColor(context, R.color.card_selected_text_grey);
 
+        // beacon: our colour schemes give focused cards the same dark panel as the rest, so the stock
+        // dark-grey focused text vanished (Anthony's photo, Dec 21). Focused channels use the side
+        // menu's pill colour with white text instead, like the focused side-menu item.
+        android.content.res.TypedArray beaconAttrs = context.obtainStyledAttributes(new int[] {R.attr.beaconRailPill});
+        if (beaconAttrs.hasValue(0)) {
+            mSelectedBackgroundColor = beaconAttrs.getColor(0, mSelectedBackgroundColor);
+        }
+        beaconAttrs.recycle();
+        if (androidx.core.graphics.ColorUtils.calculateLuminance(mSelectedBackgroundColor) < 0.5) {
+            mSelectedTextColor = android.graphics.Color.WHITE;
+        }
+
         updateDimensions(context);
 
         @SuppressLint("InflateParams")

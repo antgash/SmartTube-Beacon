@@ -80,7 +80,7 @@
                 android:paddingStart="10dp"
                 android:paddingEnd="16dp"
                 android:gravity="center_vertical"
-                android:drawableStart="@drawable/lb_ic_in_app_search"
+                android:drawableStart="@drawable/beacon_ic_search_outline"
                 android:drawablePadding="8dp"
                 android:drawableTint="@color/beacon_search_bar_text"
                 android:background="@android:color/transparent"
