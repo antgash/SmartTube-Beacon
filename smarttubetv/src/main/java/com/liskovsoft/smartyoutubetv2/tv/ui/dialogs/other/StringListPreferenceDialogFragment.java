@@ -41,6 +41,11 @@ public class StringListPreferenceDialogFragment extends LeanbackListPreferenceDi
             ViewUtil.enableTransparentDialog(getActivity(), view);
         }
 
+        if (view != null && !mIsTransparent) {
+            com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconDialogStyle.apply(view); // beacon: long-press sheet look
+            com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconDialogStyle.applyContainer(getParentFragment() != null ? getParentFragment().getView() : null);
+        }
+
         return view;
     }
 

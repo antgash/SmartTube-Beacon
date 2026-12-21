@@ -210,6 +210,12 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
             parent.removeView(verticalGridView);
         }
 
+        // beacon: long-press sheet look (subclasses with a transparent mode style themselves)
+        if (getClass() == LeanbackListPreferenceDialogFragment.class) {
+            com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconDialogStyle.apply(view);
+            com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconDialogStyle.applyContainer(getParentFragment() != null ? getParentFragment().getView() : null);
+        }
+
         return view;
     }
 
