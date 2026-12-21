@@ -111,7 +111,6 @@
          white pill on the focused menu item, faint circle on the current section, white card ring. -->
     <!-- focused side-menu row: a lighter shade of each theme's colour, white text -->
     <attr name="beaconRailPill" format="color" />
-    <attr name="beaconTopMark" format="reference" />
     <!-- account menu panel (lighter shade of the page) -->
     <attr name="beaconMenuPanel" format="color" />
     <color name="beacon_bg_oled_glow">#1C1D1F</color>
@@ -220,7 +219,6 @@
     </style>
     <style name="App.Theme.Beacon.Charcoal.Browse" parent="App.Theme.DarkGrey.Browse">
         <item name="beaconRailPill">@color/beacon_bg_charcoal_pill</item>
-        <item name="beaconTopMark">@drawable/beacon_top_mark_charcoal</item>
         <item name="beaconMenuPanel">@color/beacon_bg_charcoal_glow</item>
         <item name="android:windowBackground">@drawable/beacon_bg_charcoal</item>
         <item name="brandColor">@color/beacon_bg_charcoal_panel</item>
@@ -240,7 +238,6 @@
     </style>
     <style name="App.Theme.Beacon.Midnight.Browse" parent="App.Theme.DarkGrey.Browse">
         <item name="beaconRailPill">@color/beacon_bg_midnight_pill</item>
-        <item name="beaconTopMark">@drawable/beacon_top_mark_midnight</item>
         <item name="beaconMenuPanel">@color/beacon_bg_midnight_glow</item>
         <item name="android:windowBackground">@drawable/beacon_bg_midnight</item>
         <item name="brandColor">@color/beacon_bg_midnight_panel</item>
@@ -260,7 +257,6 @@
     </style>
     <style name="App.Theme.Beacon.Plum.Browse" parent="App.Theme.DarkGrey.Browse">
         <item name="beaconRailPill">@color/beacon_bg_plum_pill</item>
-        <item name="beaconTopMark">@drawable/beacon_top_mark_plum</item>
         <item name="beaconMenuPanel">@color/beacon_bg_plum_glow</item>
         <item name="android:windowBackground">@drawable/beacon_bg_plum</item>
         <item name="brandColor">@color/beacon_bg_plum_panel</item>
@@ -280,7 +276,6 @@
     </style>
     <style name="App.Theme.Beacon.DeepTeal.Browse" parent="App.Theme.DarkGrey.Browse">
         <item name="beaconRailPill">@color/beacon_bg_deep_teal_pill</item>
-        <item name="beaconTopMark">@drawable/beacon_top_mark_deep_teal</item>
         <item name="beaconMenuPanel">@color/beacon_bg_deep_teal_glow</item>
         <item name="android:windowBackground">@drawable/beacon_bg_deep_teal</item>
         <item name="brandColor">@color/beacon_bg_deep_teal_panel</item>
@@ -300,7 +295,6 @@
     </style>
     <style name="App.Theme.Beacon.Wine.Browse" parent="App.Theme.DarkGrey.Browse">
         <item name="beaconRailPill">@color/beacon_bg_wine_pill</item>
-        <item name="beaconTopMark">@drawable/beacon_top_mark_wine</item>
         <item name="beaconMenuPanel">@color/beacon_bg_wine_glow</item>
         <item name="android:windowBackground">@drawable/beacon_bg_wine</item>
         <item name="brandColor">@color/beacon_bg_wine_panel</item>
@@ -320,7 +314,6 @@
     </style>
     <style name="App.Theme.Beacon.Espresso.Browse" parent="App.Theme.DarkGrey.Browse">
         <item name="beaconRailPill">@color/beacon_bg_espresso_pill</item>
-        <item name="beaconTopMark">@drawable/beacon_top_mark_espresso</item>
         <item name="beaconMenuPanel">@color/beacon_bg_espresso_glow</item>
         <item name="android:windowBackground">@drawable/beacon_bg_espresso</item>
         <item name="brandColor">@color/beacon_bg_espresso_panel</item>
@@ -340,7 +333,6 @@
     </style>
     <style name="App.Theme.Beacon.Oled.Browse" parent="App.Theme.DarkGrey.Browse">
         <item name="beaconRailPill">@color/beacon_bg_oled_pill</item>
-        <item name="beaconTopMark">@drawable/beacon_top_mark_oled</item>
         <item name="beaconMenuPanel">@color/beacon_bg_oled_glow</item>
         <item name="android:windowBackground">@drawable/beacon_bg_oled</item>
         <item name="brandColor">@color/beacon_bg_oled_panel</item>
