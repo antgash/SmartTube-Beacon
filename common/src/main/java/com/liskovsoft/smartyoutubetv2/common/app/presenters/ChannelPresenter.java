@@ -359,10 +359,14 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         if (mBeaconName != null) {
             return mBeaconName;
         }
+        // beacon: until the channel details load, only use a plain name. getAuthor() on a video card can
+        // fall back to the card's whole info line ("Fireship  1.5M  2d ago"), which flashed in the header.
         if (mChannel != null) {
-            String name = Helpers.firstNonNull(mChannel.getAuthor(), mChannel.getTitle());
-            if (name != null) {
-                return name;
+            if (mChannel.isChannel() && mChannel.getTitle() != null) {
+                return mChannel.getTitle();
+            }
+            if (mChannel.author != null && !mChannel.author.startsWith("@")) {
+                return mChannel.author.split(Video.TERTIARY_TEXT_DELIM)[0].trim();
             }
         }
         String id = getChannelId();

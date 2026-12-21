@@ -566,7 +566,7 @@ public class ChannelHeaderPresenter extends RowPresenter {
 
         if (name != null) {
             String value = presenter.getBeaconName();
-            name.setText(value != null ? value : context.getString(R.string.content_type_channel));
+            name.setText(value != null ? value : ""); // blank until the details load
             name.setSelected(true);
         }
 
