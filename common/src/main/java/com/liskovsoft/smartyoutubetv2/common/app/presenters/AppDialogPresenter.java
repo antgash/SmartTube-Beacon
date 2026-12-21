@@ -41,6 +41,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     // beacon: settings page preview (beaconCapture)
     private boolean mBeaconCapturing;
     private List<OptionCategory> mBeaconCaptured;
+    private List<Runnable> mBeaconCapturedFinish = new ArrayList<>();
 
     public AppDialogPresenter(Context context) {
         super(context);
@@ -130,6 +131,10 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         if (mBeaconCapturing) {
             mBeaconCaptured = mCategories;
             mCategories = new ArrayList<>();
+            mBeaconCapturedFinish = new ArrayList<>(mOnFinish);
+            if (onFinish != null) {
+                mBeaconCapturedFinish.add(onFinish);
+            }
             return;
         }
 
@@ -174,7 +179,10 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         int id = mId;
         long timeoutMs = mTimeoutMs;
         mCategories = new ArrayList<>();
+        mOnStart.clear();
+        mOnFinish.clear();
         mBeaconCaptured = null;
+        mBeaconCapturedFinish = new ArrayList<>();
         mBeaconCapturing = true;
         try {
             show.run();
@@ -196,6 +204,11 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         List<OptionCategory> result = mBeaconCaptured;
         mBeaconCaptured = null;
         return result;
+    }
+
+    /** beacon: what the last beaconCapture's dialog would have run when closed (e.g. apply a new language). */
+    public List<Runnable> beaconCapturedFinish() {
+        return new ArrayList<>(mBeaconCapturedFinish);
     }
 
     public void closeDialog() {
