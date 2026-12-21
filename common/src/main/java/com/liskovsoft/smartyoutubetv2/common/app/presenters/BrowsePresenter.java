@@ -595,6 +595,24 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         getView().addSection(0, newSection);
     }
 
+    /** beacon: removes an item added by {@link #pinItem(String, int, ErrorFragmentData)} (Update item's Later). */
+    public void unpinErrorItem(String title) {
+        int id = title.hashCode();
+        BrowseSection found = null;
+        for (BrowseSection section : mErrorSections) {
+            if (section.getId() == id) {
+                found = section;
+            }
+        }
+        if (found == null) {
+            return;
+        }
+        mErrorSections.remove(found);
+        if (getView() != null) {
+            getView().removeSection(found);
+        }
+    }
+
     private void appendToSections(String title, int resId, ErrorFragmentData data) {
         int id = title.hashCode();
         Helpers.removeIf(mSections, section -> section.getId() == id);

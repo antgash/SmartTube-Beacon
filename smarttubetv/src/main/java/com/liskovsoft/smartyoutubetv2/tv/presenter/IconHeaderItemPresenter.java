@@ -82,7 +82,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
                 int resId = beaconIcon(mResId);
                 Drawable icon = resId > 0 ? ContextCompat.getDrawable(rootView.getContext(), resId) : mDefaultIcon;
                 iconView.setImageDrawable(icon);
-                if (mResId > 0) { // beacon: built-in icons follow the menu colour (dark on the focused pill)
+                if (mResId > 0 && mResId != R.drawable.action_info) { // beacon: built-in icons follow the menu colour; Update keeps its red dot
                     ImageViewCompat.setImageTintList(iconView,
                             ContextCompat.getColorStateList(rootView.getContext(), R.color.beacon_rail_fg));
                 }
@@ -117,6 +117,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         if (resId == R.drawable.icon_notification) return R.drawable.beacon_ic_notifications;
         if (resId == R.drawable.icon_queue) return R.drawable.beacon_ic_queue;
         if (resId == R.drawable.icon_settings) return R.drawable.beacon_ic_settings;
+        if (resId == R.drawable.action_info) return R.drawable.beacon_ic_update; // side-menu Update item
         return resId;
     }
 

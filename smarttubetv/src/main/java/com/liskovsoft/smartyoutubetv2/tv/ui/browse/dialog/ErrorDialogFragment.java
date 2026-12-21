@@ -13,11 +13,13 @@ import androidx.fragment.app.Fragment;
 import androidx.leanback.app.BrowseSupportFragment;
 import androidx.leanback.app.BrowseSupportFragment.MainFragmentAdapter;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.AppUpdateError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.fragments.ErrorSupportFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconUpdatePage;
 import com.liskovsoft.smartyoutubetv2.tv.ui.signin.BeaconSignedOutPage;
 
 public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseSupportFragment.MainFragmentAdapterProvider {
@@ -54,6 +56,10 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         // beacon: signed out -> sign in right on the page (code + QR), not a sad cloud and a SIGN IN button
+        // beacon: side-menu Update item -> update card with Install update / Later
+        if (mDialogData instanceof AppUpdateError && getActivity() != null) {
+            return new BeaconUpdatePage(getActivity(), (AppUpdateError) mDialogData);
+        }
         if (mDialogData instanceof SignInError && getActivity() != null) {
             return new BeaconSignedOutPage(getActivity(), ((SignInError) mDialogData).getSectionTitle()); // focus from the side menu lands on Get a new code
         }
@@ -68,7 +74,7 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
     }
 
     private void setDialogContent() {
-        if (mDialogData == null || getActivity() == null || getView() instanceof BeaconSignedOutPage) {
+        if (mDialogData == null || getActivity() == null || getView() instanceof BeaconSignedOutPage || getView() instanceof BeaconUpdatePage) {
             return;
         }
 
