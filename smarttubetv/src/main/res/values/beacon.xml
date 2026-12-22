@@ -341,6 +341,14 @@
         <item name="cardSelectedBackground">@color/beacon_bg_oled_panel</item>
         <item name="brandAccentColor">@color/beacon_bg_accent</item>
     </style>
+    <!-- playlist page (ChannelUploadsFragment): name pinned on top, smaller and gray below the first row -->
+    <dimen name="beacon_playlist_title_top">20dp</dimen>
+    <dimen name="beacon_playlist_title_size">25sp</dimen>
+    <dimen name="beacon_playlist_grid_top">50dp</dimen>
+    <dimen name="beacon_playlist_first_row_top">23dp</dimen>
+    <dimen name="beacon_playlist_fade">16dp</dimen>
+    <color name="beacon_playlist_title">#FFFFFFFF</color>
+    <color name="beacon_playlist_title_scrolled">#FF9AA1AD</color>
     <!-- settings page list + preview (BeaconSettingsFragment) -->
     <string name="beacon_set_group_account">ACCOUNT</string>
     <string name="beacon_set_group_watching">WATCHING</string>

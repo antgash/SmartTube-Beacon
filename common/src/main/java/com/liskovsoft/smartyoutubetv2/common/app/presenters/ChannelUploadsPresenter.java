@@ -42,6 +42,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     private Video mChannel;
     private MediaGroup mPendingGroup;
     private VideoGroup mBaseGroup;
+    private String mGroupTitle; // beacon: name of the loaded list as reported by YouTube
 
     public ChannelUploadsPresenter(Context context) {
         super(context);
@@ -81,6 +82,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         mChannel = null;
         mPendingGroup = null;
         mBaseGroup = null;
+        mGroupTitle = null;
     }
 
     @Override
@@ -234,6 +236,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     }
 
     private void update(Video item) {
+        beaconShowTitle();
+
         // Liked music fix - not all videos displayed. The behavior with other playlists is buggy.
         if (Helpers.equals(item.playlistId, Video.PLAYLIST_LIKED_MUSIC)) {
             update(item.getGroup());
@@ -269,6 +273,10 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             return;
         }
 
+        if (mediaGroup != null && !TextUtils.isEmpty(mediaGroup.getTitle())) {
+            mGroupTitle = mediaGroup.getTitle();
+        }
+
         mBaseGroup = mBaseGroup != null ? VideoGroup.from(mBaseGroup, mediaGroup) : VideoGroup.from(mediaGroup);
         if (mChannel != null && TextUtils.isEmpty(mBaseGroup.getTitle())) {
             mBaseGroup.setTitle(mChannel.getTitle());
@@ -283,6 +291,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             return;
         }
 
+        beaconShowTitle();
         getView().update(group);
         mBrowseProcessor.process(group);
 
@@ -337,10 +346,34 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         disposeActions();
         if (getView() != null) {
             getView().clear();
+            getView().showTitle(null);
         }
         mChannel = null;
         mPendingGroup = null;
         mBaseGroup = null;
+        mGroupTitle = null;
+    }
+
+    private void beaconShowTitle() {
+        if (getView() != null) {
+            getView().showTitle(beaconGetTitle());
+        }
+    }
+
+    /**
+     * beacon: name of the opened playlist. The page can also be opened from a video's menu
+     * ("Open playlist", "Open channel uploads"). The video's own title would be wrong there.
+     */
+    private String beaconGetTitle() {
+        if (mChannel == null) {
+            return mGroupTitle;
+        }
+
+        if (!mChannel.hasVideo() || mChannel.isBadgePlaylistInChannel()) {
+            return !TextUtils.isEmpty(mChannel.getTitle()) ? mChannel.getTitle() : mGroupTitle;
+        }
+
+        return mChannel.hasNestedItems() ? mChannel.getAuthor() : mGroupTitle;
     }
 
     public void refresh() {
