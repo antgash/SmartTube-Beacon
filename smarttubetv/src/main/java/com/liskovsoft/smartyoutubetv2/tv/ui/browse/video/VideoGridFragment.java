@@ -56,9 +56,9 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
         }
 
         mMainPresenter = getMainPresenter();
-        mCardPresenter = isShorts() ? new ShortsCardPresenter() : new VideoCardPresenter();
+        mCardPresenter = isShorts() ? new ShortsCardPresenter(true) : new VideoCardPresenter(true);
         mBackgroundManager = ((LeanbackActivity) getActivity()).getBackgroundManager();
-        mVideoGridScale = MainUIData.instance(getActivity()).getVideoGridScale();
+        mVideoGridScale = GridFragmentHelper.getGridScale(getActivity());
 
         setupAdapter();
         setupEventListeners();

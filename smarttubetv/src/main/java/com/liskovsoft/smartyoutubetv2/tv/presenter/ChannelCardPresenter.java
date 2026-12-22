@@ -149,7 +149,7 @@ public class ChannelCardPresenter extends LongClickPresenter {
         return GridFragmentHelper.getCardDimensPx(
                 context, R.dimen.channel_card_width,
                 R.dimen.channel_card_height,
-                MainUIData.instance(context).getVideoGridScale(),
+                GridFragmentHelper.getGridScale(context),
                 true);
     }
 

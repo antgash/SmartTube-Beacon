@@ -61,9 +61,9 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
 
         mMainPresenter = getMainPresenter();
         mCardPresenter1 = new ChannelCardPresenter();
-        mCardPresenter2 = new VideoCardPresenter();
+        mCardPresenter2 = new VideoCardPresenter(true);
         mBackgroundManager = ((LeanbackActivity) getActivity()).getBackgroundManager();
-        mVideoGridScale = MainUIData.instance(getActivity()).getVideoGridScale();
+        mVideoGridScale = GridFragmentHelper.getGridScale(getActivity());
 
         setupAdapter();
         setupEventListeners();
