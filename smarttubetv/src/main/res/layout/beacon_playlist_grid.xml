@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- beacon: fragment_grid with the playlist's name pinned above the videos
+     (mockup in project files lumitube-playlist-page/). Rows scroll under the title and fade out there. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/browse_dummy"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.leanback.widget.BrowseFrameLayout
+        android:id="@+id/grid_frame"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:descendantFocusability="afterDescendants"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconFadeTopLayout
+            android:id="@+id/browse_grid_dock"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/beacon_playlist_grid_top" />
+
+    </androidx.leanback.widget.BrowseFrameLayout>
+
+    <TextView
+        android:id="@+id/beacon_playlist_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/beacon_playlist_title_top"
+        android:fontFamily="sans-serif-condensed-medium"
+        android:textSize="@dimen/beacon_playlist_title_size"
+        android:textColor="@color/beacon_playlist_title"
+        android:textAlignment="viewStart"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:includeFontPadding="false" />
+</FrameLayout>
