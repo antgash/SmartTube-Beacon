@@ -98,6 +98,11 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
     }
 
     @Override
+    protected void centerGrid() {
+        // setupGridPadding() centers the cards on this page
+    }
+
+    @Override
     public void onDestroyView() {
         cancelTitleAnimation();
         mTitle = null;

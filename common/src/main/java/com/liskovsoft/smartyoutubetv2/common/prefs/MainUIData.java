@@ -424,7 +424,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         String[] split = Helpers.splitData(data);
 
         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
-        mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
+        mVideoGridScale = Math.round(Helpers.parseFloat(split, 1, 1.0f) * 10) / 10f; // beacon: 0.1 steps only (1.25 and 1.35 are gone)
         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
         mColorSchemeIndex = Helpers.parseInt(split, 3, 0); // beacon: Charcoal
         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);

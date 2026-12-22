@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse.video;
 
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.leanback.widget.OnItemViewSelectedListener;
@@ -8,6 +9,7 @@ import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.VerticalGridPresenter;
+import androidx.leanback.widget.VerticalGridView;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
@@ -65,6 +67,33 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
         if (getMainFragmentAdapter().getFragmentHost() != null) {
             getMainFragmentAdapter().getFragmentHost().notifyDataReady(getMainFragmentAdapter());
         }
+    }
+
+    @Override
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        centerGrid();
+    }
+
+    /**
+     * beacon: most scales don't fill the screen exactly, so split the free space between both sides
+     */
+    protected void centerGrid() {
+        VerticalGridView browseGrid = getBrowseGrid();
+
+        if (browseGrid == null) {
+            return;
+        }
+
+        int side = GridFragmentHelper.getGridSideSpacePx(
+                getContext(),
+                isShorts() ? R.dimen.shorts_card_width : R.dimen.card_width,
+                isShorts() ? R.dimen.shorts_card_height : R.dimen.card_height,
+                mVideoGridScale);
+
+        browseGrid.setPadding(browseGrid.getPaddingLeft() + side, browseGrid.getPaddingTop(),
+                browseGrid.getPaddingRight(), browseGrid.getPaddingBottom());
     }
 
     protected VideoGroupPresenter getMainPresenter() {
