@@ -13,7 +13,6 @@ import androidx.leanback.widget.Presenter;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
-import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
@@ -103,7 +102,7 @@ public class SearchFieldPresenter extends Presenter {
         return GridFragmentHelper.getCardDimensPx(
                 context, R.dimen.channel_card_width,
                 R.dimen.channel_card_height,
-                MainUIData.instance(context).getVideoGridScale(),
+                GridFragmentHelper.getGridScale(context),
                 true);
     }
 }

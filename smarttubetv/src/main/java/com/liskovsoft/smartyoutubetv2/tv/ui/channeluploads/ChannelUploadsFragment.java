@@ -17,7 +17,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
-import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconFadeTopLayout;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
@@ -161,7 +160,7 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
         Resources res = getResources();
         int columns = getGridPresenter().getNumberOfColumns();
         int cardWidth = GridFragmentHelper.getCardDimensPx(
-                getContext(), R.dimen.card_width, R.dimen.card_height, MainUIData.instance(getContext()).getVideoGridScale()).first;
+                getContext(), R.dimen.card_width, R.dimen.card_height, GridFragmentHelper.getGridScale(getContext())).first;
         int cardsWidth = columns * cardWidth + (columns - 1) * res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
         int side = Math.max(browseGrid.getPaddingLeft(), (res.getDisplayMetrics().widthPixels - cardsWidth) / 2);
 

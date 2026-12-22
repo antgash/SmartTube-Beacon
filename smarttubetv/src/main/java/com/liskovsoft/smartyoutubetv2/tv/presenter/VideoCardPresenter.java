@@ -44,6 +44,18 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mThumbQuality;
     private int mWidth;
     private int mHeight;
+    private final boolean mIsGrid;
+
+    public VideoCardPresenter() {
+        this(false);
+    }
+
+    /**
+     * @param isGrid the cards are for a full page grid, not a row
+     */
+    public VideoCardPresenter(boolean isGrid) {
+        mIsGrid = isGrid;
+    }
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
@@ -196,7 +208,11 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
     
     protected Pair<Integer, Integer> getCardDimensPx(Context context) {
-        return GridFragmentHelper.getCardDimensPx(context, R.dimen.card_width, R.dimen.card_height, MainUIData.instance(context).getVideoGridScale());
+        return GridFragmentHelper.getCardDimensPx(context, R.dimen.card_width, R.dimen.card_height, getScale(context));
+    }
+
+    protected float getScale(Context context) {
+        return mIsGrid ? GridFragmentHelper.getGridScale(context) : MainUIData.instance(context).getVideoGridScale();
     }
 
     protected boolean isCardTextAutoScrollEnabled(Context context) {
