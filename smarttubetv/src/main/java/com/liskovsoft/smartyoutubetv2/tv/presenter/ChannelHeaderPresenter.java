@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.widget.ImageView;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -18,6 +19,7 @@ import android.view.View;
 import android.view.View.OnFocusChangeListener;
 import android.view.ViewGroup;
 
+import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.SearchBar;
@@ -149,16 +151,24 @@ public class ChannelHeaderPresenter extends RowPresenter {
                 stopSpeechService(context);
             }
 
+            // beacon: before the previous listener, which may switch the mic to its listening look
+            beaconMicColors(speechOrbView, focused, false);
+
             // Fix: Enable edit field dynamic style: white/grey, listening/non listening
             if (previousListener != null) {
                 previousListener.onFocusChange(v, focused);
             }
+
+            // beacon: the previous listener also sets SmartTube's own text colours
+            beaconTextColors(searchTextEditor, false);
         });
     }
 
     @Override
     protected void onBindRowViewHolder(ViewHolder vh, Object item) {
         super.onBindRowViewHolder(vh, item);
+
+        beaconFillWidth(vh.view);
 
         ChannelHeaderProvider provider = (ChannelHeaderProvider) item;
         SearchBar searchBar = vh.view.findViewById(R.id.lb_search_bar);
@@ -457,63 +467,98 @@ public class ChannelHeaderPresenter extends RowPresenter {
 
     /**
      * beacon: channel page top (Anthony picked mockup A2, project files smarttube-channel-top/).
-     * Left: channel picture, name, subscribers, Subscribe + Block buttons. Right: SmartTube's own search
-     * bar made smaller (mic, search box, settings; the separate search button is hidden, the keyboard's
-     * search key submits). A long name pushes the buttons right until they reach the search group, then
-     * the name scrolls.
+     * Left: channel picture, name, subscribers, Subscribe + Block buttons. Right edge: SmartTube's own
+     * search bar laid out as Home's search pill (NavigateTitleView: mic inside, divider, magnifier, text)
+     * and the settings button. The separate search button is hidden, the keyboard's search key submits.
+     * A long name pushes the buttons right until they reach the search group, then the name scrolls.
      */
     private void beaconInit(View header, SearchBar searchBar, SpeechOrbView speechOrb, SearchOrbView searchOrb,
                             SearchOrbView settingsOrb, SearchEditText editor) {
         Context context = header.getContext();
-        int orb = context.getResources().getDimensionPixelSize(R.dimen.beacon_channel_orb_size);
-        int gap = dp(context, 8);
+        android.content.res.Resources res = context.getResources();
+        int height = res.getDimensionPixelSize(R.dimen.beacon_search_bar_height);
+        int mic = res.getDimensionPixelSize(R.dimen.beacon_search_mic_size);
+        int micInset = (height - mic) / 2;
 
         searchBar.setPadding(0, 0, 0, 0);
 
-        resizeOrb(speechOrb, orb);
-        resizeOrb(settingsOrb, orb);
-        android.widget.RelativeLayout.LayoutParams speechLp = (android.widget.RelativeLayout.LayoutParams) speechOrb.getLayoutParams();
-        speechLp.setMarginStart(0);
-        speechLp.leftMargin = 0;
-        speechOrb.setLayoutParams(speechLp);
+        RelativeLayout items = searchBar.findViewById(R.id.lb_search_bar_items);
+        RelativeLayout.LayoutParams itemsLp = (RelativeLayout.LayoutParams) items.getLayoutParams();
+        itemsLp.addRule(RelativeLayout.END_OF, 0);
+        itemsLp.addRule(RelativeLayout.RIGHT_OF, 0);
+        itemsLp.width = res.getDimensionPixelSize(R.dimen.beacon_search_bar_width);
+        itemsLp.height = height;
+        itemsLp.setMargins(0, 0, 0, 0);
+        itemsLp.setMarginStart(0);
+        items.setLayoutParams(itemsLp);
 
-        View items = searchBar.findViewById(R.id.lb_search_bar_items);
-        if (items != null) {
-            android.widget.RelativeLayout.LayoutParams lp = (android.widget.RelativeLayout.LayoutParams) items.getLayoutParams();
-            lp.width = context.getResources().getDimensionPixelSize(R.dimen.beacon_channel_search_width);
-            lp.height = context.getResources().getDimensionPixelSize(R.dimen.beacon_channel_search_height);
-            lp.setMarginStart(gap);
-            lp.leftMargin = gap;
-            lp.topMargin = 0;
-            lp.bottomMargin = 0;
-            items.setLayoutParams(lp);
+        // the mic sits on top of the pill's left end and doesn't grow out of it when focused
+        resizeOrb(speechOrb, mic);
+        View micIcon = speechOrb.findViewById(androidx.leanback.R.id.icon);
+        if (micIcon != null) {
+            ViewGroup.LayoutParams lp = micIcon.getLayoutParams();
+            lp.width = dp(context, 16);
+            lp.height = dp(context, 16);
+            micIcon.setLayoutParams(lp);
         }
-        editor.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
-        android.view.ViewGroup.MarginLayoutParams editLp = (android.view.ViewGroup.MarginLayoutParams) editor.getLayoutParams();
-        editLp.setMarginStart(dp(context, 14));
-        editLp.leftMargin = dp(context, 14);
+        speechOrb.setFocusedZoom(1f);
+        RelativeLayout.LayoutParams speechLp = (RelativeLayout.LayoutParams) speechOrb.getLayoutParams();
+        speechLp.setMarginStart(micInset);
+        speechLp.leftMargin = micInset;
+        speechOrb.setLayoutParams(speechLp);
+        speechOrb.bringToFront();
+
+        int dividerStart = micInset + mic + dp(context, 8);
+        View divider = new View(context);
+        divider.setId(R.id.beacon_search_divider);
+        items.addView(divider, pillChild(dp(context, 1), dp(context, 16), dividerStart));
+
+        int glassSize = dp(context, 15);
+        int glassStart = dividerStart + dp(context, 1) + dp(context, 10);
+        ImageView glass = new ImageView(context);
+        glass.setId(R.id.beacon_search_glass);
+        glass.setImageResource(R.drawable.beacon_ic_search_outline);
+        items.addView(glass, pillChild(glassSize, glassSize, glassStart));
+
+        int textStart = glassStart + glassSize + dp(context, 8);
+        editor.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.beacon_search_text_size));
+        ViewGroup.MarginLayoutParams editLp = (ViewGroup.MarginLayoutParams) editor.getLayoutParams();
+        editLp.setMarginStart(textStart);
+        editLp.leftMargin = textStart;
+        editLp.setMarginEnd(dp(context, 16));
+        editLp.rightMargin = dp(context, 16);
         editor.setLayoutParams(editLp);
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            // the stock cursor is light and would vanish on the lit pill
+            android.graphics.drawable.GradientDrawable cursor = new android.graphics.drawable.GradientDrawable();
+            cursor.setSize(dp(context, 1), 0);
+            cursor.setColor(ContextCompat.getColor(context, R.color.beacon_search_pill_text_focused));
+            editor.setTextCursorDrawable(cursor);
+        }
 
         searchOrb.setVisibility(View.GONE);
-        android.widget.RelativeLayout.LayoutParams settingsLp = (android.widget.RelativeLayout.LayoutParams) settingsOrb.getLayoutParams();
-        settingsLp.addRule(android.widget.RelativeLayout.START_OF, 0);
-        settingsLp.addRule(android.widget.RelativeLayout.LEFT_OF, 0);
-        settingsLp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_END, 0);
-        settingsLp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_RIGHT, 0);
-        settingsLp.addRule(android.widget.RelativeLayout.RIGHT_OF, R.id.lb_search_bar_items);
-        settingsLp.setMarginStart(gap);
-        settingsLp.leftMargin = gap;
+        resizeOrb(settingsOrb, height);
+        RelativeLayout.LayoutParams settingsLp = (RelativeLayout.LayoutParams) settingsOrb.getLayoutParams();
+        settingsLp.addRule(RelativeLayout.START_OF, 0);
+        settingsLp.addRule(RelativeLayout.LEFT_OF, 0);
+        settingsLp.addRule(RelativeLayout.ALIGN_PARENT_END, 0);
+        settingsLp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT, 0);
+        settingsLp.addRule(RelativeLayout.RIGHT_OF, R.id.lb_search_bar_items);
+        settingsLp.setMarginStart(dp(context, 10));
+        settingsLp.leftMargin = dp(context, 10);
         settingsLp.setMarginEnd(0);
         settingsLp.rightMargin = 0;
         settingsOrb.setLayoutParams(settingsLp);
 
-        // theme colours, same as the Home top bar: 12% white over the page at rest, the side-menu pill when focused
+        // theme colours: 12% white over the page at rest, the side-menu pill when focused
         int[] colors = beaconColors(context);
-        SearchOrbView.Colors orbColors = new SearchOrbView.Colors(colors[0], colors[1], Color.WHITE);
-        speechOrb.setNotListeningOrbColors(orbColors);
-        speechOrb.setOrbColors(orbColors);
-        settingsOrb.setOrbColors(orbColors);
+        settingsOrb.setOrbColors(new SearchOrbView.Colors(colors[0], colors[1], Color.WHITE));
         beaconSearchFocused(header, false);
+
+        speechOrb.setNextFocusRightId(R.id.lb_search_text_editor);
+        editor.setNextFocusLeftId(R.id.lb_search_bar_speech_orb);
+        editor.setNextFocusRightId(R.id.search_settings_orb);
+        settingsOrb.setNextFocusLeftId(R.id.lb_search_text_editor);
 
         TextView subscribe = header.findViewById(R.id.beacon_channel_subscribe);
         TextView block = header.findViewById(R.id.beacon_channel_block);
@@ -610,7 +655,7 @@ public class ChannelHeaderPresenter extends RowPresenter {
         }
         button.setBackground(bg);
         button.setTextColor(text);
-        android.graphics.drawable.Drawable d = androidx.core.content.ContextCompat.getDrawable(context, icon);
+        android.graphics.drawable.Drawable d = ContextCompat.getDrawable(context, icon);
         if (d != null) {
             d = androidx.core.graphics.drawable.DrawableCompat.wrap(d.mutate());
             androidx.core.graphics.drawable.DrawableCompat.setTint(d, text);
@@ -620,17 +665,65 @@ public class ChannelHeaderPresenter extends RowPresenter {
         button.setCompoundDrawablesRelative(d, null, null, null);
     }
 
-    private static void beaconSearchFocused(View header, boolean focused) {
-        View items = header.findViewById(R.id.lb_search_bar_items);
-        if (items == null) {
-            return;
+    /**
+     * The row container hugs its content, which left the search group in the middle of the screen
+     * after a short channel name. Stretch it so the group reaches the right edge.
+     */
+    private static void beaconFillWidth(View header) {
+        if (header.getParent() instanceof View) {
+            View container = (View) header.getParent();
+            ViewGroup.LayoutParams lp = container.getLayoutParams();
+            if (lp != null && lp.width != ViewGroup.LayoutParams.MATCH_PARENT) {
+                lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                container.setLayoutParams(lp);
+            }
         }
+    }
+
+    /** Same looks as Home's pill (NavigateTitleView.applyBeaconSearchColors): the whole pill lights up near-white. */
+    private static void beaconSearchFocused(View header, boolean focused) {
         Context context = header.getContext();
-        int[] colors = beaconColors(context);
+        View items = header.findViewById(R.id.lb_search_bar_items);
+        View divider = header.findViewById(R.id.beacon_search_divider);
+        ImageView glass = header.findViewById(R.id.beacon_search_glass);
+
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setCornerRadius(context.getResources().getDimension(R.dimen.beacon_channel_search_height) / 2);
-        bg.setColor(focused ? colors[1] : colors[0]);
+        bg.setCornerRadius(context.getResources().getDimension(R.dimen.beacon_search_bar_height) / 2);
+        bg.setColor(focused ? ContextCompat.getColor(context, R.color.beacon_search_pill_focused) : beaconColors(context)[0]);
+        bg.setStroke(Math.max(1, dp(context, 1)), focused ? Color.WHITE : 0x1AFFFFFF);
         items.setBackground(bg);
+        divider.setBackgroundColor(focused ? 0x26000000 : 0x33FFFFFF);
+        glass.setColorFilter(beaconTextColor(context, focused));
+        beaconTextColors(header.findViewById(R.id.lb_search_text_editor), focused);
+        beaconMicColors(header.findViewById(R.id.lb_search_bar_speech_orb), false, focused);
+    }
+
+    private static void beaconTextColors(TextView editor, boolean focused) {
+        int color = beaconTextColor(editor.getContext(), focused);
+        editor.setTextColor(color);
+        editor.setHintTextColor(color);
+    }
+
+    private static int beaconTextColor(Context context, boolean focused) {
+        return ContextCompat.getColor(context, focused ? R.color.beacon_search_pill_text_focused : R.color.beacon_search_hint);
+    }
+
+    /** Mic circle: near-white with a dark icon when focused, faint dark on the lit pill, otherwise a bit lighter than the pill. */
+    private static void beaconMicColors(SpeechOrbView mic, boolean focused, boolean pillLit) {
+        Context context = mic.getContext();
+        int circle = focused ? ContextCompat.getColor(context, R.color.beacon_search_pill_focused) : pillLit ? 0x140E1426 : 0x14FFFFFF;
+        int icon = focused || pillLit ? ContextCompat.getColor(context, R.color.beacon_search_pill_text_focused) : Color.WHITE;
+        SearchOrbView.Colors colors = new SearchOrbView.Colors(circle, circle, icon);
+        mic.setNotListeningOrbColors(colors);
+        mic.setOrbColors(colors);
+    }
+
+    private static RelativeLayout.LayoutParams pillChild(int width, int height, int start) {
+        RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(width, height);
+        lp.addRule(RelativeLayout.CENTER_VERTICAL);
+        lp.setMarginStart(start);
+        lp.leftMargin = start;
+        return lp;
     }
 
     /** [rest, focused]: 12% white over the theme's page colour, and the theme's side-menu pill. */

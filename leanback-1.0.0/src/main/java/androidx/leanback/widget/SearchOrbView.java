@@ -47,7 +47,7 @@ public class SearchOrbView extends FrameLayout implements View.OnClickListener {
     private ImageView mIcon;
     private Drawable mIconDrawable;
     private Colors mColors;
-    private final float mFocusedZoom;
+    private float mFocusedZoom;
     private final int mPulseDurationMs;
     private final int mScaleDurationMs;
     private final float mUnfocusedZ;
@@ -220,6 +220,13 @@ public class SearchOrbView extends FrameLayout implements View.OnClickListener {
 
     float getFocusedZoom() {
         return mFocusedZoom;
+    }
+
+    /**
+     * beacon: how much the orb grows when focused (1 = not at all, for an orb that sits inside a pill).
+     */
+    public void setFocusedZoom(float zoom) {
+        mFocusedZoom = zoom;
     }
 
     @Override
