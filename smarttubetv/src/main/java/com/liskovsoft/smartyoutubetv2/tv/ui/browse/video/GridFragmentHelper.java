@@ -20,7 +20,7 @@ import java.util.Map;
 
 public class GridFragmentHelper {
     private static final Map<Integer, Pair<Integer, Integer>> sCardDimensPx = new HashMap<>();
-    private static final Map<Integer, Float> sMaxColsNum = new HashMap<>();
+    private static final Map<Integer, Integer> sMaxColsNum = new HashMap<>();
     private static final Runnable sInvalidate = GridFragmentHelper::invalidate;
     private static final int MIN_ADAPTER_SIZE = 6;
 
@@ -40,11 +40,7 @@ public class GridFragmentHelper {
      * Max number of cards that could fit horizontally
      */
     public static int getMaxColsNum(Context context, int cardWidthResId, float cardScale) {
-        return (int) getMaxColsNumFloat(context, cardWidthResId, cardScale);
-    }
-
-    private static float getMaxColsNumFloat(Context context, int cardWidthResId, float cardScale) {
-        Float maxColsNum = sMaxColsNum.get(cardWidthResId);
+        Integer maxColsNum = sMaxColsNum.get(cardWidthResId);
 
         if (maxColsNum != null) {
             return maxColsNum;
@@ -52,14 +48,30 @@ public class GridFragmentHelper {
 
         ViewManager.instance(context).addOnFinish(sInvalidate);
 
-        maxColsNum = getMaxColsNumFloatInt(context, cardWidthResId, cardScale);
+        float cardSpacingPx = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+        maxColsNum = BeaconGridScale.getColumns(
+                getGridWidthPx(context), context.getResources().getDimensionPixelSize(cardWidthResId), cardSpacingPx, cardScale);
 
         sMaxColsNum.put(cardWidthResId, maxColsNum);
 
         return maxColsNum;
     }
 
-    private static float getMaxColsNumFloatInt(Context context, int cardWidthResId, float cardScale) {
+    /**
+     * beacon: extra space to put on each side, so a grid that doesn't fill the screen stays in the middle
+     */
+    public static int getGridSideSpacePx(Context context, int cardWidthResId, int cardHeightResId, float cardScale) {
+        float cardSpacingPx = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+        int columns = getMaxColsNum(context, cardWidthResId, cardScale);
+        int cardWidth = getCardDimensPx(context, cardWidthResId, cardHeightResId, cardScale).first;
+
+        return Math.max(0, (int) ((getGridWidthPx(context) - columns * (cardWidth + cardSpacingPx)) / 2));
+    }
+
+    /**
+     * Screen width without the grid sides
+     */
+    private static float getGridWidthPx(Context context) {
         float uiScale = MainUIData.instance(context).getUIScale();
 
         Resources res = context.getResources();
@@ -78,11 +90,8 @@ public class GridFragmentHelper {
             displayWidthPx = Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels);
         }
 
-        float cardWidthPx = res.getDimensionPixelSize(cardWidthResId) * cardScale;
-        float cardSpacingPx = res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
-
         // Get into consideration space from grid sides
-        return (displayWidthPx - displayWidthPx * 0.1f * uiScale) / (cardWidthPx + cardSpacingPx);
+        return displayWidthPx - displayWidthPx * 0.1f * uiScale;
     }
 
     public static Pair<Integer, Integer> getCardDimensPx(Context context, int cardWidthResId, int cardHeightResId, float cardScale) {
@@ -103,22 +112,17 @@ public class GridFragmentHelper {
     }
 
     /**
-     * Calculate card dimension depending on card scale param<br/>
-     * Trying to not leave empty space (useful in grids).
+     * beacon: the card follows the scale evenly. 1.0 is the size that fills the screen.
      */
     private static Pair<Integer, Integer> getCardDimensPxInt(Context context, int cardWidthResId, int cardHeightResId, float cardScale, boolean isSingleColumn) {
         Resources res = context.getResources();
 
-        float cardWidthPx = res.getDimensionPixelSize(cardWidthResId) * cardScale;
-        float cardHeightPx = res.getDimensionPixelSize(cardHeightResId) * cardScale;
+        float cardWidthPx = res.getDimensionPixelSize(cardWidthResId);
+        float cardHeightPx = res.getDimensionPixelSize(cardHeightResId);
+        float cardSpacingPx = res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
 
-        // Get into consideration the space from the grid sides
-        float colsNum = getMaxColsNumFloat(context, cardWidthResId, cardScale);
-        int colsNumRounded = (int) colsNum;
-        float colsReminder = (colsNum - colsNumRounded) / colsNumRounded;
-
-        float width = cardWidthPx + cardWidthPx * colsReminder;
-        float height = cardHeightPx + cardHeightPx * colsReminder;
+        float width = BeaconGridScale.getCardWidth(getGridWidthPx(context), cardWidthPx, cardSpacingPx, cardScale);
+        float height = cardHeightPx * width / cardWidthPx;
 
         if (isSingleColumn) { // single column grids have a huge margin
             width -= res.getDimensionPixelSize(R.dimen.grid_horizontal_margin);
@@ -142,8 +146,8 @@ public class GridFragmentHelper {
 
         // Find out could we continue an existing one (vertical scroll YouTube layout)
         if (existingAdapter == null) {
-            Float value = sMaxColsNum.get(group.isShorts() ? R.dimen.shorts_card_width : R.dimen.card_width);
-            int minAdapterSize = value != null ? value.intValue() : MIN_ADAPTER_SIZE;
+            Integer value = sMaxColsNum.get(group.isShorts() ? R.dimen.shorts_card_width : R.dimen.card_width);
+            int minAdapterSize = value != null ? value : MIN_ADAPTER_SIZE;
 
             for (VideoGroupObjectAdapter adapter : mediaGroupAdapters.values()) {
                 if (canMergeWithGroup(adapter, group)) {
