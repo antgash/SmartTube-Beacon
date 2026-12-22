@@ -1,7 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.beacon;
 
 /**
- * beacon build: decides when the Lumen Tube logo splash plays.
+ * beacon build: decides when the LumiTube logo splash plays.
  * <p>
  * Only on the first plain launch of the app process (launcher tap with no link). The splash covers Home while its
  * first row, profile picture and thumbnails load underneath. Links from other apps (beacon's Continue watching,

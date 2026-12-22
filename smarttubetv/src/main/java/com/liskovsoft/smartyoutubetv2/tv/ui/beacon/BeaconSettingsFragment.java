@@ -113,7 +113,7 @@ public class BeaconSettingsFragment extends Fragment implements BrowseSupportFra
     private List<Runnable> mSectionFinish = new ArrayList<>();
     private boolean mDirty;
     private boolean mRebuilding;
-    private TextView mCredit; // About: Lumen Tube's credit to SmartTube, shown under the settings
+    private TextView mCredit; // About: LumiTube's credit to SmartTube, shown under the settings
     private int mExpanded = -1;
     private TextView mHint;
     private int mPanelColor = 0xFF282C33;

@@ -54,7 +54,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     public void show() {
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
-        // beacon: the top bar's buttons are fixed in Lumen Tube (Anthony, Dec 21)
+        // beacon: the top bar's buttons are fixed in LumiTube (Anthony, Dec 21)
         //appendTopButtonsCategory(settingsPresenter);
         appendColorScheme(settingsPresenter);
         if (Build.VERSION.SDK_INT > 19) {

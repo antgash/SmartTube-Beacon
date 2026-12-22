@@ -367,5 +367,5 @@
     <string name="beacon_set_desc_language">App language and the country for content</string>
     <string name="beacon_set_desc_search">Voice search and search history</string>
     <string name="beacon_set_desc_about">Version, updates and credits</string>
-    <string name="beacon_set_about_credit">Lumen Tube is a fork of SmartTube, created by Yuriy Liskov (yuliskov). All credit for the original app goes to him and the SmartTube contributors.\n\nSmartTube on GitHub\ngithub.com/yuliskov/SmartTube</string>
+    <string name="beacon_set_about_credit">LumiTube is a fork of SmartTube, created by Yuriy Liskov (yuliskov). All credit for the original app goes to him and the SmartTube contributors.\n\nSmartTube on GitHub\ngithub.com/yuliskov/SmartTube</string>
 </resources>
