@@ -43,7 +43,7 @@ public class AppDataSourceManager {
 
         settingItems.add(new SettingsItem(
                 context.getString(R.string.settings_accounts), () -> AccountSettingsPresenter.instance(context).show(), R.drawable.settings_account).beacon("accounts"));
-        // beacon: no Remote control section in Lumen Tube (Anthony, Dec 21)
+        // beacon: no Remote control section in LumiTube (Anthony, Dec 21)
         //settingItems.add(new SettingsItem(
         //        context.getString(R.string.settings_remote_control), () -> RemoteControlSettingsPresenter.instance(context).show(), R.drawable.settings_cast).beacon("remote"));
         settingItems.add(new SettingsItem(

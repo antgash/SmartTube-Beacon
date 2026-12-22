@@ -48,7 +48,7 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
 
         appendAutoUpdateSwitch(settingsPresenter);
 
-        // beacon: Lumen Tube keeps only the update items; the SmartTube credit is written on the
+        // beacon: LumiTube keeps only the update items; the SmartTube credit is written on the
         // settings page itself (BeaconSettingsFragment), not a QR link (Anthony, Dec 21)
 
         settingsPresenter.showDialog(mainTitle);

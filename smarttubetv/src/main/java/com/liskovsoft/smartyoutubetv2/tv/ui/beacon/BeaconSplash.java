@@ -15,7 +15,7 @@ import android.widget.FrameLayout;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
- * beacon build: Lumen Tube logo splash shown over Home on the first launch.
+ * beacon build: LumiTube logo splash shown over Home on the first launch.
  * <p>
  * Home is created and starts loading right away underneath; the splash only covers it. It lifts once the first
  * row has arrived (plus a short moment so the profile picture and thumbnails can draw), never before the logo

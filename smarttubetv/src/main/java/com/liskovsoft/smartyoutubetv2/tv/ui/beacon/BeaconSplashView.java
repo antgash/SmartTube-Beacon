@@ -1,6 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.beacon;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -14,21 +16,26 @@ import android.os.SystemClock;
 import android.view.View;
 
 /**
- * beacon build: draws and animates the Lumen Tube logo (the TV banner layout) for {@link BeaconSplash}.
+ * beacon build: draws and animates the LumiTube logo (the TV banner layout) for {@link BeaconSplash}.
  * <p>
  * Everything is drawn with paths and gradients, so it stays sharp at any screen size and costs no bitmaps.
- * Coordinates follow the 960x540 banner artwork: mark centred at (195, 270), wordmark at x 440.
+ * Coordinates follow the 960x540 banner artwork (before centring): mark centred at (227, 270), wordmark at x 496.
+ * The mark is the soft-glow version: thinner, dimmer rings, rounder play corners and a blurred copy behind it
+ * (pre-drawn once into a small bitmap, faded in after the ripple).
  * Timeline: play button pops in (centred), star twinkles, the three rings ripple out, the mark glides left as the
- * divider grows and "Lumen" then "Tube" slide in; then it holds still until Home is ready.
+ * divider grows and "Lumi" then "Tube" slide in; then it holds still until Home is ready.
  */
 public class BeaconSplashView extends View {
     private static final int[] BG = {0xFF0A0D12, 0xFF170A14, 0xFF45122E}; // black fading to wine, corner to corner (icon/banner 7)
-    private static final float MARK_X = 195f, MARK_Y = 270f, MARK_SCALE = 0.522f; // banner: 0.36 * 1.45
+    private static final float MARK_X = 227f, MARK_Y = 270f, MARK_SCALE = 0.6018f; // banner: 0.415 * 1.45
     private static final float PLAY_SCALE = 1.6f, PLAY_CX = (462f + 462f + 616f) / 3f;
     private static final float[] RING_R = {175f, 250f, 320f};
-    private static final float[] RING_ALPHA = {1f, 0.6f, 0.3f};
-    private static final float RING_W = 18f;
-    private static final float TEXT_X = 440f, TEXT_SIZE = 130f, LINE1_Y = 256f, LINE2_Y = 374f;
+    private static final float[] RING_ALPHA = {0.85f, 0.45f, 0.2f};
+    private static final float RING_W = 14f;
+    private static final float PLAY_STROKE = 22f; // rounds the play button's corners
+    private static final float GLOW_SIGMA = 20f, GLOW_ALPHA = 0.7f; // blur in mark units, like the artwork
+    private static final float DIVIDER_X = 448f;
+    private static final float TEXT_X = 496f, TEXT_SIZE = 130f, LINE1_Y = 256f, LINE2_Y = 374f;
     private static final int[] WARM = {0xFFFF6A5C, 0xFFE52D50, 0xFFA855D8, 0xFFC070E0};
     private static final float[] WARM_POS = {0f, 0.45f, 0.8f, 1f};
     private static final int[] TUBE = {0xFFFF6A5C, 0xFFE52D50, 0xFFC070E0};
@@ -39,7 +46,9 @@ public class BeaconSplashView extends View {
     private final Paint mPlayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mStarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mDividerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint mLumenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mGlowPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private Bitmap mGlow;
+    private final Paint mLumiPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mTubePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path mPlay = new Path();
     private final Path mStar = new Path();
@@ -83,7 +92,7 @@ public class BeaconSplashView extends View {
         playToBanner.mapPoints(g);
         mPlayPaint.setStyle(Paint.Style.FILL_AND_STROKE);
         mPlayPaint.setStrokeJoin(Paint.Join.ROUND);
-        mPlayPaint.setStrokeWidth(14 * PLAY_SCALE * MARK_SCALE);
+        mPlayPaint.setStrokeWidth(PLAY_STROKE * PLAY_SCALE * MARK_SCALE);
         mPlayPaint.setShader(new LinearGradient(g[0], g[1], g[2], g[3], WARM, WARM_POS, Shader.TileMode.CLAMP));
 
         // White 4-point star (+ faint 45-degree star behind), centred on the play button, around (0,0)
@@ -94,15 +103,46 @@ public class BeaconSplashView extends View {
 
         mDividerPaint.setShader(new LinearGradient(0, 160, 0, 380, 0xFF7CF0EE, 0xFFC070E0, Shader.TileMode.CLAMP));
 
-        mLumenPaint.setTypeface(sFont);
-        mLumenPaint.setTextSize(TEXT_SIZE);
-        mLumenPaint.setColor(Color.WHITE);
+        mLumiPaint.setTypeface(sFont);
+        mLumiPaint.setTextSize(TEXT_SIZE);
+        mLumiPaint.setColor(Color.WHITE);
         mTubePaint.setTypeface(sFont);
         mTubePaint.setTextSize(TEXT_SIZE);
         Rect b = new Rect();
         mTubePaint.getTextBounds("Tube", 0, 4, b);
         mTubePaint.setShader(new LinearGradient(TEXT_X + b.left, LINE2_Y + b.top, TEXT_X + b.right, LINE2_Y + b.bottom, TUBE, null, Shader.TileMode.CLAMP));
-        mTextRight = TEXT_X + Math.max(mLumenPaint.measureText("Lumen"), mTubePaint.measureText("Tube"));
+        mTextRight = TEXT_X + Math.max(mLumiPaint.measureText("Lumi"), mTubePaint.measureText("Tube"));
+
+        mGlow = buildGlow();
+    }
+
+    /** The whole mark, blurred, drawn once in banner units (soft and blurry, so it scales up fine). */
+    private Bitmap buildGlow() {
+        float blur = GLOW_SIGMA * MARK_SCALE; // sigma in banner units
+        float half = (RING_R[2] + RING_W) * MARK_SCALE + blur * 3f;
+        int size = (int) Math.ceil(half * 2);
+        try {
+            Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(bm);
+            c.translate(size / 2f - MARK_X, size / 2f - MARK_Y);
+            BlurMaskFilter mf = new BlurMaskFilter(Math.max(1f, (blur - 0.5f) / 0.57735f), BlurMaskFilter.Blur.NORMAL);
+            Paint ring = new Paint(mRingPaint);
+            ring.setMaskFilter(mf);
+            for (int i = 0; i < 3; i++) {
+                ring.setAlpha((int) (255 * RING_ALPHA[i]));
+                c.drawCircle(MARK_X, MARK_Y, RING_R[i] * MARK_SCALE, ring);
+            }
+            Paint play = new Paint(mPlayPaint);
+            play.setMaskFilter(mf);
+            c.drawPath(mPlay, play);
+            Paint star = new Paint(mStarPaint);
+            star.setMaskFilter(mf);
+            c.translate(MARK_X + 4 * PLAY_SCALE * MARK_SCALE, MARK_Y);
+            c.drawPath(mStar, star);
+            return bm;
+        } catch (OutOfMemoryError | RuntimeException e) {
+            return null; // no glow, still a splash
+        }
     }
 
     private static float markX(float x) { return MARK_X + (x - 512) * MARK_SCALE; }
@@ -125,6 +165,7 @@ public class BeaconSplashView extends View {
 
     void stop() {
         mRunning = false;
+        mGlow = null;
     }
 
     // --- timing helpers ---
@@ -161,6 +202,14 @@ public class BeaconSplashView extends View {
         float centre = MARK_X + (left + compW / 2f - MARK_X) * glide;
         canvas.translate(getWidth() / 2f - centre * s, getHeight() / 2f - 270f * s);
         canvas.scale(s, s);
+
+        // Soft glow behind the mark fades in as the ripple settles
+        Bitmap glow = mGlow;
+        float gp = easeOut(prog(t, 500, 500));
+        if (glow != null && gp > 0) {
+            mGlowPaint.setAlpha((int) (255 * GLOW_ALPHA * gp));
+            canvas.drawBitmap(glow, MARK_X - glow.getWidth() / 2f, MARK_Y - glow.getHeight() / 2f, mGlowPaint);
+        }
 
         // Rings ripple out once, inner first; no further pulsing rings afterwards (Anthony, Dec 21)
         for (int i = 0; i < 3; i++) {
@@ -201,14 +250,14 @@ public class BeaconSplashView extends View {
         float dp = easeOut(prog(t, 520, 300));
         if (dp > 0) {
             float half = 110f * dp;
-            canvas.drawRect(392, 270 - half, 394, 270 + half, mDividerPaint);
+            canvas.drawRect(DIVIDER_X, 270 - half, DIVIDER_X + 2, 270 + half, mDividerPaint);
         }
 
-        // "Lumen" then "Tube" slide in
+        // "Lumi" then "Tube" slide in
         float lp = easeOut(prog(t, 600, 350));
         if (lp > 0) {
-            mLumenPaint.setAlpha((int) (255 * lp));
-            canvas.drawText("Lumen", TEXT_X - 28f * (1f - lp), LINE1_Y, mLumenPaint);
+            mLumiPaint.setAlpha((int) (255 * lp));
+            canvas.drawText("Lumi", TEXT_X - 28f * (1f - lp), LINE1_Y, mLumiPaint);
         }
         float tp = easeOut(prog(t, 700, 350));
         if (tp > 0) {

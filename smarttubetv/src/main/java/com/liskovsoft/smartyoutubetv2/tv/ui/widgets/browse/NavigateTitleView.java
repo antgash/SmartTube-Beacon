@@ -253,7 +253,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalDate.showTime(false);
         mGlobalDate.showDate(true);
 
-        // beacon: Lumen Tube mark, the same in every theme
+        // beacon: LumiTube mark, the same in every theme
         mBeaconMark = findViewById(R.id.beacon_top_mark);
         mHasBeaconMark = mBeaconMark != null;
         if (mHasBeaconMark) {

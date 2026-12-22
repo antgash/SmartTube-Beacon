@@ -7,7 +7,7 @@
               android:layout_height="wrap_content"
               android:layout_gravity="center_vertical|end"
               android:orientation="horizontal">
-    <!-- beacon: Lumen Tube mark (same in every theme), left of the clock (set in NavigateTitleView) -->
+    <!-- beacon: LumiTube mark (same in every theme), left of the clock (set in NavigateTitleView) -->
     <ImageView
         android:id="@+id/beacon_top_mark"
         android:layout_width="@dimen/beacon_top_mark_size"
