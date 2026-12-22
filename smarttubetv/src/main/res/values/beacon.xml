@@ -12,6 +12,8 @@
     <dimen name="beacon_search_text_size">15sp</dimen>
     <dimen name="beacon_rail_side_padding">10dp</dimen>
     <dimen name="beacon_rail_icon_box">40dp</dimen>
+    <!-- Centres the 34dp profile picture over the 40dp side menu icons: (40 - 34) / 2 -->
+    <dimen name="beacon_account_orb_inset">3dp</dimen>
     <dimen name="beacon_rail_label_gap">12dp</dimen>
     <dimen name="lb_browse_header_padding_end">0dp</dimen>
     <!-- Smaller round buttons (profile picture, mic) in the top bar. Leanback default 52dp. -->
@@ -36,6 +38,7 @@
     <item name="beacon_mic_orb" type="id" />
     <item name="beacon_search_pill" type="id" />
     <item name="beacon_search_divider" type="id" />
+    <item name="beacon_search_glass" type="id" />
 
     <dimen name="beacon_thumb_radius">12dp</dimen>
     <dimen name="beacon_thumb_focus_ring">3dp</dimen>
@@ -49,11 +52,8 @@
     <dimen name="beacon_channel_top_padding_bottom">10dp</dimen>
     <dimen name="beacon_channel_avatar_size">52dp</dimen>
     <dimen name="beacon_channel_button_height">26dp</dimen>
-    <dimen name="beacon_channel_orb_size">36dp</dimen>
-    <dimen name="beacon_channel_search_width">230dp</dimen>
-    <dimen name="beacon_channel_search_height">36dp</dimen>
-    <!-- mic + gap + search + gap + settings + room before the left group -->
-    <dimen name="beacon_channel_search_group_width">340dp</dimen>
+    <!-- Home's search pill (310) + gap (10) + settings (34) + room before the left group (20) -->
+    <dimen name="beacon_channel_search_group_width">374dp</dimen>
 
     <!-- Top bar lines up with the 10dp rail padding -->
     <style name="BeaconTitleView" parent="Widget.Leanback.TitleView">

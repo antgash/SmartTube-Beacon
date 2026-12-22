@@ -31,6 +31,7 @@
             android:id="@+id/account_orb"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/beacon_account_orb_inset"
             android:transitionGroup="true"
             android:nextFocusRight="@id/beacon_mic_orb"
             app:searchOrbIcon="@drawable/browse_title_account"

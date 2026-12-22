@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- beacon: channel page top (Anthony picked mockup A2, project files smarttube-channel-top/):
-     channel picture, name and subscribers with Subscribe + Block buttons on the left, a smaller
-     mic / search / settings group on the right. A long name pushes the buttons right until they
+     channel picture, name and subscribers with Subscribe + Block buttons on the left, Home's
+     search pill (mic inside) and the settings button at the right edge. A long name pushes the buttons right until they
      reach the search group, then scrolls (ChannelHeaderPresenter). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/lb_search_frame"
