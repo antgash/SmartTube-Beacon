@@ -26,6 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconDialogStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageCardView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
@@ -61,12 +62,15 @@ public class VideoCardPresenter extends LongClickPresenter {
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
         Context context = parent.getContext();
 
-        // beacon: TizenTube-style cards. No box behind the text, it sits on the page background,
-        // light grey normally and white on the focused card.
-        mDefaultBackgroundColor = Color.TRANSPARENT;
+        // beacon: the text sits on a shaded panel that comes out from behind the thumbnail. Same shade as the
+        // current section in the side menu, and the side menu's highlight color on the focused card.
+        mDefaultBackgroundColor =
+                ContextCompat.getColor(context, R.color.beacon_card_panel);
         mDefaultTextColor =
                 ContextCompat.getColor(context, R.color.beacon_card_text);
-        mSelectedBackgroundColor = Color.TRANSPARENT;
+        if (mSelectedBackgroundColor == -1) { // a new color scheme restarts the app
+            mSelectedBackgroundColor = BeaconDialogStyle.colors(context)[1];
+        }
         mSelectedTextColor =
                 ContextCompat.getColor(context, R.color.beacon_card_text_focused);
 
@@ -97,7 +101,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.enableBadge(isBadgeEnabled());
         cardView.enableTitle(isTitleEnabled());
         cardView.enableContent(isContentEnabled());
-        cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
+        cardView.setBackgroundColor(Color.TRANSPARENT);
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
@@ -114,10 +118,12 @@ public class VideoCardPresenter extends LongClickPresenter {
         // NOTE: has visual bug with rounded corners
         //view.setBackgroundColor(backgroundColor);
 
+        // beacon: the card itself draws the panel, the text area on top of it stays clear
         View infoField = view.findViewById(R.id.info_field);
         if (infoField != null) {
-            infoField.setBackgroundColor(backgroundColor);
+            infoField.setBackground(null);
         }
+        view.setPanelColor(backgroundColor);
 
         TextView titleText = view.findViewById(R.id.title_text);
         if (titleText != null) {
