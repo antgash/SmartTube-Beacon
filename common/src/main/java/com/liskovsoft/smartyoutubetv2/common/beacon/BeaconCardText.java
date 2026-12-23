@@ -33,6 +33,16 @@ public final class BeaconCardText {
     private static final Pattern AND_MORE = Pattern.compile("^(.+?) and \\d+ more$");
     private static final String AND = " and ";
 
+    /** Dots, spaces of any width and invisible marks */
+    private static final String BLANK = "[\\s•·∙⋅\\p{Z}\\p{Cf}\\p{Co}]";
+    /** The start of the line, or what is between two parts of it. A single space may be a part of a name. */
+    private static final String BREAK = "(^|" + BLANK + "{2,}|[•·∙⋅])";
+    private static final Pattern TIME_PART = Pattern.compile(
+            BREAK + "((?:Streamed |Premiered )?\\d+(?:s|min|h|d|w|mo|yr)" + SPACE + "+ago)" + BLANK + "*$");
+    private static final Pattern VIEWS_PART = Pattern.compile(
+            BREAK + "(No views|\\d[\\d.,]*" + SPACE + "?[KMB]?(?:" + SPACE + "+watching)?)" + BLANK + "*$",
+            Pattern.CASE_INSENSITIVE);
+
     private BeaconCardText() {
     }
 
@@ -87,6 +97,32 @@ public final class BeaconCardText {
 
         String name = getName(text);
         return name.startsWith(firstChannel + AND) ? replace(text, firstChannel.length(), name.length(), "") : text;
+    }
+
+    /**
+     * Where the time is in a shortened line: {end of the previous part, start, end}. Null if there's no time.
+     */
+    public static int[] findTime(CharSequence text) {
+        return find(TIME_PART, text, text != null ? text.length() : 0);
+    }
+
+    /**
+     * Where the view count is in a shortened line: {end of the previous part, start, end}. Null if there's none.
+     */
+    public static int[] findViews(CharSequence text) {
+        int[] time = findTime(text);
+        int[] views = find(VIEWS_PART, text, time != null ? time[0] : text != null ? text.length() : 0);
+        // A lone number at the start, with no time after it, isn't necessarily a view count
+        return views != null && time == null && views[1] == 0 ? null : views;
+    }
+
+    private static int[] find(Pattern pattern, CharSequence text, int end) {
+        if (text == null || end == 0) {
+            return null;
+        }
+
+        Matcher matcher = pattern.matcher(text.subSequence(0, end));
+        return matcher.find() ? new int[] {matcher.start(1), matcher.start(2), matcher.end(2)} : null;
     }
 
     private static String getName(CharSequence text) {
