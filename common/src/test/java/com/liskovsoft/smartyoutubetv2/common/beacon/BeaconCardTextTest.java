@@ -52,6 +52,32 @@ public class BeaconCardTextTest {
         assertNull(BeaconCardText.getSharedName(null));
     }
 
+    @Test
+    public void findsViewsAndTime() {
+        checkParts("IGN • 3.5K • 35min ago", "IGN", "3.5K", "35min ago");
+        checkParts("IGN     3.5K     35min ago", "IGN", "3.5K", "35min ago");
+        checkParts("IGN\u2003\u20033.5K \u200E•\u200E 35min ago", "IGN", "3.5K", "35min ago");
+        checkParts("NASA • 174K • Streamed 1d ago", "NASA", "174K", "Streamed 1d ago");
+        checkParts("82K • 2w ago", "", "82K", "2w ago");
+        checkParts("NASA • 132 watching", "NASA", "132 watching", null);
+        checkParts("NASA • No views • 5s ago", "NASA", "No views", "5s ago");
+        checkParts("Top 10 • 2d ago", "Top 10", null, "2d ago");
+        checkParts("Studio 54", "Studio 54", null, null);
+        checkParts("1984", "1984", null, null);
+        checkParts("Playlist • 50 videos", "Playlist • 50 videos", null, null);
+        checkParts("Канал • 17 тыс. просмотров • 3 года назад", "Канал • 17 тыс. просмотров • 3 года назад", null, null);
+        checkParts("", "", null, null);
+        assertNull(BeaconCardText.findViews(null));
+    }
+
+    private static void checkParts(String text, String rest, String views, String time) {
+        int[] v = BeaconCardText.findViews(text);
+        int[] t = BeaconCardText.findTime(text);
+        assertEquals(views, v != null ? text.substring(v[1], v[2]) : null);
+        assertEquals(time, t != null ? text.substring(t[1], t[2]) : null);
+        assertEquals(rest, text.substring(0, v != null ? v[0] : t != null ? t[0] : text.length()));
+    }
+
     private static void checkFirst(String text, String realName, String expected) {
         String first = BeaconCardText.getFirstChannel(BeaconCardText.getSharedName(text));
         assertEquals(expected, BeaconCardText.keepFirstChannel(text, first != null ? first : realName).toString());
