@@ -26,6 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconSounds;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconSystemClicks;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.TooltipCompatHandler;
@@ -206,7 +207,7 @@ public final class BeaconAccountMenu {
                     || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER)) {
                 mPicked = true;
             }
-            return super.dispatchKeyEvent(event);
+            return BeaconSystemClicks.dispatch(this, event, super::dispatchKeyEvent);
         }
     }
 

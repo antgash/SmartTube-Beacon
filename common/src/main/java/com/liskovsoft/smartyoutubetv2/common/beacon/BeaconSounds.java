@@ -54,13 +54,15 @@ public final class BeaconSounds {
 
     // ---------------------------------------------------------------- hooks
 
-    /** Ticks when the selection moves anywhere in this window. */
+    /** Ticks when the selection moves anywhere in this window, and keeps Android's own clicks out of the way. */
     public static void watch(Window window) {
         if (window != null) {
             watch(window.getDecorView());
+            BeaconSystemClicks.quiet(window);
         }
     }
 
+    /** For a pop-up, whose root view must also pass its keys through {@link BeaconSystemClicks#dispatch}. */
     public static void watch(View root) {
         init(root.getContext());
         root.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
@@ -131,6 +133,11 @@ public final class BeaconSounds {
     }
 
     // ---------------------------------------------------------------- settings
+
+    /** The current state, without reading the saved setting: checked on every key press. */
+    static boolean isOn() {
+        return sEnabled;
+    }
 
     public static boolean isEnabled(Context context) {
         return prefs(context).getBoolean(KEY_ON, true);
