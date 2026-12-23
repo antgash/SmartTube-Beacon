@@ -55,6 +55,13 @@ public class PlaybackActivity extends LeanbackActivity {
         }
     }
 
+    /** beacon: with the controls hidden, OK pauses and the arrows seek; only Back makes a sound then. */
+    @Override
+    protected boolean isBeaconSoundAllowed(KeyEvent event) {
+        return event.getKeyCode() == KeyEvent.KEYCODE_BACK
+                || (mPlaybackFragment != null && mPlaybackFragment.isOverlayShown());
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (mPlaybackFragment != null) {

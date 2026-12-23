@@ -23,6 +23,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconSounds;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -104,6 +105,17 @@ public class MotherActivity extends FragmentActivity {
     }
 
     @Override
+    protected void onPostCreate(@Nullable Bundle savedInstanceState) {
+        super.onPostCreate(savedInstanceState);
+        BeaconSounds.watch(getWindow()); // beacon: navigation sounds
+    }
+
+    /** beacon: whether this key press may make a navigation sound right now. */
+    protected boolean isBeaconSoundAllowed(KeyEvent event) {
+        return true;
+    }
+
+    @Override
     public boolean dispatchGenericMotionEvent(MotionEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             mScreensaverManager.enable();
@@ -134,6 +146,10 @@ public class MotherActivity extends FragmentActivity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event == null) { // handled
             return true;
+        }
+
+        if (isBeaconSoundAllowed(event)) {
+            BeaconSounds.key(event);
         }
 
         if (event.getAction() == KeyEvent.ACTION_DOWN) {

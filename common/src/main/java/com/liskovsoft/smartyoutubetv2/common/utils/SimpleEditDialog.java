@@ -10,6 +10,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconSounds;
 
 public class SimpleEditDialog {
     public interface OnChange {
@@ -89,6 +90,7 @@ public class SimpleEditDialog {
             MessageHelpers.showMessage(context, e.getMessage());
             return;
         }
+        BeaconSounds.watch(configDialog);
 
         configDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener((view) -> {
             String newValue = editField.getText().toString();

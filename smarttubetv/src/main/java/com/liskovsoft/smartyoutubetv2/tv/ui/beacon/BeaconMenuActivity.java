@@ -26,6 +26,7 @@ import androidx.core.widget.ImageViewCompat;
 import com.bumptech.glide.Glide;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconMenu;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconSounds;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
@@ -136,6 +137,7 @@ public class BeaconMenuActivity extends MotherActivity {
         View first = addRows(list);
 
         setContentView(root);
+        BeaconSounds.open();
 
         if (first != null) {
             first.post(first::requestFocus);

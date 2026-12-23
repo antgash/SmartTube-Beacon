@@ -37,4 +37,8 @@
     <string name="beacon_update_later" translatable="false">Later</string>
     <string name="beacon_update_more" translatable="false">and %d more</string>
     <string name="beacon_watch_next_recommended" translatable="false">Show Recommended in Continue watching</string>
+    <!-- beacon: navigation sounds, Settings > User interface -->
+    <string name="beacon_nav_sounds" translatable="false">Navigation sounds</string>
+    <string name="beacon_nav_sounds_volume" translatable="false">Navigation sounds volume</string>
+    <string name="beacon_nav_sounds_level" translatable="false">%1$d of %2$d</string>
 </resources>
