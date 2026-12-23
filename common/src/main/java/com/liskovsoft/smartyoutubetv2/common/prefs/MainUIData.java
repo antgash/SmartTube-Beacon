@@ -20,6 +20,7 @@ import java.util.List;
 public class MainUIData extends DataChangeBase implements ProfileChangeListener {
     private static final String MAIN_UI_DATA = "main_ui_data2";
     private static final String BEACON_STATIC_TITLES = "beacon_static_titles_v1";
+    private static final String BEACON_ONE_LINE_SUBTITLES = "beacon_one_line_subtitles_v1";
     public static final int CARD_PREVIEW_DISABLED = 0;
     public static final int CARD_PREVIEW_MUTED = 1;
     public static final int CARD_PREVIEW_FULL = 2;
@@ -440,7 +441,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mTopButtons = Helpers.parseInt(split, 13, TOP_BUTTON_DEFAULT);
         // 14
         mThumbQuality = Helpers.parseInt(split, 15, ClickbaitRemover.THUMB_QUALITY_DEFAULT);
-        mIsCardMultilineSubtitleEnabled = Helpers.parseBoolean(split, 16, true);
+        mIsCardMultilineSubtitleEnabled = Helpers.parseBoolean(split, 16, false); // beacon: no empty line at the bottom of the card panel
         mMenuItemsOrdered = Helpers.parseLongList(split, 17);
         mIsChannelsFilterEnabled = Helpers.parseBoolean(split, 18, true);
         mIsChannelSearchBarEnabled = Helpers.parseBoolean(split, 19, true);
@@ -493,6 +494,14 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             mIsCardTextAutoScrollEnabled = false;
             persistStateInt(); // saved right away so it can't be lost after the marker is set
             mPrefs.setProfileData(BEACON_STATIC_TITLES, "1");
+        }
+
+        // beacon: one line under the title, so the card panel has no empty space at the bottom. Same as above:
+        // switched off once for each saved profile, "Multiline subtitles" in Settings brings it back.
+        if (mPrefs.getProfileData(BEACON_ONE_LINE_SUBTITLES) == null) {
+            mIsCardMultilineSubtitleEnabled = false;
+            persistStateInt();
+            mPrefs.setProfileData(BEACON_ONE_LINE_SUBTITLES, "1");
         }
     }
 
