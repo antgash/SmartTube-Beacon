@@ -120,7 +120,7 @@ public final class BeaconDialogStyle {
     }
 
     /** [panel, pill] from the current colour scheme's browse theme. */
-    static int[] colors(Context base) {
+    public static int[] colors(Context base) {
         Context themed = base;
         try {
             MainUIData.ColorScheme scheme = MainUIData.instance(base).getColorScheme();

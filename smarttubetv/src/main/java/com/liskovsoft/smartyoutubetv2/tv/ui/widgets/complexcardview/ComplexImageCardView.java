@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview;
 
 import android.content.Context;
+import android.graphics.Canvas;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
@@ -14,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class ComplexImageCardView extends ImageCardView {
     private ComplexImageView mComplexImageView;
+    private BeaconCardPanel mPanel;
     private Handler mHandler;
     private boolean mIsCardTextAutoScrollEnabled;
     private boolean mIsBadgeEnabled;
@@ -40,6 +42,27 @@ public class ComplexImageCardView extends ImageCardView {
         mComplexImageView = findViewById(R.id.main_image_wrapper);
         mHandler = new Handler(Looper.getMainLooper());
         BeaconCardStyle.applyThumbStyle(mComplexImageView);
+    }
+
+    /**
+     * beacon: color of the shaded panel behind the text
+     */
+    public void setPanelColor(int color) {
+        if (mPanel == null) {
+            mPanel = new BeaconCardPanel(getResources());
+        }
+        if (mPanel.setColor(color)) {
+            invalidate();
+        }
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        if (mPanel != null) {
+            mPanel.draw(canvas, mComplexImageView, findViewById(R.id.info_field));
+        }
+
+        super.dispatchDraw(canvas);
     }
 
     private void enableTitleAnimation(boolean enable) {

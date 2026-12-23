@@ -25,6 +25,8 @@
     <color name="beacon_scheme_dark_bg">#181818</color>
     <color name="beacon_charcoal_panel">#2A2C31</color>
     <color name="beacon_charcoal_accent">#4A4E57</color>
+    <!-- Panel behind the card text: same as the circle on the current side menu section -->
+    <color name="beacon_card_panel">#1FFFFFFF</color>
     <color name="beacon_card_text">#D6D8DC</color>
     <color name="beacon_card_text_focused">#FFFFFF</color>
     <color name="beacon_search_bar">#33363B</color>
@@ -41,6 +43,7 @@
     <item name="beacon_search_glass" type="id" />
 
     <dimen name="beacon_thumb_radius">12dp</dimen>
+    <dimen name="beacon_card_panel_shadow">7dp</dimen>
     <dimen name="beacon_thumb_focus_ring">3dp</dimen>
     <dimen name="beacon_search_bar_width">310dp</dimen>
     <dimen name="beacon_search_mic_size">28dp</dimen>
