@@ -10,6 +10,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconSounds;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -57,6 +58,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         // beacon: the top bar's buttons are fixed in LumiTube (Anthony, Dec 21)
         //appendTopButtonsCategory(settingsPresenter);
         appendColorScheme(settingsPresenter);
+        appendBeaconSounds(settingsPresenter);
         if (Build.VERSION.SDK_INT > 19) {
             appendCardTextScrollSpeed(settingsPresenter);
         }
@@ -103,6 +105,23 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.color_scheme),
                 current != null ? getContext().getString(current.nameResId) : null,
                 option -> openBeaconThemePicker()));
+    }
+
+    /** beacon: navigation sounds like beacon's, on/off and volume */
+    private void appendBeaconSounds(AppDialogPresenter settingsPresenter) {
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.beacon_nav_sounds),
+                option -> BeaconSounds.setEnabled(getContext(), option.isSelected()),
+                BeaconSounds.isEnabled(getContext())));
+
+        List<OptionItem> options = new ArrayList<>();
+        int current = BeaconSounds.getLevel(getContext());
+        for (int i = 1; i <= BeaconSounds.LEVELS; i++) {
+            int level = i;
+            options.add(UiOptionItem.from(getContext().getString(R.string.beacon_nav_sounds_level, level, BeaconSounds.LEVELS),
+                    option -> BeaconSounds.setLevel(getContext(), level),
+                    level == current));
+        }
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.beacon_nav_sounds_volume), options);
     }
 
     private void openBeaconThemePicker() {
