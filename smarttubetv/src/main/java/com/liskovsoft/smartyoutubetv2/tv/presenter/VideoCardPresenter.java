@@ -23,6 +23,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconCardText;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconChannelNames;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -146,7 +147,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         Context context = cardView.getContext();
 
         cardView.setTitleText(video.getTitle());
-        cardView.setContentText(BeaconCardText.shorten(video.getSecondTitle()));
+        bindContentText(cardView, video);
         // Count progress that very close to zero. E.g. when user closed video immediately.
         cardView.setProgress(video.percentWatched > 0 && video.percentWatched < 1 ? 1 : Math.round(video.percentWatched));
         cardView.setBadgeText(
@@ -193,11 +194,38 @@ public class VideoCardPresenter extends LongClickPresenter {
                 .into(cardView.getMainImageView());
     }
 
+    /**
+     * beacon: short line under the title. A video posted by several channels shows only the first one.
+     */
+    private void bindContentText(ComplexImageCardView cardView, Video video) {
+        CharSequence text = BeaconCardText.shorten(video.getSecondTitle());
+        String sharedName = video.hasVideo() ? BeaconCardText.getSharedName(text) : null;
+        cardView.setTag(R.id.beacon_card_video, video);
+
+        if (sharedName == null) {
+            cardView.setContentText(text);
+            return;
+        }
+
+        String firstChannel = BeaconChannelNames.getKnown(cardView.getContext(), sharedName);
+        cardView.setContentText(BeaconCardText.keepFirstChannel(text, firstChannel));
+
+        if (firstChannel == null) {
+            BeaconChannelNames.find(cardView.getContext(), video.videoId, sharedName, name -> {
+                if (cardView.getTag(R.id.beacon_card_video) == video) { // the card may show another video by now
+                    cardView.setContentText(BeaconCardText.keepFirstChannel(text, name));
+                }
+            });
+        }
+    }
+
     @Override
     public void onUnbindViewHolder(Presenter.ViewHolder viewHolder) {
         super.onUnbindViewHolder(viewHolder);
 
         ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
+
+        cardView.setTag(R.id.beacon_card_video, null);
 
         // Remove references to images so that the garbage collector can free up memory.
         cardView.setBadgeImage(null);

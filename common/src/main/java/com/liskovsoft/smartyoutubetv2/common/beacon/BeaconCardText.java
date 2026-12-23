@@ -24,6 +24,15 @@ public final class BeaconCardText {
                     + SPACE + "+ago(?=" + SPACE + "*(?:•|$))",
             Pattern.CASE_INSENSITIVE);
 
+    /** YouTube puts a dot or a wide gap between the parts of the line */
+    private static final String GAP = "(?:" + SPACE + "*•|[\\s\\u00A0\\u2000-\\u200A\\u202F\\u3000]{2,}|[\\u2000-\\u200A\\u3000])";
+    /** A gap, the end, or a view count right after the name */
+    private static final Pattern NAME_END = Pattern.compile(
+            GAP + "|" + SPACE + "+(?=[\\d.,]+[KMB]?" + SPACE + "+(?:views?|\\d+" + SPACE + "*[a-z]+" + SPACE + "+ago))|$",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern AND_MORE = Pattern.compile("^(.+?) and \\d+ more$");
+    private static final String AND = " and ";
+
     private BeaconCardText() {
     }
 
@@ -45,6 +54,44 @@ public final class BeaconCardText {
         }
 
         return result;
+    }
+
+    /**
+     * The channel part of the line, if it may hold more than one channel: "HBO Max and HBO" or
+     * "Barack Obama and 3 more", but also a single channel like "Switch and Click". Otherwise null.
+     */
+    public static String getSharedName(CharSequence text) {
+        if (text == null) {
+            return null;
+        }
+
+        String name = getName(text);
+        return name.indexOf(AND) > 0 ? name : null;
+    }
+
+    /**
+     * The first channel, when the text alone is enough to tell. Otherwise null.
+     */
+    public static String getFirstChannel(String sharedName) {
+        Matcher more = AND_MORE.matcher(sharedName);
+        return more.find() ? more.group(1) : null;
+    }
+
+    /**
+     * Leaves only the first channel in the line. Does nothing if the line doesn't start with that channel.
+     */
+    public static CharSequence keepFirstChannel(CharSequence text, String firstChannel) {
+        if (text == null || firstChannel == null || firstChannel.isEmpty()) {
+            return text;
+        }
+
+        String name = getName(text);
+        return name.startsWith(firstChannel + AND) ? replace(text, firstChannel.length(), name.length(), "") : text;
+    }
+
+    private static String getName(CharSequence text) {
+        Matcher end = NAME_END.matcher(text);
+        return end.find() ? text.toString().substring(0, end.start()) : text.toString();
     }
 
     private static String shortUnit(String unit) {
