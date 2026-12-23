@@ -36,6 +36,7 @@
     <color name="beacon_search_pill_text_focused">#1A1F2B</color>
 
     <item name="beacon_thumb_ring" type="id" />
+    <item name="beacon_card_video" type="id" />
     <item name="beacon_search_bar" type="id" />
     <item name="beacon_mic_orb" type="id" />
     <item name="beacon_search_pill" type="id" />

@@ -36,6 +36,30 @@ public class BeaconCardTextTest {
         assertNull(BeaconCardText.shorten(null));
     }
 
+    @Test
+    public void keepsFirstChannel() {
+        checkFirst("Barack Obama and 3 more • 4.4M • 4mo ago", null, "Barack Obama • 4.4M • 4mo ago");
+        checkFirst("Barack Obama and 3 more    4.4M    4mo ago", null, "Barack Obama    4.4M    4mo ago");
+        checkFirst("Barack Obama and 3 more 4.4M 4mo ago", null, "Barack Obama 4.4M 4mo ago");
+        checkFirst("Bloomberg Television and Bloomberg Originals    1M    2d ago", "Bloomberg Television", "Bloomberg Television    1M    2d ago");
+        checkFirst("Switch and Click and HBO • 1M", "Switch and Click", "Switch and Click • 1M");
+        checkFirst("HBO Max and HBO", "HBO Max", "HBO Max");
+    }
+
+    @Test
+    public void keepsSingleChannelsWithAnd() {
+        checkFirst("Switch and Click    1.3M    2w ago", "Switch and Click", "Switch and Click    1.3M    2w ago");
+        checkFirst("bald and bankrupt • 1M", "bald and bankrupt", "bald and bankrupt • 1M");
+        checkFirst("Switch and Click • 1M", null, "Switch and Click • 1M"); // not known yet
+        assertNull(BeaconCardText.getSharedName("Bloomberg Television • 1M • 2d ago"));
+        assertNull(BeaconCardText.getSharedName(null));
+    }
+
+    private static void checkFirst(String text, String realName, String expected) {
+        String first = BeaconCardText.getFirstChannel(BeaconCardText.getSharedName(text));
+        assertEquals(expected, BeaconCardText.keepFirstChannel(text, first != null ? first : realName).toString());
+    }
+
     private static void check(String text, String expected) {
         assertEquals(expected, BeaconCardText.shorten(text).toString());
     }
