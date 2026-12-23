@@ -30,6 +30,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconDialogStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.BeaconCardIcons;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageCardView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
@@ -195,7 +196,8 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
 
     /**
-     * beacon: short line under the title. A video posted by several channels shows only the first one.
+     * beacon: short line under the title, with icons for the views and the time.
+     * A video posted by several channels shows only the first one.
      */
     private void bindContentText(ComplexImageCardView cardView, Video video) {
         CharSequence text = BeaconCardText.shorten(video.getSecondTitle());
@@ -203,17 +205,17 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.setTag(R.id.beacon_card_video, video);
 
         if (sharedName == null) {
-            cardView.setContentText(text);
+            cardView.setContentText(BeaconCardIcons.apply(text));
             return;
         }
 
         String firstChannel = BeaconChannelNames.getKnown(cardView.getContext(), sharedName);
-        cardView.setContentText(BeaconCardText.keepFirstChannel(text, firstChannel));
+        cardView.setContentText(BeaconCardIcons.apply(BeaconCardText.keepFirstChannel(text, firstChannel)));
 
         if (firstChannel == null) {
             BeaconChannelNames.find(cardView.getContext(), video.videoId, sharedName, name -> {
                 if (cardView.getTag(R.id.beacon_card_video) == video) { // the card may show another video by now
-                    cardView.setContentText(BeaconCardText.keepFirstChannel(text, name));
+                    cardView.setContentText(BeaconCardIcons.apply(BeaconCardText.keepFirstChannel(text, name)));
                 }
             });
         }
