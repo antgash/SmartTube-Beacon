@@ -57,6 +57,11 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         // beacon: the top bar's buttons are fixed in LumiTube (Anthony, Dec 21)
         //appendTopButtonsCategory(settingsPresenter);
         appendColorScheme(settingsPresenter);
+        // beacon: both scales sit right under the color scheme (Anthony, Dec 23)
+        appendScaleUI(settingsPresenter);
+        if (Build.VERSION.SDK_INT > 19) {
+            appendVideoGridScale(settingsPresenter);
+        }
         if (Build.VERSION.SDK_INT > 19) {
             appendCardTextScrollSpeed(settingsPresenter);
         }
@@ -66,10 +71,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         //appendCardTitleLines(settingsPresenter);
         appendChannelSortingCategory(settingsPresenter);
         //appendPlaylistsCategoryStyle(settingsPresenter);
-        appendScaleUI(settingsPresenter);
-        if (Build.VERSION.SDK_INT > 19) {
-            appendVideoGridScale(settingsPresenter);
-        }
         //appendTimeFormatCategory(settingsPresenter);
         appendMiscCategory(settingsPresenter);
 
