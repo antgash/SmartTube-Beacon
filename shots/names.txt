@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="HBO Max and HBO">HBO Max</string>
+    <string name="Switch and Click">Switch and Click</string>
+    <string name="Bloomberg Television and Bloomberg Originals">Bloomberg Television</string>
+</map>
