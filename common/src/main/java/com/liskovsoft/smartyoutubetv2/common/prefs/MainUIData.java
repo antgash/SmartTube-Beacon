@@ -19,6 +19,7 @@ import java.util.List;
 
 public class MainUIData extends DataChangeBase implements ProfileChangeListener {
     private static final String MAIN_UI_DATA = "main_ui_data2";
+    private static final String BEACON_STATIC_TITLES = "beacon_static_titles_v1";
     public static final int CARD_PREVIEW_DISABLED = 0;
     public static final int CARD_PREVIEW_MUTED = 1;
     public static final int CARD_PREVIEW_FULL = 2;
@@ -431,7 +432,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
         mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);
         mCardTitleLinesNum = Helpers.parseInt(split, 7, 1);
-        mIsCardTextAutoScrollEnabled = Helpers.parseBoolean(split, 8, true);
+        mIsCardTextAutoScrollEnabled = Helpers.parseBoolean(split, 8, false); // beacon: long titles stay still
         mIsUploadsOldLookEnabled = Helpers.parseBoolean(split, 9, false);
         mIsUploadsAutoLoadEnabled = Helpers.parseBoolean(split, 10, true);
         mCardTextScrollSpeed = Helpers.parseFloat(split, 11, 2);
@@ -485,6 +486,14 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         }
         
         updateDefaultValues();
+
+        // beacon: long titles no longer scroll. Switch it off once for each saved profile;
+        // it can still be turned back on in Settings.
+        if (mPrefs.getProfileData(BEACON_STATIC_TITLES) == null) {
+            mIsCardTextAutoScrollEnabled = false;
+            persistStateInt(); // saved right away so it can't be lost after the marker is set
+            mPrefs.setProfileData(BEACON_STATIC_TITLES, "1");
+        }
     }
 
     public void persistNow() {

@@ -242,7 +242,11 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mExitPip = findViewById(R.id.exit_pip);
         mPipTitle = findViewById(R.id.pip_title);
         mExitPip.setOnOrbClickedListener(v -> ViewManager.instance(getContext()).startView(PlaybackView.class));
-        ViewUtil.enableMarquee(mPipTitle);
+        if (mainUIData.isCardTextAutoScrollEnabled()) {
+            ViewUtil.enableMarquee(mPipTitle);
+        } else {
+            ViewUtil.disableMarquee(mPipTitle); // beacon: the layout asks for scrolling
+        }
         ViewUtil.setTextScrollSpeed(mPipTitle, mainUIData.getCardTextScrollSpeed());
         TooltipCompatHandler.setTooltipText(mExitPip, getContext().getString(R.string.return_to_background_video));
 
