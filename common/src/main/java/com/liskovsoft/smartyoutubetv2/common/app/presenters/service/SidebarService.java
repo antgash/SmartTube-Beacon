@@ -212,52 +212,26 @@ public class SidebarService implements ProfileChangeListener {
         }
     }
 
-    public void moveSectionUp(int sectionId) {
-        shiftSection(sectionId, -1);
-    }
-
-    public void moveSectionDown(int sectionId) {
-        shiftSection(sectionId, 1);
-    }
-
-    public boolean canMoveSectionUp(int sectionId) {
-        return canShiftSection(sectionId, -1);
-    }
-
-    public boolean canMoveSectionDown(int sectionId) {
-        return canShiftSection(sectionId, 1);
-    }
-
-    private boolean canShiftSection(int sectionId, int shift) {
-        int index = findPinnedItemIndex(sectionId);
-
-        // beacon: nothing moves below Settings, and Settings doesn't move
-        int settings = findPinnedItemIndex(MediaGroup.TYPE_SETTINGS);
-        if (sectionId == MediaGroup.TYPE_SETTINGS || (settings != -1 && index + shift == settings)) {
-            return false;
+    /**
+     * beacon: puts these sections in this order. Ids that aren't in the side menu are skipped, and items
+     * missing from the list keep their places.
+     */
+    public void setSectionOrder(List<Integer> sectionIds) {
+        List<Integer> slots = new java.util.ArrayList<>();
+        List<Video> items = new java.util.ArrayList<>();
+        for (int sectionId : sectionIds) {
+            int index = findPinnedItemIndex(sectionId);
+            if (index != -1) {
+                slots.add(index);
+                items.add(mPinnedItems.get(index));
+            }
         }
-
-        if (index != -1) {
-            return  index + shift >= 0 && index + shift < mPinnedItems.size();
+        Collections.sort(slots);
+        for (int i = 0; i < slots.size(); i++) {
+            mPinnedItems.set(slots.get(i), items.get(i));
         }
-
-        return false;
-    }
-
-    private void shiftSection(int sectionId, int shift) {
-        if (!canShiftSection(sectionId, shift)) {
-            return;
-        }
-
-        int index = findPinnedItemIndex(sectionId);
-
-        if (index != -1) {
-            Video current = mPinnedItems.get(index);
-            mPinnedItems.remove(current);
-
-            mPinnedItems.add(index + shift, current);
-            persistState();
-        }
+        keepSettingsLast();
+        persistState();
     }
 
     private int findPinnedItemIndex(int sectionId) {

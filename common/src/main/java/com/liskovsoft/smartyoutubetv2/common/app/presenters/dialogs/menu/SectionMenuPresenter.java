@@ -172,20 +172,15 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        if (mSection == null) {
+        if (mSection == null || !BrowsePresenter.instance(getContext()).isSectionMovable(mSection.getId())) {
             return;
         }
 
+        // beacon: picked up and moved in place, like beacon's dock (was Move section up / down)
         mDialogPresenter.appendSingleButton(
-                UiOptionItem.from(getContext().getString(R.string.move_section_up), optionItem -> {
-                    //mDialogPresenter.closeDialog();
-                    BrowsePresenter.instance(getContext()).moveSectionUp(mSection);
-                }));
-
-        mDialogPresenter.appendSingleButton(
-                UiOptionItem.from(getContext().getString(R.string.move_section_down), optionItem -> {
-                    //mDialogPresenter.closeDialog();
-                    BrowsePresenter.instance(getContext()).moveSectionDown(mSection);
+                UiOptionItem.from(getContext().getString(R.string.beacon_rearrange), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    BrowsePresenter.instance(getContext()).rearrangeSection(mSection);
                 }));
     }
 
@@ -284,7 +279,6 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
 
         MainUIData mainUIData = MainUIData.instance(getContext());
 
-        mIsMoveSectionEnabled = mainUIData.isMenuItemEnabled(MainUIData.MENU_ITEM_MOVE_SECTION_UP);
         mIsMoveSectionEnabled = mainUIData.isMenuItemEnabled(MainUIData.MENU_ITEM_MOVE_SECTION_DOWN);
         mIsRenameSectionEnabled = mainUIData.isMenuItemEnabled(MainUIData.MENU_ITEM_RENAME_SECTION);
     }

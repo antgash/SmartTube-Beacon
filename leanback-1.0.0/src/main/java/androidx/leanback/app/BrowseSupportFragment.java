@@ -1621,7 +1621,27 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         updateTitleViewVisibility();
     }
 
+    private boolean mPageHeld;
+
+    /**
+     * beacon: keeps the current page while its section is being moved in the side menu. The selected position
+     * follows a move one frame late, so for a moment it can point at the neighbour and load that page instead.
+     */
+    protected final void holdPage(boolean hold) {
+        if (mPageHeld == hold) {
+            return;
+        }
+        mPageHeld = hold;
+        if (!hold && mHeadersSupportFragment != null && mMainFragmentAdapter != null
+                && mAdapter != null && mSelectedPosition < mAdapter.size()) {
+            replaceMainFragment(mSelectedPosition);
+        }
+    }
+
     private void replaceMainFragment(int position) {
+        if (mPageHeld) {
+            return;
+        }
         if (createMainFragment(mAdapter, position)) {
             swapToMainFragment();
             expandMainFragment(!(mCanShowHeaders && mShowingHeaders));
