@@ -13,10 +13,9 @@ pages(){
 ui(){ go; sleep 35; k 21 21; for i in $(seq 1 16); do adb shell input keyevent 20; sleep 0.5; done; k 22; sleep 2; k 20 20 20 20 20 20 20 22 20 20 20; }
 adb logcat -c
 go; sleep 40; adb shell am force-stop $P
-pages a-1.0
-ui; s b-row; k 23; s b-list; k 20 20 20 20 20 23; s b-picked; k 4 4; sleep 5; s b-closing; sleep 25; s b-relaunched
+ui; k 23 20 20 20 20 20 20 20 20 20; s b-list; k 23; s b-picked; k 4 4; sleep 30; s b-relaunched
 pages c-1.5
-ui; s d-row; k 23; for i in 1 2 3 4 5 6 7 8; do k 19; done; k 23; s d-picked; k 4 4; sleep 25; s d-relaunched
+ui; k 23 20; s d-list; k 23; s d-picked; k 4 4; sleep 30; s d-relaunched
 pages e-0.7
 adb logcat -d -s AndroidRuntime:E > shots/crash.txt
 adb shell "run-as $P sh -c 'grep -rho \"[^>]*card_text_scale[^/]*\" shared_prefs'" > shots/prefs.txt
