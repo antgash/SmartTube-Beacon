@@ -21,6 +21,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private static final String MAIN_UI_DATA = "main_ui_data2";
     private static final String BEACON_STATIC_TITLES = "beacon_static_titles_v1";
     private static final String BEACON_ONE_LINE_SUBTITLES = "beacon_one_line_subtitles_v1";
+    private static final String BEACON_CARD_TEXT_SCALE = "beacon_card_text_scale"; // own key, so upstream can add fields to MAIN_UI_DATA
     public static final int CARD_PREVIEW_DISABLED = 0;
     public static final int CARD_PREVIEW_MUTED = 1;
     public static final int CARD_PREVIEW_FULL = 2;
@@ -102,6 +103,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private int mCardTitleLinesNum;
     private float mUIScale;
     private float mVideoGridScale;
+    private float mCardTextScale;
     private final List<ColorScheme> mColorSchemes = new ArrayList<>();
     private int mColorSchemeIndex;
     private int mChannelCategorySorting;
@@ -191,6 +193,19 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mVideoGridScale = scale;
 
         persistState();
+    }
+
+    /**
+     * beacon: size of the title and the line under it on video cards. 1.0 is the normal size.
+     */
+    public float getCardTextScale() {
+        return mCardTextScale;
+    }
+
+    public void setCardTextScale(float scale) {
+        mCardTextScale = scale;
+        mPrefs.setProfileData(BEACON_CARD_TEXT_SCALE, String.valueOf(scale));
+        onDataChange();
     }
 
     public float getUIScale() {
@@ -428,6 +443,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
         mVideoGridScale = Math.round(Helpers.parseFloat(split, 1, 1.0f) * 10) / 10f; // beacon: 0.1 steps only (1.25 and 1.35 are gone)
         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
+        mCardTextScale = Helpers.parseFloat(mPrefs.getProfileData(BEACON_CARD_TEXT_SCALE), 1.0f);
         mColorSchemeIndex = Helpers.parseInt(split, 3, 0); // beacon: Charcoal
         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
         mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);

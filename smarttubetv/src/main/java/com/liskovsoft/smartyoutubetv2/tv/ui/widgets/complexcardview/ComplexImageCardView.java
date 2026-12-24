@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.widget.ImageView.ScaleType;
 import android.widget.TextView;
 import androidx.leanback.widget.ImageCardView;
@@ -178,6 +179,25 @@ public class ComplexImageCardView extends ImageCardView {
 
         contentView.setMaxLines(lines);
         contentView.setLines(lines);
+    }
+
+    /**
+     * beacon: resizes the text under the thumbnail. Multiplies the current size, so call it once per card.
+     */
+    public void setTextScale(float scale) {
+        if (scale == 1.0f) {
+            return;
+        }
+
+        float spToPx = getResources().getDisplayMetrics().scaledDensity;
+
+        for (int id : new int[] {R.id.title_text, R.id.content_text}) {
+            TextView view = findViewById(id);
+            if (view != null) {
+                // In sp: MarqueeTextViewCompat hands the bare number to its scrolling copy, which reads it as sp
+                view.setTextSize(TypedValue.COMPLEX_UNIT_SP, view.getTextSize() / spToPx * scale);
+            }
+        }
     }
 
     public void enableBadge(boolean enabled) {

@@ -63,6 +63,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         if (Build.VERSION.SDK_INT > 19) {
             appendVideoGridScale(settingsPresenter);
         }
+        appendCardTextScale(settingsPresenter);
         appendBeaconSounds(settingsPresenter);
         if (Build.VERSION.SDK_INT > 19) {
             appendCardTextScrollSpeed(settingsPresenter);
@@ -307,6 +308,22 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.video_grid_scale), options);
+    }
+
+    /** beacon: size of the text under the videos */
+    private void appendCardTextScale(AppDialogPresenter settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (float scale : new float[] {0.7f, 0.8f, 0.9f, 1.0f, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f}) {
+            options.add(UiOptionItem.from(String.format("%sx", scale),
+                    optionItem -> {
+                        mMainUIData.setCardTextScale(scale);
+                        mApplyNow = true;
+                    },
+                    Helpers.floatEquals(scale, mMainUIData.getCardTextScale())));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.beacon_card_text_scale), options);
     }
 
     private void appendTimeFormatCategory(AppDialogPresenter settingsPresenter) {
