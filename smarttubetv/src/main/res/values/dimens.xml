@@ -111,7 +111,7 @@
     <dimen name="lb_basic_card_info_padding">6dp</dimen>
     <dimen name="lb_basic_card_info_text_margin">2dp</dimen>
     <dimen name="lb_basic_card_title_text_size">17sp</dimen> <!-- beacon: was 16sp -->
-    <dimen name="lb_basic_card_content_text_size">14sp</dimen> <!-- beacon: was 12sp -->
+    <dimen name="lb_basic_card_content_text_size">12sp</dimen> <!-- beacon: the line under a video title, ~30% smaller than it -->
     <dimen name="lb_basic_card_info_badge_size">16dp</dimen>
 
     <!-- Elements below aren't used in the app -->
