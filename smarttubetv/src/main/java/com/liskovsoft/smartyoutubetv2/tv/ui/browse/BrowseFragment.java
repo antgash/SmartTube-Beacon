@@ -33,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconSectionMover;
 import com.liskovsoft.smartyoutubetv2.tv.ui.beacon.BeaconSplash;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
@@ -57,6 +58,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
     private CrashRestorer mCrashRestorer;
+    private BeaconSectionMover mSectionMover;
+    private final Runnable mReleaseAfterMove = this::releaseAfterMove;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -246,6 +249,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 }
         );
 
+        ((ExtendedHeadersSupportFragment) getHeadersSupportFragment()).setOnRailKeyListener(
+                event -> mSectionMover != null && mSectionMover.onKey(event));
+
         setOnSearchClickedListener(view -> SearchPresenter.instance(getContext()).startSearch(null));
     }
 
@@ -396,14 +402,49 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             return;
         }
 
+        cancelRearrange();
         mSections.remove(section.getId());
         removeHeader(section);
     }
 
     @Override
     public void removeAllSections() {
+        cancelRearrange();
         mSections.clear();
         mSectionRowAdapter.clear();
+    }
+
+    /** beacon: Up/Down move the section in place, OK puts it down, Back puts it back. */
+    @Override
+    public void rearrangeSection(BrowseSection section) {
+        if (section == null || getActivity() == null || mSections.get(section.getId()) == null) {
+            return;
+        }
+
+        cancelRearrange();
+        mSectionMover = new BeaconSectionMover(getActivity(), mBrowsePresenter,
+                getHeadersSupportFragment().getVerticalGridView(), mSectionRowAdapter,
+                () -> mHandler.postDelayed(mReleaseAfterMove, 250)); // once the menu has settled
+        // the page stays as it is, and side menu rebuilds wait, until the section is put down
+        holdPage(true);
+        mBrowsePresenter.beaconHoldSections(true);
+        if (!mSectionMover.pickUp(indexOf(section.getId()))) {
+            releaseAfterMove();
+        }
+    }
+
+    private void cancelRearrange() {
+        if (mSectionMover != null) {
+            mSectionMover.putDown(false);
+            releaseAfterMove();
+        }
+    }
+
+    private void releaseAfterMove() {
+        mHandler.removeCallbacks(mReleaseAfterMove);
+        mSectionMover = null;
+        holdPage(false);
+        mBrowsePresenter.beaconHoldSections(false);
     }
 
     @Override
@@ -559,6 +600,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     @Override
     public void onPause() {
         super.onPause();
+
+        cancelRearrange();
 
         if (!mIsFragmentCreated) {
             mBrowsePresenter.onViewPaused();

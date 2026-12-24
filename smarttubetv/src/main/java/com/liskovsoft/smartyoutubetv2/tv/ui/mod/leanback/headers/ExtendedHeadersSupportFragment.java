@@ -21,7 +21,13 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
         void onHeaderLongPressed(RowHeaderPresenter.ViewHolder viewHolder, Row row);
     }
 
+    /** beacon: sees each key pressed on the side menu first; true = used. */
+    public interface OnRailKeyListener {
+        boolean onRailKey(KeyEvent event);
+    }
+
     private OnHeaderLongPressedListener mOnHeaderLongPressedListener;
+    private OnRailKeyListener mOnRailKeyListener;
 
     public ExtendedHeadersSupportFragment() {
         Helpers.setField(this, "mAdapterListener", mCustomAdapterListener);
@@ -29,6 +35,15 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
 
     public void setOnHeaderLongPressedListener(OnHeaderLongPressedListener listener) {
         mOnHeaderLongPressedListener = listener;
+    }
+
+    public void setOnRailKeyListener(OnRailKeyListener listener) {
+        mOnRailKeyListener = listener;
+    }
+
+    @Override
+    protected boolean onRailKey(KeyEvent event) {
+        return mOnRailKeyListener != null && mOnRailKeyListener.onRailKey(event);
     }
 
     private final ItemBridgeAdapter.AdapterListener mCustomAdapterListener =

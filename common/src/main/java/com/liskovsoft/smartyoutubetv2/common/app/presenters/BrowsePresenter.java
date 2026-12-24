@@ -549,16 +549,22 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         return items.contains(item);
     }
 
-    public void moveSectionUp(BrowseSection section) {
-        mCurrentSection = section; // move current focus
-        getSidebarService().moveSectionUp(section.getId());
-        updateSections();
+    /** beacon: Settings stays last, and items that aren't saved in the side menu (Update) stay on top. */
+    public boolean isSectionMovable(int sectionId) {
+        return sectionId != MediaGroup.TYPE_SETTINGS && getSidebarService().isSectionPinned(sectionId);
     }
 
-    public void moveSectionDown(BrowseSection section) {
-        mCurrentSection = section; // move current focus
-        getSidebarService().moveSectionDown(section.getId());
-        updateSections();
+    /** beacon: picks the section up in the side menu, to be moved with the arrow keys. */
+    public void rearrangeSection(BrowseSection section) {
+        if (getView() != null) {
+            getView().rearrangeSection(section);
+        }
+    }
+
+    /** beacon: the side menu already shows this order, so it isn't rebuilt (that would reload the page). */
+    public void saveSectionOrder(List<Integer> sectionIds) {
+        getSidebarService().setSectionOrder(sectionIds);
+        sortSections();
     }
 
     public void renameSection(BrowseSection section) {

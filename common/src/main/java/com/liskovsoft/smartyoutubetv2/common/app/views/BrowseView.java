@@ -22,4 +22,5 @@ public interface BrowseView {
     void focusOnContent();
     boolean isEmpty();
     void updateBadge();
+    void rearrangeSection(BrowseSection section);
 }

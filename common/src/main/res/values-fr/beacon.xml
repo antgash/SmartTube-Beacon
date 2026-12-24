@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- beacon: moving a side menu section in place; same words as beacon's dock -->
+<resources>
+    <string name="beacon_rearrange">Réorganiser</string>
+    <string name="beacon_rearrange_keys">Haut / Bas</string>
+    <string name="beacon_rearrange_move">" pour déplacer   ·   "</string>
+    <string name="beacon_rearrange_place">" pour poser   ·   "</string>
+    <string name="beacon_rearrange_back">Retour</string>
+    <string name="beacon_rearrange_cancel">" pour annuler"</string>
+</resources>

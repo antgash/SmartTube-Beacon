@@ -397,8 +397,7 @@ public class BeaconMenuActivity extends MotherActivity {
         put(com.liskovsoft.smartyoutubetv2.common.R.string.refresh_section, R.drawable.beacon_mi_refresh, GROUP_TOP);
         put(com.liskovsoft.smartyoutubetv2.common.R.string.unpin_from_sidebar, R.drawable.beacon_mi_unpin, GROUP_TOP);
         put(com.liskovsoft.smartyoutubetv2.common.R.string.mark_all_channels_watched, R.drawable.beacon_mi_check_circle, GROUP_TOP);
-        put(com.liskovsoft.smartyoutubetv2.common.R.string.move_section_up, R.drawable.beacon_mi_arrow_up, GROUP_MOVE);
-        put(com.liskovsoft.smartyoutubetv2.common.R.string.move_section_down, R.drawable.beacon_mi_arrow_down, GROUP_MOVE);
+        put(com.liskovsoft.smartyoutubetv2.common.R.string.beacon_rearrange, R.drawable.beacon_mi_rearrange, GROUP_MOVE);
         put(com.liskovsoft.smartyoutubetv2.common.R.string.rename_section, R.drawable.beacon_mi_rename, GROUP_MOVE);
 
         // more

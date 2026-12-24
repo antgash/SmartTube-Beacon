@@ -210,7 +210,7 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         });
         // beacon: holding Up stops on the first section; a fresh press goes on up to the top bar
         // (profile, search).
-        listView.setOnKeyInterceptListener(event -> mRailMode
+        listView.setOnKeyInterceptListener(event -> onRailKey(event) || mRailMode
                 && event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_UP
                 && event.getAction() == android.view.KeyEvent.ACTION_DOWN
                 && event.getRepeatCount() > 0
@@ -220,6 +220,11 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
             applyRailBackground(listView);
         }
         updateListViewVisibility();
+    }
+
+    /** beacon: sees each key pressed on the side menu first; true = used. */
+    protected boolean onRailKey(android.view.KeyEvent event) {
+        return false;
     }
 
     private void updateListViewVisibility() {

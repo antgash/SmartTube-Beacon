@@ -123,13 +123,22 @@ public final class BeaconSounds {
         play(Tone.BACK, 0.6f);
     }
 
+    /** A picked up item slid along: same tick as moving the selection, a little higher (as in beacon). */
+    public static void slide() {
+        move(1.3f);
+    }
+
     private static void move() {
+        move(1f);
+    }
+
+    private static void move(float pitch) {
         long now = SystemClock.elapsedRealtime();
         if (now - sLastArrow > MOVE_WINDOW_MS || now - sLastMove < MOVE_GAP_MS) {
             return;
         }
         sLastMove = now;
-        play(Tone.MOVE, 0.55f);
+        play(Tone.MOVE, 0.55f, pitch);
     }
 
     // ---------------------------------------------------------------- settings
@@ -173,6 +182,10 @@ public final class BeaconSounds {
     // ---------------------------------------------------------------- playing
 
     private static void play(Tone tone, float volume) {
+        play(tone, volume, 1f);
+    }
+
+    private static void play(Tone tone, float volume, float pitch) {
         if (!sEnabled || sPool == null) {
             return;
         }
@@ -187,7 +200,7 @@ public final class BeaconSounds {
         float gain = (float) Math.pow(sLevel / (float) LEVELS, 1.5);
         float duck = sAudio != null && sAudio.isMusicActive() ? 0.55f : 1f;
         float v = Math.min(1f, volume * 1.45f * gain * duck);
-        sPool.play(id, v, v, 1, 0, 1f);
+        sPool.play(id, v, v, 1, 0, pitch);
     }
 
     @SuppressWarnings("deprecation")

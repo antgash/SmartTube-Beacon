@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- beacon: moving a side menu section in place; same words as beacon's dock -->
+<resources>
+    <string name="beacon_rearrange">Atur ulang</string>
+    <string name="beacon_rearrange_keys">Atas / Bawah</string>
+    <string name="beacon_rearrange_move">" untuk memindah   ·   "</string>
+    <string name="beacon_rearrange_place">" untuk menaruh   ·   "</string>
+    <string name="beacon_rearrange_back">Kembali</string>
+    <string name="beacon_rearrange_cancel">" untuk batal"</string>
+</resources>
