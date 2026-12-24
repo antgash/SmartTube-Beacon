@@ -64,6 +64,11 @@ public class BeaconCardTextTest {
         checkParts("Top 10 • 2d ago", "Top 10", null, "2d ago");
         checkParts("Studio 54", "Studio 54", null, null);
         checkParts("1984", "1984", null, null);
+        checkParts("Drama • 1976", "Drama • 1976", null, null);
+        checkParts("Drama     1976", "Drama     1976", null, null);
+        checkParts("NASA • 1,976", "NASA", "1,976", null);
+        checkParts("NASA • 976", "NASA", "976", null);
+        checkParts("NASA • 1976 • 2d ago", "NASA", "1976", "2d ago");
         checkParts("Playlist • 50 videos", "Playlist • 50 videos", null, null);
         checkParts("Канал • 17 тыс. просмотров • 3 года назад", "Канал • 17 тыс. просмотров • 3 года назад", null, null);
         checkParts("", "", null, null);

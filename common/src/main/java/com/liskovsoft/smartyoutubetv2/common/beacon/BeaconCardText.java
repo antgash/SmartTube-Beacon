@@ -39,6 +39,8 @@ public final class BeaconCardText {
     private static final String BREAK = "(^|" + BLANK + "{2,}|[•·∙⋅])";
     private static final Pattern TIME_PART = Pattern.compile(
             BREAK + "((?:Streamed |Premiered )?\\d+(?:s|min|h|d|w|mo|yr)" + SPACE + "+ago)" + BLANK + "*$");
+    /** YouTube writes view counts of that size as 1.9K or 1,976 */
+    private static final Pattern YEAR = Pattern.compile("(?:18|19|20)\\d{2}");
     private static final Pattern VIEWS_PART = Pattern.compile(
             BREAK + "(No views|\\d[\\d.,]*" + SPACE + "?[KMB]?(?:" + SPACE + "+watching)?)" + BLANK + "*$",
             Pattern.CASE_INSENSITIVE);
@@ -112,8 +114,9 @@ public final class BeaconCardText {
     public static int[] findViews(CharSequence text) {
         int[] time = findTime(text);
         int[] views = find(VIEWS_PART, text, time != null ? time[0] : text != null ? text.length() : 0);
-        // A lone number at the start, with no time after it, isn't necessarily a view count
-        return views != null && time == null && views[1] == 0 ? null : views;
+        // With no time after it, a lone number at the start or a movie's release year isn't a view count
+        return views != null && time == null
+                && (views[1] == 0 || YEAR.matcher(text.subSequence(views[1], views[2])).matches()) ? null : views;
     }
 
     private static int[] find(Pattern pattern, CharSequence text, int end) {
