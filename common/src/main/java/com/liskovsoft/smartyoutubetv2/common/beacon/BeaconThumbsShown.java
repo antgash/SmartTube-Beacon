@@ -57,6 +57,16 @@ public final class BeaconThumbsShown {
         return rowWidth / (shown * perVideo) - spacing;
     }
 
+    /** Whole cards in a row. The row stops here at its end, so the first card always lines up with the title. */
+    public static int getRowWholeCards(float shown, int perVideo) {
+        return Math.max(1, (int) (shown * perVideo));
+    }
+
+    /** Where the selected card stays while a row scrolls (0 is the first place): the middle, or the place before it */
+    public static int getRowFocusPlace(int wholeCards) {
+        return (wholeCards - 1) / 2;
+    }
+
     public static float getGridCardWidth(float gridWidth, float spacing, float shown, int perVideo) {
         return gridWidth / (getGridShown(shown) * perVideo) - spacing;
     }

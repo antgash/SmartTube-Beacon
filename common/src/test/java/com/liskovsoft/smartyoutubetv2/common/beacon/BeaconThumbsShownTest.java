@@ -55,6 +55,16 @@ public class BeaconThumbsShownTest {
     }
 
     @Test
+    public void selectedCardStaysOnAWholePlace() {
+        assertEquals(6, BeaconThumbsShown.getRowWholeCards(6, 1));
+        assertEquals(3, BeaconThumbsShown.getRowWholeCards(3.5f, 1));
+        assertEquals(7, BeaconThumbsShown.getRowWholeCards(3.5f, 2));
+        assertEquals(1, BeaconThumbsShown.getRowFocusPlace(3)); // the middle one
+        assertEquals(0, BeaconThumbsShown.getRowFocusPlace(2));
+        assertEquals(2, BeaconThumbsShown.getRowFocusPlace(6));
+    }
+
+    @Test
     public void twoShortsPerVideo() {
         assertEquals(1, BeaconThumbsShown.getPerVideo(520, 520, 30));
         assertEquals(2, BeaconThumbsShown.getPerVideo(520, 240, 30));
