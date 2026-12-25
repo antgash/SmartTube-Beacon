@@ -517,4 +517,4 @@ public class MediaServiceManager implements OnAccountChange {
             stateService.setHistoryBroken(isBroken);
         }
     }
-}
+}
