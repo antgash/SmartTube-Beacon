@@ -97,11 +97,6 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
     }
 
     @Override
-    protected void centerGrid() {
-        // setupGridPadding() centers the cards on this page
-    }
-
-    @Override
     public void onDestroyView() {
         cancelTitleAnimation();
         mTitle = null;
@@ -159,8 +154,8 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
 
         Resources res = getResources();
         int columns = getGridPresenter().getNumberOfColumns();
-        int cardWidth = GridFragmentHelper.getCardDimensPx(
-                getContext(), R.dimen.card_width, R.dimen.card_height, GridFragmentHelper.getGridScale(getContext())).first;
+        int cardWidth = GridFragmentHelper.getGridCardDimensPx(
+                getContext(), R.dimen.card_width, R.dimen.card_height).first;
         int cardsWidth = columns * cardWidth + (columns - 1) * res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
         int side = Math.max(browseGrid.getPaddingLeft(), (res.getDisplayMetrics().widthPixels - cardsWidth) / 2);
 

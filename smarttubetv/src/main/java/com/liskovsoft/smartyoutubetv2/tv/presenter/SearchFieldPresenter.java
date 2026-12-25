@@ -99,10 +99,7 @@ public class SearchFieldPresenter extends Presenter {
     }
 
     private Pair<Integer, Integer> getCardDimensPx(Context context) {
-        return GridFragmentHelper.getCardDimensPx(
-                context, R.dimen.channel_card_width,
-                R.dimen.channel_card_height,
-                GridFragmentHelper.getGridScale(context),
-                true);
+        return GridFragmentHelper.getChannelListCardDimensPx(
+                context, R.dimen.channel_card_width, R.dimen.channel_card_height);
     }
 }
