@@ -344,7 +344,7 @@ public class MediaServiceManager implements OnAccountChange {
 
         MainUIData mainUIData = MainUIData.instance(context);
 
-        boolean isScaledUIEnabled = mainUIData.getUIScale() < 0.8f || mainUIData.getVideoGridScale() < 0.8f;
+        boolean isScaledUIEnabled = mainUIData.getUIScale() < 0.8f || mainUIData.getThumbsShown() >= 4;
         int minScaledSize = isGrid ? MIN_SCALED_GRID_GROUP_SIZE : MIN_SCALED_ROW_GROUP_SIZE;
         int minSize = isGrid ? MIN_GRID_GROUP_SIZE : MIN_ROW_GROUP_SIZE;
         boolean groupTooSmall = isScaledUIEnabled ? totalSize < minScaledSize : totalSize < minSize;

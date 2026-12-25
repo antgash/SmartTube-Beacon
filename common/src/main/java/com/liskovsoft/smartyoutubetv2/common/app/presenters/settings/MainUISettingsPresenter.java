@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Build;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconThumbsShown;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -61,7 +62,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         // beacon: both scales sit right under the color scheme (Anthony, Dec 23)
         appendScaleUI(settingsPresenter);
         if (Build.VERSION.SDK_INT > 19) {
-            appendVideoGridScale(settingsPresenter);
+            appendThumbsShown(settingsPresenter);
         }
         appendCardTextScale(settingsPresenter);
         appendBeaconSounds(settingsPresenter);
@@ -295,19 +296,20 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.card_text_scroll_factor), options);
     }
 
-    private void appendVideoGridScale(AppDialogPresenter settingsPresenter) {
+    /** beacon: how many videos fit across the screen, instead of SmartTube's video grid scale (Anthony, Dec 25) */
+    private void appendThumbsShown(AppDialogPresenter settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
-        for (float scale : new float[] {0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f}) {
-            options.add(UiOptionItem.from(String.format("%sx", scale),
+        for (float shown : BeaconThumbsShown.getSteps()) {
+            options.add(UiOptionItem.from(BeaconThumbsShown.format(shown),
                     optionItem -> {
-                        mMainUIData.setVideoGridScale(scale);
+                        mMainUIData.setThumbsShown(shown);
                         mApplyNow = true; // beacon: relaunch on close instead of asking for a restart
                     },
-                    Helpers.floatEquals(scale, mMainUIData.getVideoGridScale())));
+                    Helpers.floatEquals(shown, mMainUIData.getThumbsShown())));
         }
 
-        settingsPresenter.appendRadioCategory(getContext().getString(R.string.video_grid_scale), options);
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.beacon_thumbs_shown), options);
     }
 
     /** beacon: size of the text under the videos */

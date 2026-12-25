@@ -246,11 +246,12 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
     
     protected Pair<Integer, Integer> getCardDimensPx(Context context) {
-        return GridFragmentHelper.getCardDimensPx(context, R.dimen.card_width, R.dimen.card_height, getScale(context));
+        return getCardDimensPx(context, R.dimen.card_width, R.dimen.card_height);
     }
 
-    protected float getScale(Context context) {
-        return mIsGrid ? GridFragmentHelper.getGridScale(context) : MainUIData.instance(context).getVideoGridScale();
+    protected final Pair<Integer, Integer> getCardDimensPx(Context context, int widthResId, int heightResId) {
+        return mIsGrid ? GridFragmentHelper.getGridCardDimensPx(context, widthResId, heightResId)
+                : GridFragmentHelper.getRowCardDimensPx(context, widthResId, heightResId);
     }
 
     protected boolean isCardTextAutoScrollEnabled(Context context) {

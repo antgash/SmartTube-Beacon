@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.Build;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconThumbsShown;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
@@ -21,6 +22,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private static final String MAIN_UI_DATA = "main_ui_data2";
     private static final String BEACON_STATIC_TITLES = "beacon_static_titles_v1";
     private static final String BEACON_ONE_LINE_SUBTITLES = "beacon_one_line_subtitles_v1";
+    private static final String BEACON_THUMBS_SHOWN = "beacon_thumbs_shown";
     private static final String BEACON_CARD_TEXT_SCALE = "beacon_card_text_scale"; // own key, so upstream can add fields to MAIN_UI_DATA
     public static final int CARD_PREVIEW_DISABLED = 0;
     public static final int CARD_PREVIEW_MUTED = 1;
@@ -104,6 +106,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private float mUIScale;
     private float mVideoGridScale;
     private float mCardTextScale;
+    private float mThumbsShown;
     private final List<ColorScheme> mColorSchemes = new ArrayList<>();
     private int mColorSchemeIndex;
     private int mChannelCategorySorting;
@@ -193,6 +196,20 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mVideoGridScale = scale;
 
         persistState();
+    }
+
+    /**
+     * beacon: how many videos fit across the screen, 6 to 2 with halves. Replaces the video grid scale.
+     */
+    public float getThumbsShown() {
+        // Android 4.4 can't place cards of other sizes (see above), the setting is hidden there
+        return Build.VERSION.SDK_INT <= 19 ? 2.5f : mThumbsShown;
+    }
+
+    public void setThumbsShown(float shown) {
+        mThumbsShown = shown;
+        mPrefs.setProfileData(BEACON_THUMBS_SHOWN, String.valueOf(shown));
+        onDataChange();
     }
 
     /**
@@ -443,6 +460,13 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
         mVideoGridScale = Math.round(Helpers.parseFloat(split, 1, 1.0f) * 10) / 10f; // beacon: 0.1 steps only (1.25 and 1.35 are gone)
         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
+        String thumbsShown = mPrefs.getProfileData(BEACON_THUMBS_SHOWN);
+        if (thumbsShown != null) {
+            mThumbsShown = BeaconThumbsShown.normalize(Helpers.parseFloat(thumbsShown, BeaconThumbsShown.DEFAULT));
+        } else { // first start with this setting: stay close to the size this profile had
+            mThumbsShown = BeaconThumbsShown.fromOldScale(mVideoGridScale, mUIScale);
+            mPrefs.setProfileData(BEACON_THUMBS_SHOWN, String.valueOf(mThumbsShown));
+        }
         mCardTextScale = Helpers.parseFloat(mPrefs.getProfileData(BEACON_CARD_TEXT_SCALE), 1.0f);
         mColorSchemeIndex = Helpers.parseInt(split, 3, 0); // beacon: Charcoal
         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
