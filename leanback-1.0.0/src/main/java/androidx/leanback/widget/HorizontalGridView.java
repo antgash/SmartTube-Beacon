@@ -63,6 +63,7 @@ public class HorizontalGridView extends BaseGridView {
     private int mHighFadeShaderLength;
     private int mHighFadeShaderOffset;
     private Rect mTempRect = new Rect();
+    private boolean mHideScrolledOut; // MOD: beacon
 
     public HorizontalGridView(Context context) {
         this(context, null);
@@ -247,6 +248,30 @@ public class HorizontalGridView extends BaseGridView {
      */
     public final int getFadingRightEdgeOffset() {
         return mHighFadeShaderOffset;
+    }
+
+    /**
+     * MOD: beacon: don't draw items that are entirely before the first visible position.
+     * Otherwise their end shows inside the start padding.
+     */
+    public final void setHideScrolledOut(boolean hide) {
+        if (mHideScrolledOut != hide) {
+            mHideScrolledOut = hide;
+            invalidate();
+        }
+    }
+
+    @Override
+    public boolean drawChild(Canvas canvas, View child, long drawingTime) {
+        if (mHideScrolledOut) {
+            boolean scrolledOut = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+                    ? child.getLeft() >= getWidth() - getPaddingRight() + getHorizontalSpacing()
+                    : child.getRight() <= getPaddingLeft() - getHorizontalSpacing();
+            if (scrolledOut) {
+                return false;
+            }
+        }
+        return super.drawChild(canvas, child, drawingTime);
     }
 
     private boolean needsFadingLowEdge() {

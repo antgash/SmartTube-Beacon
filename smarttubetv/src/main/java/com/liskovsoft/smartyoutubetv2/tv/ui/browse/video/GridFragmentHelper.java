@@ -10,6 +10,8 @@ import android.util.DisplayMetrics;
 import android.util.Pair;
 import android.view.WindowManager;
 
+import androidx.leanback.widget.HorizontalGridView;
+
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
@@ -131,6 +133,38 @@ public class GridFragmentHelper {
      */
     public static Pair<Integer, Integer> getRowCardDimensPx(Context context, int cardWidthResId, int cardHeightResId) {
         return getCardDimensPx(context, cardWidthResId, cardHeightResId, isBrowseScreen(context) ? TYPE_BROWSE_ROW : TYPE_ROW);
+    }
+
+    /**
+     * beacon: a scrolled row moves by whole cards, so the first one always lines up with the row's title
+     */
+    public static void alignRow(HorizontalGridView row, int cardWidthResId, int cardHeightResId) {
+        Context context = row.getContext();
+        int spacing = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+        int width = getRowCardDimensPx(context, cardWidthResId, cardHeightResId).first;
+        int cards = BeaconThumbsShown.getRowWholeCards(getThumbsShown(context), getPerVideo(context, cardWidthResId));
+        // The row is as wide as the screen, also on the home screen, where it goes on past the right edge
+        int paddingEnd = getScreenWidthPx(context) - row.getPaddingStart() - cards * (width + spacing) + spacing;
+
+        row.setPaddingRelative(row.getPaddingStart(), row.getPaddingTop(), Math.max(0, paddingEnd), row.getPaddingBottom());
+        row.setWindowAlignmentOffsetPercent(HorizontalGridView.WINDOW_ALIGN_OFFSET_PERCENT_DISABLED);
+        row.setWindowAlignmentOffset(
+                row.getPaddingStart() + BeaconThumbsShown.getRowFocusPlace(cards) * (width + spacing) + width / 2);
+        row.setHideScrolledOut(true);
+    }
+
+    /**
+     * beacon: undo {@link #alignRow}, a view could be reused by a row of another kind
+     */
+    public static void resetRow(HorizontalGridView row) {
+        TypedArray ta = row.getContext().obtainStyledAttributes(new int[] {R.attr.browsePaddingEnd});
+        int paddingEnd = ta.getDimensionPixelSize(0, 0);
+        ta.recycle();
+
+        row.setPaddingRelative(row.getPaddingStart(), row.getPaddingTop(), paddingEnd, row.getPaddingBottom());
+        row.setWindowAlignmentOffsetPercent(50); // leanback's default
+        row.setWindowAlignmentOffset(0);
+        row.setHideScrolledOut(false);
     }
 
     /**

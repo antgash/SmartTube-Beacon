@@ -590,8 +590,9 @@ public class ListRowPresenter extends RowPresenter {
             paddingTop = 0;
             paddingBottom = vh.mPaddingBottom;
         }
-        vh.getGridView().setPadding(vh.mPaddingLeft, paddingTop, vh.mPaddingRight,
-                paddingBottom);
+        // MOD: beacon: keep the side paddings, they depend on the row (see GridFragmentHelper.alignRow)
+        vh.getGridView().setPadding(vh.getGridView().getPaddingLeft(), paddingTop,
+                vh.getGridView().getPaddingRight(), paddingBottom);
     }
 
     @Override
