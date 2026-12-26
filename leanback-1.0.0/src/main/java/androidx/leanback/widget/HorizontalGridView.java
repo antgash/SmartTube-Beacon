@@ -251,8 +251,9 @@ public class HorizontalGridView extends BaseGridView {
     }
 
     /**
-     * MOD: beacon: don't draw items that are entirely before the first visible position.
-     * Otherwise their end shows inside the start padding.
+     * MOD: beacon: hide items that are entirely before the first visible position, otherwise their end
+     * shows inside the start padding. While an item slides out, its start side is cut off more and more,
+     * so that nothing of it is left when it stops.
      */
     public final void setHideScrolledOut(boolean hide) {
         if (mHideScrolledOut != hide) {
@@ -263,15 +264,54 @@ public class HorizontalGridView extends BaseGridView {
 
     @Override
     public boolean drawChild(Canvas canvas, View child, long drawingTime) {
-        if (mHideScrolledOut) {
-            boolean scrolledOut = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
-                    ? child.getLeft() >= getWidth() - getPaddingRight() + getHorizontalSpacing()
-                    : child.getRight() <= getPaddingLeft() - getHorizontalSpacing();
-            if (scrolledOut) {
-                return false;
-            }
+        if (!mHideScrolledOut || child.getWidth() == 0) {
+            return super.drawChild(canvas, child, drawingTime);
         }
-        return super.drawChild(canvas, child, drawingTime);
+
+        boolean rtl = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        int spacing = getHorizontalSpacing();
+        // How far the item is past the first position
+        int passed = rtl ? child.getRight() - (getWidth() - getPaddingRight()) : getPaddingLeft() - child.getLeft();
+
+        if (passed <= 0) {
+            return super.drawChild(canvas, child, drawingTime);
+        }
+
+        float part = (float) passed / (child.getWidth() + spacing);
+
+        int mask = Math.round(Math.min(1, part) * ((rtl ? getPaddingRight() : getPaddingLeft()) - spacing));
+        int visible = (rtl ? getWidth() - child.getLeft() : child.getRight()) - mask;
+
+        if (visible <= spacing / 4) { // nothing worth showing, also when the row didn't stop exactly
+            return false;
+        }
+
+        int saved = canvas.save();
+        // Selected items are zoomed, they could go past the top and the bottom
+        canvas.clipRect(rtl ? 0 : mask, -getHeight(), rtl ? getWidth() - mask : getWidth(), getHeight() * 2);
+        boolean more = super.drawChild(canvas, child, drawingTime);
+        canvas.restoreToCount(saved);
+        return more;
+    }
+
+    /**
+     * MOD: beacon: with hardware acceleration moving the items doesn't draw this view again,
+     * so {@link #drawChild} wouldn't see where they've stopped.
+     */
+    @Override
+    public void onScrolled(int dx, int dy) {
+        super.onScrolled(dx, dy);
+        if (mHideScrolledOut) {
+            invalidate();
+        }
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        super.onLayout(changed, l, t, r, b);
+        if (mHideScrolledOut) {
+            invalidate();
+        }
     }
 
     private boolean needsFadingLowEdge() {
