@@ -30,6 +30,24 @@ jobs:
           profile: tv_1080p
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash .github/tmp-shots.sh
-      - uses: actions/upload-artifact@v4
+      - name: "channel r3 has cards"
         if: always()
-        with: { name: "shots-${{ matrix.fix }}", path: shots }
+        run: python3 -m pip -q install pillow; python3 .github/tmp-check.py shots/r3.png 8 30 cards
+      - name: "channel r3 no leftover"
+        if: always()
+        run: python3 -m pip -q install pillow; python3 .github/tmp-check.py shots/r3.png 8 30 left
+      - name: "channel r5 no leftover"
+        if: always()
+        run: python3 -m pip -q install pillow; python3 .github/tmp-check.py shots/r5.png 8 30 left
+      - name: "channel l1 no leftover"
+        if: always()
+        run: python3 -m pip -q install pillow; python3 .github/tmp-check.py shots/l1.png 8 30 left
+      - name: "home h4 has cards"
+        if: always()
+        run: python3 -m pip -q install pillow; python3 .github/tmp-check.py shots/h4.png 128 152 cards
+      - name: "home h4 no leftover"
+        if: always()
+        run: python3 -m pip -q install pillow; python3 .github/tmp-check.py shots/h4.png 128 152 left
+      - name: "home h5 no leftover"
+        if: always()
+        run: python3 -m pip -q install pillow; python3 .github/tmp-check.py shots/h5.png 128 152 left
