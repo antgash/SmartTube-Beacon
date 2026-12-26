@@ -279,11 +279,13 @@ public class HorizontalGridView extends BaseGridView {
 
         float part = (float) passed / (child.getWidth() + spacing);
 
-        if (part >= 0.995f) {
+        int mask = Math.round(Math.min(1, part) * ((rtl ? getPaddingRight() : getPaddingLeft()) - spacing));
+        int visible = (rtl ? getWidth() - child.getLeft() : child.getRight()) - mask;
+
+        if (visible <= spacing / 4) { // nothing worth showing, also when the row didn't stop exactly
             return false;
         }
 
-        int mask = Math.round(part * ((rtl ? getPaddingRight() : getPaddingLeft()) - spacing));
         int saved = canvas.save();
         // Selected items are zoomed, they could go past the top and the bottom
         canvas.clipRect(rtl ? 0 : mask, -getHeight(), rtl ? getWidth() - mask : getWidth(), getHeight() * 2);
