@@ -264,14 +264,35 @@ public class HorizontalGridView extends BaseGridView {
     @Override
     public boolean drawChild(Canvas canvas, View child, long drawingTime) {
         if (mHideScrolledOut) {
+            int slack = getHorizontalSpacing() / 2; // don't depend on an exact stop
             boolean scrolledOut = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
-                    ? child.getLeft() >= getWidth() - getPaddingRight() + getHorizontalSpacing()
-                    : child.getRight() <= getPaddingLeft() - getHorizontalSpacing();
+                    ? child.getLeft() >= getWidth() - getPaddingRight() + slack
+                    : child.getRight() <= getPaddingLeft() - slack;
             if (scrolledOut) {
                 return false;
             }
         }
         return super.drawChild(canvas, child, drawingTime);
+    }
+
+    /**
+     * MOD: beacon: with hardware acceleration moving the items doesn't draw this view again,
+     * so {@link #drawChild} wouldn't see where they've stopped.
+     */
+    @Override
+    public void onScrolled(int dx, int dy) {
+        super.onScrolled(dx, dy);
+        if (mHideScrolledOut) {
+            invalidate();
+        }
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        super.onLayout(changed, l, t, r, b);
+        if (mHideScrolledOut) {
+            invalidate();
+        }
     }
 
     private boolean needsFadingLowEdge() {
