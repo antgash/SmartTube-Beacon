@@ -251,8 +251,9 @@ public class HorizontalGridView extends BaseGridView {
     }
 
     /**
-     * MOD: beacon: don't draw items that are entirely before the first visible position.
-     * Otherwise their end shows inside the start padding.
+     * MOD: beacon: hide items that are entirely before the first visible position, otherwise their end
+     * shows inside the start padding. While an item slides out, its start side is cut off more and more,
+     * so that nothing of it is left when it stops.
      */
     public final void setHideScrolledOut(boolean hide) {
         if (mHideScrolledOut != hide) {
@@ -263,16 +264,32 @@ public class HorizontalGridView extends BaseGridView {
 
     @Override
     public boolean drawChild(Canvas canvas, View child, long drawingTime) {
-        if (mHideScrolledOut) {
-            int slack = getHorizontalSpacing() / 2; // don't depend on an exact stop
-            boolean scrolledOut = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
-                    ? child.getLeft() >= getWidth() - getPaddingRight() + slack
-                    : child.getRight() <= getPaddingLeft() - slack;
-            if (scrolledOut) {
-                return false;
-            }
+        if (!mHideScrolledOut || child.getWidth() == 0) {
+            return super.drawChild(canvas, child, drawingTime);
         }
-        return super.drawChild(canvas, child, drawingTime);
+
+        boolean rtl = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        int spacing = getHorizontalSpacing();
+        // How far the item is past the first position
+        int passed = rtl ? child.getRight() - (getWidth() - getPaddingRight()) : getPaddingLeft() - child.getLeft();
+
+        if (passed <= 0) {
+            return super.drawChild(canvas, child, drawingTime);
+        }
+
+        float part = (float) passed / (child.getWidth() + spacing);
+
+        if (part >= 0.995f) {
+            return false;
+        }
+
+        int mask = Math.round(part * ((rtl ? getPaddingRight() : getPaddingLeft()) - spacing));
+        int saved = canvas.save();
+        // Selected items are zoomed, they could go past the top and the bottom
+        canvas.clipRect(rtl ? 0 : mask, -getHeight(), rtl ? getWidth() - mask : getWidth(), getHeight() * 2);
+        boolean more = super.drawChild(canvas, child, drawingTime);
+        canvas.restoreToCount(saved);
+        return more;
     }
 
     /**
