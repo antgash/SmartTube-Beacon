@@ -131,12 +131,23 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
+        // beacon: Up from the side menu goes to the profile picture right above it, not over to the search bar
+        if (direction == View.FOCUS_UP && isSideMenuFocused() && mAccountView != null
+                && mAccountView.getVisibility() == View.VISIBLE && mAccountView.requestFocus()) {
+            return true;
+        }
         // Gives focus to the SearchOrb first....if not...default to normal descendant focus search
         // beacon: the search bar takes the place of the search orb
         if (mSearchBarView != null && mSearchBarView.getVisibility() == View.VISIBLE && mSearchBarView.requestFocus()) {
             return true;
         }
         return getSearchAffordanceView().requestFocus() || super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
+    }
+
+    /** beacon: the old view still holds the focus while this bar is being asked to take it */
+    private boolean isSideMenuFocused() {
+        View sideMenu = getRootView().findViewById(R.id.browse_headers_dock);
+        return sideMenu != null && sideMenu.hasFocus();
     }
 
     @Override
