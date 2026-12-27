@@ -25,6 +25,12 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     private static final String WEB_PROXY_URI = "web_proxy_uri";
     private static final String WEB_PROXY_ENABLED = "web_proxy_enabled";
     private static final String LAST_PROFILE_NAME = "last_profile_name";
+    private static final String BEACON_PROFILE_SEEDED = "beacon_profile_seeded_";
+    /** beacon: everything saved with {@link #setProfileData}. A new key must be added here. */
+    private static final String[] BEACON_PROFILE_KEYS = {
+            "general_data", "video_player_data", "video_player_tweaks_data", "main_ui_data2", "blocked_channel_data",
+            "beacon_static_titles_v1", "beacon_one_line_subtitles_v1", "beacon_thumbs_shown", "beacon_card_text_scale"
+    };
     private String mBootResolution;
     private final WeakHashSet<ProfileChangeListener> mListeners = new WeakHashSet<>();
 
@@ -58,7 +64,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     }
 
     public boolean isMultiProfilesEnabled() {
-        return getBoolean(MULTI_PROFILES, false);
+        return getBoolean(MULTI_PROFILES, true); // beacon: each account has its own settings by default
     }
 
     public void enableMultiProfiles(boolean enabled) {
@@ -115,10 +121,12 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         // Fallback to non-profile settings
         //return data != null ? data : getData(key);
 
+        beaconSeedProfile();
         return getData(getProfileKey(key, isMultiProfilesEnabled()));
     }
 
     public void setProfileData(String key, String data) {
+        beaconSeedProfile();
         setData(getProfileKey(key, isMultiProfilesEnabled()), data);
     }
 
@@ -132,6 +140,33 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     //        putString(key, data);
     //    }
     //}
+
+    /**
+     * beacon: an account that has no settings of its own yet starts with a copy of the shared ones, not with the
+     * defaults, so nobody loses their setup now that separate settings are on by default. Done once per account.
+     */
+    private void beaconSeedProfile() {
+        String profileName = getProfileName();
+
+        if (TextUtils.isEmpty(profileName) || !isMultiProfilesEnabled() || getBoolean(BEACON_PROFILE_SEEDED + profileName, false)) {
+            return;
+        }
+
+        putBoolean(BEACON_PROFILE_SEEDED + profileName, true);
+
+        for (String key : BEACON_PROFILE_KEYS) {
+            if (getData(getProfileKey(key, true)) != null) {
+                return; // had separate settings before: leave them as they are
+            }
+        }
+
+        for (String key : BEACON_PROFILE_KEYS) {
+            String shared = getData(key);
+            if (shared != null) {
+                setData(getProfileKey(key, true), shared);
+            }
+        }
+    }
 
     public String getWebProxyUri() {
         return getString(WEB_PROXY_URI, "");
