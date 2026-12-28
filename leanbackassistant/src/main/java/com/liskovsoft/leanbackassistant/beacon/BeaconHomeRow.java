@@ -37,6 +37,12 @@ public final class BeaconHomeRow {
         return sFromApp;
     }
 
+    /** Another account was chosen: the background task fills the row again until the app's Home has loaded for it. */
+    public static synchronized void onAccountChange() {
+        sFromApp = false;
+        sLastSig = null;
+    }
+
     private BeaconHomeRow() {}
 
     /** Titles to put in the row: the app's first page is often only 4-6, so more pages are fetched behind it. */

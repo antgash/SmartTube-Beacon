@@ -5,6 +5,7 @@ import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 
+import com.liskovsoft.leanbackassistant.beacon.BeaconHomeRow;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.SignInService;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
@@ -15,6 +16,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.beacon.BeaconAccountsProvider;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -132,6 +134,8 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
     }
 
     public void selectAccount(Account account) {
+        BeaconAccountsProvider.cancelWaiting();
+        BeaconHomeRow.onAccountChange(); // the launcher's Recommended row belongs to the previous account
         mSignInService.selectAccount(account);
         Utils.updateChannels(getContext());
 

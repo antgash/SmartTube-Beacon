@@ -73,6 +73,12 @@
                 tools:node="remove" />
         </provider>
 
+        <!-- beacon: the beacon launcher picks the account for each of its profiles (checks the caller's signature) -->
+        <provider
+            android:name="com.liskovsoft.smartyoutubetv2.common.beacon.BeaconAccountsProvider"
+            android:authorities="${applicationId}.accounts"
+            android:exported="true" />
+
         <!-- Screen Mirror (e.g. DIAL) for Amazon TV -->
         <!-- Not implemented yet( -->
         <!--<meta-data android:name="whisperplay" android:resource="@xml/whisperplay"/>-->
