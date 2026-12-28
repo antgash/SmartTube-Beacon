@@ -49,19 +49,17 @@ public class UpdateChannelsTask {
             }
         }
 
-        if (Helpers.isATVChannelsSupported(mContext)) {
-            try {
-                updateOrPublishChannel(mService.getSubscriptionsPlaylist());
-                synchronized (BeaconHomeRow.WRITE_LOCK) {
-                    if (recommended != null && !BeaconHomeRow.appOwnsRow()) {
-                        updateOrPublishChannel(recommended);
-                    }
+        // Recommended goes first: it's the row people have on their home screen, and after an account change they're
+        // looking at it. Subscriptions and History each need their own fetches.
+        try {
+            synchronized (BeaconHomeRow.WRITE_LOCK) {
+                if (recommended != null && !BeaconHomeRow.appOwnsRow() && Helpers.isATVChannelsSupported(mContext)) {
+                    updateOrPublishChannel(recommended);
                 }
-                updateOrPublishChannel(mService.getHistoryPlaylist());
-            } catch (Exception e) {
-                Log.e(TAG, e.getMessage());
-                e.printStackTrace();
             }
+        } catch (Exception e) {
+            Log.e(TAG, e.getMessage());
+            e.printStackTrace();
         }
 
         try {
@@ -73,6 +71,16 @@ public class UpdateChannelsTask {
         } catch (Exception e) {
             Log.e(TAG, e.getMessage());
             e.printStackTrace();
+        }
+
+        if (Helpers.isATVChannelsSupported(mContext)) {
+            try {
+                updateOrPublishChannel(mService.getSubscriptionsPlaylist());
+                updateOrPublishChannel(mService.getHistoryPlaylist());
+            } catch (Exception e) {
+                Log.e(TAG, e.getMessage());
+                e.printStackTrace();
+            }
         }
     }
 
