@@ -62,6 +62,7 @@ public class BeaconHomeRowTest {
 
         @Override
         public Uri insert(Uri uri, ContentValues values) {
+            assertEquals(Integer.valueOf(42), values.getAsInteger("internal_provider_flag1"));
             titles.add(values.getAsLong("channel_id") + " " + values.getAsInteger("weight") + " " + values.getAsString("title"));
             return ContentUris.withAppendedId(uri, mNextId++);
         }
@@ -114,6 +115,7 @@ public class BeaconHomeRowTest {
                 clip("two", "https://www.youtube.com/watch?v=two"));
         Playlist playlist = new Playlist("Recommended", clips, "1", null, true);
         playlist.setPublishedId(7);
+        playlist.setRowOwner(42);
         playlist.setPlaylistUrl("https://www.youtube.com/recommended");
         mTv.titles.add("7 1 old");
         ChannelsProvider.createOrUpdateChannel(mContext, playlist);
@@ -165,7 +167,7 @@ public class BeaconHomeRowTest {
     @Test
     public void nextPagesFollowEachOtherUntilThereAreEnough() {
         assertEquals("[2, 3, 4]", pagesAsked(6, 6, false));
-        assertEquals("[2, 3]", pagesAsked(6, 8, true));
+        assertEquals("[2, 3]", pagesAsked(6, 5, true));
         assertEquals("[]", pagesAsked(24, 8, true));
         assertEquals("[2, 3]", pagesAsked(24, 8, false));
     }

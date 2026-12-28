@@ -4,6 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.RequiresApi;
 
+import com.liskovsoft.leanbackassistant.beacon.BeaconAccountKey;
 import com.liskovsoft.leanbackassistant.beacon.BeaconHomeRow;
 import com.liskovsoft.leanbackassistant.beacon.BeaconWatchNext;
 import com.liskovsoft.leanbackassistant.media.ClipService;
@@ -36,18 +37,7 @@ public class UpdateChannelsTask {
     private void updateChannels() {
         // beacon: one Recommended fetch feeds both the home screen channel and Continue watching (Watch Next).
         // While the app's own Home has written that row (BeaconHomeRow), it is left alone so it keeps matching the app.
-        Playlist recommended = BeaconHomeRow.appOwnsRow() ? null : mService.getRecommendedPlaylist();
-        if (recommended != null) {
-            recommended.setHomeRules(true);
-        }
-
-        if (recommended != null) {
-            try {
-                recommended.getClips(); // fetch now, outside the lock, so the check below is up to date
-            } catch (Exception e) {
-                Log.e(TAG, e.getMessage());
-            }
-        }
+        Playlist recommended = BeaconHomeRow.appOwnsRow() ? null : fetchRecommended();
 
         // Recommended goes first: it's the row people have on their home screen, and after an account change they're
         // looking at it. Subscriptions and History each need their own fetches.
@@ -82,6 +72,28 @@ public class UpdateChannelsTask {
                 e.printStackTrace();
             }
         }
+    }
+
+    /** Fetched before anything is locked or written. Null when the account keeps changing: the next run gets it. */
+    private Playlist fetchRecommended() {
+        for (int i = 0; i < 2; i++) {
+            Playlist recommended = mService.getRecommendedPlaylist();
+            recommended.setHomeRules(true);
+            recommended.setRowOwner(BeaconAccountKey.currentRowOwner());
+
+            try {
+                recommended.getClips();
+            } catch (Exception e) {
+                Log.e(TAG, e.getMessage());
+            }
+
+            // Another account was chosen meanwhile (or the accounts were only just read): these may be the wrong videos
+            if (recommended.getRowOwner() == BeaconAccountKey.currentRowOwner()) {
+                return recommended;
+            }
+        }
+
+        return null;
     }
 
     private void updateRecommendations() {

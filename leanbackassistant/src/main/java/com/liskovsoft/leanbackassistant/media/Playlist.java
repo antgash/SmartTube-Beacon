@@ -48,7 +48,7 @@ public final class Playlist {
     private final boolean mIsDefault;
     private static final int MIN_PLAYLIST_SIZE = 40;
     /** beacon: Recommended is shown as soon as it can be, so it stops at the number of videos launchers show. */
-    private static final int MIN_HOME_SIZE = 20;
+    private static final int MIN_HOME_SIZE = 15;
 
     public Playlist(String name, String playlistId, GroupCallback callback) {
         this(name, playlistId, callback, false);
@@ -169,6 +169,17 @@ public final class Playlist {
                 }
             }
         }
+    }
+
+    private int mRowOwner;
+
+    /** beacon: whose account the videos are for (BeaconAccountKey.rowOwner), 0 when that isn't kept. */
+    public void setRowOwner(int rowOwner) {
+        mRowOwner = rowOwner;
+    }
+
+    public int getRowOwner() {
+        return mRowOwner;
     }
 
     private boolean mHomeRules;
