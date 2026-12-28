@@ -17,7 +17,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.liskovsoft.googlecommon.service.oauth.YouTubeAccount;
+import com.liskovsoft.leanbackassistant.beacon.BeaconAccountKey;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
@@ -46,7 +46,7 @@ public class BeaconAccountsProvider extends ContentProvider {
     private static final String TAG = BeaconAccountsProvider.class.getSimpleName();
     public static final String METHOD_ACCOUNTS = "accounts";
     public static final String METHOD_SELECT = "select";
-    public static final String GUEST = "guest";
+    public static final String GUEST = BeaconAccountKey.GUEST;
     private static final long PLAYING_CHECK_MS = 5_000;
     private static final long LOAD_WAIT_MS = 4_000;
     private static final Handler sHandler = new Handler(Looper.getMainLooper());
@@ -145,13 +145,7 @@ public class BeaconAccountsProvider extends ContentProvider {
 
     /** Stays the same when the person signs in again (unlike the token), and tells a login's channels apart. */
     static String keyOf(Account account) {
-        String pageId = account instanceof YouTubeAccount ? ((YouTubeAccount) account).getPageIdToken() : null;
-
-        if (!TextUtils.isEmpty(pageId)) {
-            return "p:" + pageId;
-        }
-
-        return !TextUtils.isEmpty(account.getEmail()) ? "e:" + account.getEmail() : "n:" + account.getName();
+        return BeaconAccountKey.of(account);
     }
 
     private static String nameOf(Account account) {

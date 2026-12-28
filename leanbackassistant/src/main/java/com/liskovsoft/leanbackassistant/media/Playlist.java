@@ -47,6 +47,8 @@ public final class Playlist {
     private final GroupCallback mCallback;
     private final boolean mIsDefault;
     private static final int MIN_PLAYLIST_SIZE = 40;
+    /** beacon: Recommended is shown as soon as it can be, so it stops at the number of videos launchers show. */
+    private static final int MIN_HOME_SIZE = 15;
 
     public Playlist(String name, String playlistId, GroupCallback callback) {
         this(name, playlistId, callback, false);
@@ -169,6 +171,17 @@ public final class Playlist {
         }
     }
 
+    private int mRowOwner;
+
+    /** beacon: whose account the videos are for (BeaconAccountKey.rowOwner), 0 when that isn't kept. */
+    public void setRowOwner(int rowOwner) {
+        mRowOwner = rowOwner;
+    }
+
+    public int getRowOwner() {
+        return mRowOwner;
+    }
+
     private boolean mHomeRules;
 
     /** beacon: apply the app's Home rules (see homeVisible) when this playlist fetches its own videos. */
@@ -222,17 +235,7 @@ public final class Playlist {
             List<Clip> clips;
 
             if (mediaItems != null && !mediaItems.isEmpty()) {
-                for (int i = 0; i < 3; i++) {
-                    if (mediaItems.size() >= MIN_PLAYLIST_SIZE) {
-                        break;
-                    }
-
-                    MediaGroup mediaGroup = contentService.continueGroup(selectedGroup);
-                    if (mediaGroup == null) {
-                        break;
-                    }
-                    mediaItems.addAll(mediaGroup.getMediaItems());
-                }
+                loadMore(contentService, selectedGroup, mediaItems, mHomeRules);
 
                 // Fix duplicated items inside ATV channels???
                 Helpers.removeDuplicates(mediaItems);
@@ -252,6 +255,26 @@ public final class Playlist {
         }
 
         return null;
+    }
+
+    /** beacon: adds the row's next pages (3 at most) until there are enough videos. */
+    public static void loadMore(ContentService contentService, MediaGroup first, List<MediaItem> mediaItems, boolean homeRules) {
+        MediaGroup mediaGroup = first;
+
+        for (int i = 0; i < 3; i++) {
+            if (homeRules ? homeVisible(mediaItems).size() >= MIN_HOME_SIZE : mediaItems.size() >= MIN_PLAYLIST_SIZE) {
+                break;
+            }
+
+            // Continue from the last page. Asking for the page after the first one each time brings the same videos again.
+            mediaGroup = contentService.continueGroup(mediaGroup);
+
+            if (mediaGroup == null || mediaGroup.getMediaItems() == null) {
+                break;
+            }
+
+            mediaItems.addAll(mediaGroup.getMediaItems());
+        }
     }
 
     @SuppressWarnings("RestrictedApi")

@@ -46,7 +46,7 @@ public final class BeaconHomeRow {
     private BeaconHomeRow() {}
 
     /** Titles to put in the row: the app's first page is often only 4-6, so more pages are fetched behind it. */
-    private static final int WANTED = 20;
+    private static final int WANTED = 15;
 
     /**
      * The videos the app actually shows from a page of the row. The app leaves out videos you've started or
@@ -75,6 +75,7 @@ public final class BeaconHomeRow {
         final Context app = context.getApplicationContext();
         final List<MediaItem> copy = new ArrayList<>(items);
         final MediaGroup first = group;
+        final int owner = BeaconAccountKey.currentRowOwner();
 
         new Thread(() -> {
             try {
@@ -99,8 +100,13 @@ public final class BeaconHomeRow {
 
                 Playlist recommended = ClipService.instance(app).getRecommendedPlaylist();
                 recommended.setClipsFromItems(copy);
+                recommended.setRowOwner(owner);
 
                 synchronized (WRITE_LOCK) {
+                    if (owner != BeaconAccountKey.currentRowOwner()) {
+                        return; // another account was chosen meanwhile
+                    }
+
                     sFromApp = true;
 
                     if (Helpers.isATVChannelsSupported(app)) {

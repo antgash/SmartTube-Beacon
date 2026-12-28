@@ -2,6 +2,8 @@ package com.liskovsoft.leanbackassistant.channels;
 
 import android.annotation.TargetApi;
 import android.content.ComponentName;
+import android.content.ContentProviderOperation;
+import android.content.ContentProviderResult;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
@@ -230,7 +232,7 @@ public class ChannelsProvider {
             Log.d(TAG, "Oops: channel already published. Doing update instead... publishedId: " + publishedId);
             updateChannel(context, playlist);
             //addClipsToChannel(context, publishedId, Helpers.isGoogleTVLauncher(context) || channel.isBrowsable() ? playlist.getClips() : Collections.emptyList());
-            addClipsToChannel(context, publishedId, playlist.getClips());
+            addClipsToChannel(context, publishedId, playlist.getClips(), playlist.getRowOwner());
             return;
         }
 
@@ -241,7 +243,7 @@ public class ChannelsProvider {
             playlist.setPublishedId(channel.getId());
             updateChannel(context, playlist);
             //addClipsToChannel(context, channel.getId(), Helpers.isGoogleTVLauncher(context) || channel.isBrowsable() ? playlist.getClips() : Collections.emptyList());
-            addClipsToChannel(context, channel.getId(), playlist.getClips());
+            addClipsToChannel(context, channel.getId(), playlist.getClips(), playlist.getRowOwner());
             return;
         }
 
@@ -251,7 +253,7 @@ public class ChannelsProvider {
 
         // The channels are disabled by default (don't populate to save resources)
         //addClipsToChannel(context, channelId, Collections.emptyList());
-        addClipsToChannel(context, channelId, playlist.getClips());
+        addClipsToChannel(context, channelId, playlist.getClips(), playlist.getRowOwner());
     }
 
     private static long createChannel(Context context, Playlist playlist) {
@@ -288,7 +290,7 @@ public class ChannelsProvider {
     }
 
     @WorkerThread
-    private static void addClipsToChannel(Context context, long channelId, List<Clip> clips) {
+    private static void addClipsToChannel(Context context, long channelId, List<Clip> clips, int rowOwner) {
         if (channelId == -1) {
             Log.d(TAG, "Cant add clips: channelId == -1");
             return;
@@ -299,13 +301,60 @@ public class ChannelsProvider {
             return;
         }
 
+        if (replaceClips(context, channelId, clips, rowOwner)) {
+            return;
+        }
+
         cleanupChannel(context, channelId);
 
         int weight = clips.size();
         for (int i = 0; i < clips.size(); ++i, --weight) {
             Clip clip = clips.get(i);
 
-            publishProgram(context, clip, channelId, weight);
+            publishProgram(context, clip, channelId, weight, rowOwner);
+        }
+    }
+
+    /**
+     * beacon: swaps the row's videos in one step. It's much quicker than one insert after the other, and a launcher
+     * never reads a half-written row. False: nothing was changed, and the videos have to be written one by one.
+     */
+    private static boolean replaceClips(Context context, long channelId, List<Clip> clips, int rowOwner) {
+        ArrayList<ContentProviderOperation> operations = new ArrayList<>();
+        List<Clip> added = new ArrayList<>();
+
+        operations.add(ContentProviderOperation.newDelete(TvContractCompat.buildPreviewProgramsUriForChannel(channelId)).build());
+
+        try {
+            for (int i = 0; i < clips.size(); i++) {
+                Clip clip = clips.get(i);
+
+                if (clip.getProgramId() != -1 || clip.getVideoUrl() == null) {
+                    continue; // same as in publishProgram
+                }
+
+                PreviewProgram program = createProgramBuilder(context, clip)
+                        .setWeight(clips.size() - i)
+                        .setInternalProviderFlag1(rowOwner)
+                        .setChannelId(channelId)
+                        .build();
+                operations.add(ContentProviderOperation.newInsert(PREVIEW_PROGRAMS_CONTENT_URI)
+                        .withValues(program.toContentValues()).build());
+                added.add(clip);
+            }
+
+            ContentProviderResult[] results = context.getContentResolver().applyBatch(TvContractCompat.AUTHORITY, operations);
+
+            for (int i = 0; i < added.size() && i + 1 < results.length; i++) {
+                if (results[i + 1].uri != null) {
+                    added.get(i).setProgramId(ContentUris.parseId(results[i + 1].uri));
+                }
+            }
+
+            return true;
+        } catch (Exception e) {
+            Log.e(TAG, "Can't write the row in one step: " + e.getMessage());
+            return false;
         }
     }
 
@@ -372,7 +421,7 @@ public class ChannelsProvider {
         }
     }
 
-    private static void publishProgram(Context context, Clip clip, long channelId, int weight) {
+    private static void publishProgram(Context context, Clip clip, long channelId, int weight, int rowOwner) {
         if (clip.getProgramId() != -1) {
             Log.e(TAG, "Clip already published. Skipping...");
             return;
@@ -387,6 +436,7 @@ public class ChannelsProvider {
         PreviewProgram.Builder builder =
                 createProgramBuilder(context, clip)
                         .setWeight(weight)
+                        .setInternalProviderFlag1(rowOwner)
                         .setChannelId(channelId);
 
         Uri programUri = null;
