@@ -298,13 +298,13 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         // picture and every icon is shown.
         child.setAlpha(1f);
         // The faint current-section circle behind the icon only shows in the collapsed rail; the open
-        // menu has just the pill.
+        // menu has just the pill. The pill needs focus, which touch doesn't give, so there the circle stays.
         if (mIconId == 0) {
             mIconId = child.getResources().getIdentifier("header_icon", "id", child.getContext().getPackageName());
         }
         View icon = mIconId != 0 ? child.findViewById(mIconId) : null;
         if (icon != null && icon.getBackground() != null) {
-            icon.getBackground().setAlpha(mRailMode && mRailExpanded ? 0 : 255);
+            icon.getBackground().setAlpha(mRailMode && mRailExpanded && !grid.isInTouchMode() ? 0 : 255);
         }
         // Labels only show in the open menu. Hiding them as soon as the menu starts closing stops
         // them being squeezed into "..." while the panel slides back to the icons.

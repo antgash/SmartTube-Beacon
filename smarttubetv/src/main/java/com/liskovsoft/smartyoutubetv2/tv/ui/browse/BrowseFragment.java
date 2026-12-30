@@ -57,6 +57,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private ProgressBarManager mProgressBarManager;
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
+    private boolean mCloseMenuOnSection; // beacon: a tap in the open menu chose another section
     private CrashRestorer mCrashRestorer;
     private BeaconSectionMover mSectionMover;
     private final Runnable mReleaseAfterMove = this::releaseAfterMove;
@@ -230,6 +231,12 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                     long headerId = row.getHeaderItem().getId();
                     int newPosition = indexOf(headerId);
 
+                    // beacon: the remote's OK always lands on the focused section, a finger or mouse doesn't
+                    if (viewHolder.view.isInTouchMode() || !viewHolder.view.isFocused()) {
+                        onSectionTapped(newPosition);
+                        return;
+                    }
+
                     if (getHeadersSupportFragment().getSelectedPosition() != newPosition) {
                         // touch screen support
                         getHeadersSupportFragment().setSelectedPosition(newPosition);
@@ -255,9 +262,46 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         setOnSearchClickedListener(view -> SearchPresenter.instance(getContext()).startSearch(null));
     }
 
+    /**
+     * beacon: a finger (or mouse) on the side menu; the remote never gets here. A tap on the icon strip opens
+     * the menu on that section, as moving onto it with the remote does. A tap in the open menu goes to the
+     * section and closes the menu.
+     */
+    private void onSectionTapped(int position) {
+        if (mSectionMover != null) {
+            mSectionMover.putDown(true); // Rearrange: a tap is the same as OK
+            return;
+        }
+
+        if (isInHeadersTransition()) {
+            return; // still sliding
+        }
+
+        if (isShowingHeaders()) {
+            // the menu closes once the new page is in place; closing it while the pages swap can reopen it
+            mCloseMenuOnSection = getSelectedPosition() != position;
+            selectSection(position, true);
+            return;
+        }
+
+        mCloseMenuOnSection = false;
+
+        if (getSelectedPosition() != position) {
+            // not through the menu list: it only reports its own selection while the menu is open
+            selectSection(position, false);
+        }
+
+        startHeadersTransitionSafe(true);
+    }
+
     private void setupFragmentFactory() {
         mSectionFragmentFactory = new BrowseSectionFragmentFactory(
                 (row) -> {
+                    if (mCloseMenuOnSection) {
+                        // the previous page can still answer in between, which resets mFocusOnContent
+                        mCloseMenuOnSection = false;
+                        mFocusOnContent = true;
+                    }
                     focusOnContentIfNeeded();
                     mBrowsePresenter.onSectionFocused(getSelectedHeaderId());
                 }
