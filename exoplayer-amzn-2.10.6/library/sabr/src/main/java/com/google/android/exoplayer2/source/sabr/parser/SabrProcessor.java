@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.extractor.ExtractorInput;
+import com.google.android.exoplayer2.source.sabr.parser.exceptions.BrokenResponseError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.PoTokenError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrStreamError;
 import com.google.android.exoplayer2.source.sabr.parser.misc.Utils;
@@ -27,6 +28,7 @@ import com.google.android.exoplayer2.source.sabr.parser.results.ProcessMediaHead
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessMediaResult;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessSabrSeekResult;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessStreamProtectionStatusResult;
+import com.google.android.exoplayer2.source.sabr.protos.misc.FormatId;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.FormatInitializationMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.LiveMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.MediaHeader;
@@ -69,7 +71,7 @@ public class SabrProcessor {
     private final String videoId;
     private final long durationMs;
     private final Map<Long, Segment> partialSegments;
-    private final Map<String, SelectedFormat> selectedFormats;
+    private final Map<FormatId, SelectedFormat> selectedFormats;
     private Status streamProtectionStatus;
     private boolean isLive;
     private volatile LiveMetadata liveMetadata; // read on the playback thread too (see getLiveHeadSequenceNumber)
@@ -79,10 +81,10 @@ public class SabrProcessor {
     private final Set<Integer> sabrContextsToSend;
     private final Map<Integer, MediaHeader> initializedFormats;
     /**
-     * Of a live stream, the newest media segment's header of each format as soon as it's read, its media still to come, with its
-     * start and duration (estimated when the header has none). Cleared by a reset (a seek). See getNewestLiveHeader.
+     * The newest media segment's header of each format as soon as it's read, its media still to come, with its start and duration (of a
+     * live stream, estimated when the header has none). Cleared by a reset (a seek). See getNewestHeader.
      */
-    private final Map<Integer, MediaHeader> newestLiveHeaders = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<Integer, MediaHeader> newestHeaders = new java.util.concurrent.ConcurrentHashMap<>();
     /**
      * Of the response being read, the first media segment's header of each format that ended in it: a response can bring several
      * segments (0FGP15AC: a resume at 0:38 had its video chunk "from 0:42.5", its last segment's start). Cleared as a response begins
@@ -126,7 +128,7 @@ public class SabrProcessor {
         //captionFormatSelector = captionSelection;
 
         // IMPORTANT: initialized formats is assumed to contain only ACTIVE formats
-        selectedFormats = new HashMap<>();
+        selectedFormats = new java.util.concurrent.ConcurrentHashMap<>(); // read on other threads too (see #getFormatId)
 
         partialSegments = new HashMap<>();
         totalDurationMs = NO_VALUE;
@@ -186,7 +188,7 @@ public class SabrProcessor {
         //    throw new SabrStreamError(String.format("Header ID %s already exists", mediaHeader.getHeaderId()));
         //}
 
-        SelectedFormat initializedFormat = selectedFormats.get(mediaHeader.getFormatId().toString());
+        SelectedFormat initializedFormat = selectedFormats.get(mediaHeader.getFormatId());
 
         if (initializedFormat == null) {
             throw new SabrStreamError(String.format("Initialized format not found for %s", mediaHeader.getFormatId()));
@@ -237,11 +239,11 @@ public class SabrProcessor {
                     String.format("Cannot determine duration of segment %s (media_header=%s)", sequenceNumber, mediaHeader));
         }
 
-        // Known before its media: a live seek's prefetch goes on from it at once (initializedFormats has it only at its MEDIA_END)
+        // Known before its media: a prefetch goes on from it at once (initializedFormats has it only at its MEDIA_END)
         boolean hasStart = mediaHeader.hasStartMs() || timeRange != null && timeRange.hasStartTicks() && timeRange.hasTimescale();
 
-        if (isLive() && !isInitSegment && hasStart) {
-            newestLiveHeaders.put(mediaHeader.getItag(), mediaHeader.toBuilder()
+        if (!isInitSegment && hasStart) {
+            newestHeaders.put(mediaHeader.getItag(), mediaHeader.toBuilder()
                     .setStartMs(startMs)
                     .setDurationMs(durationMs)
                     .build());
@@ -300,7 +302,7 @@ public class SabrProcessor {
         Segment segment = partialSegments.get(headerId);
         if (segment == null) {
             Log.e(TAG, "Header ID %s not found", headerId);
-            throw new SabrStreamError(String.format("Header ID %s not found in partial segments", headerId));
+            throw newHeaderNotFoundError(headerId);
         }
 
         int segmentStartBytes = segment.receivedDataLength;
@@ -329,11 +331,20 @@ public class SabrProcessor {
         return result;
     }
 
+    /**
+     * Media of a segment the response didn't announce: the response is out of step, not a server that said no. As a SabrStreamError, its
+     * chunk was never loaded again, and the app took it for a refusal and made a new poToken, with 26 s still buffered (APVV5MR8 #1:
+     * the two tries before ended early).
+     */
+    private static BrokenResponseError newHeaderNotFoundError(long headerId) {
+        return new BrokenResponseError(String.format("Header ID %s not found in partial segments", headerId));
+    }
+
     public ProcessMediaEndResult processMediaEnd(long headerId) {
         Segment segment = partialSegments.remove(headerId);
         if (segment == null) {
             Log.e(TAG, "Header ID %s not found", headerId);
-            throw new SabrStreamError(String.format("Header ID %s not found in partial segments", headerId));
+            throw newHeaderNotFoundError(headerId);
         }
 
         if (!segment.mediaHeader.getIsInitSeg()) {
@@ -495,7 +506,7 @@ public class SabrProcessor {
     public ProcessFormatInitializationMetadataResult processFormatInitializationMetadata(FormatInitializationMetadata formatInitMetadata) {
         ProcessFormatInitializationMetadataResult result = new ProcessFormatInitializationMetadataResult();
 
-        if (formatInitMetadata.hasFormatId() && selectedFormats.containsKey(formatInitMetadata.getFormatId().toString())) {
+        if (formatInitMetadata.hasFormatId() && selectedFormats.containsKey(formatInitMetadata.getFormatId())) {
             Log.d(TAG, "Format %s already initialized", formatInitMetadata.getFormatId());
             return result;
         }
@@ -565,7 +576,7 @@ public class SabrProcessor {
         }
 
         if (formatInitMetadata.hasFormatId()) {
-            selectedFormats.put(formatInitMetadata.getFormatId().toString(), initializedFormat);
+            selectedFormats.put(formatInitMetadata.getFormatId(), initializedFormat);
             Log.d(TAG, "Initialized Format: %s", initializedFormat.formatId);
         }
 
@@ -697,6 +708,39 @@ public class SabrProcessor {
         }
     }
 
+    /**
+     * What the server told the stream to send with its requests from now on: the contexts, and its last policy's cookie. For another
+     * stream of the same session and track (see SabrHeldStart).
+     */
+    public static final class SessionState {
+        private final Map<Integer, SabrContextUpdate> contextUpdates;
+        private final Set<Integer> contextsToSend;
+        @Nullable
+        private final NextRequestPolicy policy;
+
+        private SessionState(Map<Integer, SabrContextUpdate> contextUpdates, Set<Integer> contextsToSend,
+                             @Nullable NextRequestPolicy policy) {
+            this.contextUpdates = new HashMap<>(contextUpdates);
+            this.contextsToSend = new HashSet<>(contextsToSend);
+            this.policy = policy;
+        }
+    }
+
+    public SessionState getSessionState() {
+        // Not its wait: it's of the answer it came in
+        return new SessionState(sabrContextUpdates, sabrContextsToSend,
+                nextRequestPolicy != null ? nextRequestPolicy.toBuilder().clearBackoffTimeMs().build() : null);
+    }
+
+    /**
+     * Before the stream's first request
+     */
+    public void setSessionState(SessionState state) {
+        sabrContextUpdates.putAll(state.contextUpdates);
+        sabrContextsToSend.addAll(state.contextsToSend);
+        nextRequestPolicy = state.policy;
+    }
+
     public boolean isLive() {
         return liveMetadata != null || isLive;
     }
@@ -704,6 +748,11 @@ public class SabrProcessor {
     public long getLiveHeadSequenceNumber() {
         LiveMetadata metadata = liveMetadata;
         return metadata != null && metadata.hasHeadSequenceNumber() ? metadata.getHeadSequenceNumber() : -1;
+    }
+
+    public long getLiveHeadTimeMs() {
+        LiveMetadata metadata = liveMetadata;
+        return metadata != null && metadata.hasHeadSequenceTimeMs() ? metadata.getHeadSequenceTimeMs() : -1;
     }
 
     public void setLive(boolean isLive) {
@@ -845,20 +894,30 @@ public class SabrProcessor {
 
     /**
      * The sequence number of the format's last segment, as its server said (FormatInitializationMetadata's end_segment_number), of the
-     * format whose segment was read last for the itag: -1 when not told, or before a segment of it. A video's segments are numbered
-     * from 1, so it's their count too (fix6370, fix56 logs: 26 formats loaded to their end, the last sequence number each time equal
-     * to it, none past it). A live stream's is its head's (see processLiveMetadata), not its end.
+     * format whose segment was read last for the itag, before one the format it was told of: -1 when not told. A video's segments are
+     * numbered from 1, so it's their count too (fix6370, fix56 logs: 26 formats loaded to their end, the last sequence number each time
+     * equal to it, none past it). A live stream's is its head's (see processLiveMetadata), not its end.
      */
     public long getEndSegmentNumber(int iTag) {
         MediaHeader mediaHeader = initializedFormats.get(iTag);
-
-        if (mediaHeader == null || !mediaHeader.hasFormatId()) {
-            return -1;
-        }
-
-        SelectedFormat format = selectedFormats.get(mediaHeader.getFormatId().toString());
+        SelectedFormat format = mediaHeader != null && mediaHeader.hasFormatId() ? selectedFormats.get(mediaHeader.getFormatId().toString())
+                : getSelectedFormat(iTag);
 
         return format != null && format.totalSegments > 0 ? format.totalSegments : -1;
+    }
+
+    /**
+     * Where the format's media ends, in the media's time, as its server said with its init segment (FormatInitializationMetadata's end
+     * time and duration, the shorter): -1 when not told
+     */
+    public long getEndTimeMs(int iTag) {
+        SelectedFormat format = getSelectedFormat(iTag);
+
+        if (format == null || format.durationMs <= 0 || format.endTimeMs <= 0) {
+            return format != null ? Math.max(-1, Math.max(format.durationMs, format.endTimeMs)) : -1;
+        }
+
+        return Math.min(format.durationMs, format.endTimeMs);
     }
 
     public @NonNull Map<Integer, MediaHeader> getInitializedFormats() {
@@ -866,12 +925,47 @@ public class SabrProcessor {
     }
 
     /**
-     * Of a live stream, the newest media segment's header read for the format since the last reset, its media maybe still to come;
-     * null for none
+     * The newest media segment's header read for the format since the last reset, its media maybe still to come; null for none
      */
     @Nullable
-    public MediaHeader getNewestLiveHeader(int iTag) {
-        return newestLiveHeaders.get(iTag);
+    public MediaHeader getNewestHeader(int iTag) {
+        return newestHeaders.get(iTag);
+    }
+
+    /**
+     * The format's id as the server's metadata has it: a media header is of the format by it. Null before it came.
+     */
+    @Nullable
+    public FormatId getFormatId(int iTag) {
+        SelectedFormat format = getSelectedFormat(iTag);
+
+        return format != null ? format.formatId : null;
+    }
+
+    /**
+     * The sounds of a video in several languages (or with its voices boosted) have one itag, and the ones played before are kept: the one
+     * selected now
+     */
+    @Nullable
+    private SelectedFormat getSelectedFormat(int iTag) {
+        FormatId selectedId = formatSelector != null ? formatSelector.getSelectedFormatId() : null;
+        SelectedFormat result = null;
+        int count = 0;
+
+        for (SelectedFormat format : selectedFormats.values()) {
+            if (format.formatId == null || format.formatId.getItag() != iTag) {
+                continue;
+            }
+
+            if (selectedId != null && selectedId.getXtags().equals(format.formatId.getXtags())) {
+                return format;
+            }
+
+            result = format;
+            count++;
+        }
+
+        return count == 1 ? result : null;
     }
 
     /**
@@ -887,7 +981,7 @@ public class SabrProcessor {
     }
 
     public void reset(int iTag) {
-        newestLiveHeaders.remove(iTag);
+        newestHeaders.remove(iTag);
         responseFirstHeaders.remove(iTag);
         MediaHeader mediaHeader = initializedFormats.get(iTag);
 

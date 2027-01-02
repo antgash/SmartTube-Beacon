@@ -941,11 +941,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.dislikeCount, Helpers.NON_BREAKING_SPACE, Helpers.THUMB_DOWN); // color of thumb cannot be changed
         }
 
-        // Always, unlike the likes and dislikes (Show likes/dislikes count). Kept in one piece where the count has a space (e.g. "1,1 тыс.").
-        if (getContext() != null && video.commentCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.commentCount.replace(" ", Helpers.NON_BREAKING_SPACE),
-                    Helpers.NON_BREAKING_SPACE, Helpers.SPEECH_BALLOON);
-        }
+        // Always, unlike the likes and dislikes (Show likes/dislikes count). Before the subscribers: the modern player cuts
+        // the end of a line too long to fit. Kept in one piece where the count has a space (e.g. "1,1 тыс.").
+        //if (getContext() != null && video.commentCount != null) {
+        //    result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.commentCount.replace(" ", Helpers.NON_BREAKING_SPACE),
+        //            Helpers.NON_BREAKING_SPACE, Helpers.SPEECH_BALLOON);
+        //}
 
         // beacon: no subscriber count here, it made the info line wrap and the player panel taller
         //if (getContext() != null && video.subscriberCount != null) {
@@ -1699,6 +1700,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         setChatReceiver(null);
         setSeekBarSegments(null);
         setSeekPreviewTitle(null);
+        // The next video may be seekable before its storyboard metadata arrives.
+        if (mPlayerGlue != null && mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
+            ((StoryboardSeekDataProvider) mPlayerGlue.getSeekProvider()).init(null, 0);
+        }
     }
 
     @Override
