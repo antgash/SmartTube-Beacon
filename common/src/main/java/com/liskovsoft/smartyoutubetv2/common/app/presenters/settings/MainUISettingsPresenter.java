@@ -71,6 +71,10 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
         appendCardPreviews(settingsPresenter);
         appendCardStyle(settingsPresenter);
+        // beacon: "Thumbnails shown" and the card text size above cover SmartTube's card size
+        //if (Build.VERSION.SDK_INT > 19) {
+        //    appendCardSize(settingsPresenter);
+        //}
         appendThumbSource(settingsPresenter);
         //appendCardTitleLines(settingsPresenter);
         appendChannelSortingCategory(settingsPresenter);
@@ -207,6 +211,21 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         options.add(roundedCardCorners);
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.cards_style), options);
+    }
+
+    private void appendCardSize(AppDialogPresenter settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int[] pair : new int[][] {
+                {R.string.card_size_small, MainUIData.CARD_SIZE_SMALL},
+                {R.string.card_size_medium, MainUIData.CARD_SIZE_MEDIUM},
+                {R.string.card_size_large, MainUIData.CARD_SIZE_LARGE}}) {
+            options.add(UiOptionItem.from(getContext().getString(pair[0]), option -> {
+                mMainUIData.setCardSize(pair[1]);
+            }, mMainUIData.getCardSize() == pair[1]));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.card_size), options);
     }
 
     private void appendCardTitleLines(AppDialogPresenter settingsPresenter) {
